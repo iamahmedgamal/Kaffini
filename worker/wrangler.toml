@@ -1,0 +1,58 @@
+# Kaffini price API — Cloudflare Worker, free tier. See docs/PRICE-API-DEPLOY.md.
+#
+# Deploy (from the repo root, after `npx wrangler login`):
+#   npx wrangler deploy --config worker/wrangler.toml
+# That is the whole required setup: no KV, no R2, no secrets, $0.
+# The Worker serves the bundled data/extracted-prices.json (inlined by
+# worker/entry.mjs) until an optional KV/R2 override is bound below.
+
+name = "kaffini-prices"
+main = "entry.mjs"
+compatibility_date = "2026-12-27"
+workers_dev = true
+
+# Optional plain-text vars (not secrets). Uncomment to use:
+# [vars]
+# ALLOWED_ORIGIN = "*"                 # CORS origin; "*" is fine for this public read-only API
+# PRICE_CACHE_TTL_SECONDS = "3600"     # s-maxage override for /api/prices (0..86400)
+# SELF_URL = "https://kaffini-prices.<your-subdomain>.workers.dev"  # cron cache-warm target
+
+# Cron: weekly validation/bookkeeping/cache-warm (Mon 03:17 UTC).
+# The scheduled handler never scrapes sellers and never writes prices;
+# it reloads + validates the dataset, writes manifest/last-cron
+# bookkeeping to KV *if bound*, and warms the edge cache *if SELF_URL
+# is set*. Cron Triggers are included in the Workers free plan.
+# Delete this block if Ahmed prefers no cron at all — the API routes
+# do not depend on it.
+[triggers]
+crons = ["17 3 * * 1"]
+
+# --- Optional override store (pick at most one; KV wins if both) -----
+# Lets the extraction coordinator publish a fresh extracted-prices.json
+# without redeploying the Worker:
+#   npx wrangler kv namespace create PRICES_KV
+# then uncomment and paste the returned id:
+# [[kv_namespaces]]
+# binding = "PRICES_KV"
+# id = "<namespace-id-from-wrangler>"
+#
+# Publish / refresh prices into KV (coordinator/Ahmed only, no public
+# write endpoint exists):
+#   npx wrangler kv key put --binding PRICES_KV extracted-prices.json \
+#     --path data/extracted-prices.json --config worker/wrangler.toml
+#
+# R2 alternative (free allowance, BUT R2 generally requires a payment
+# method on the account and bills past the allowance — under Ahmed's
+# free-only rule, skip R2 unless he explicitly decides otherwise; KV
+# or bundled-only cover everything):
+#   npx wrangler r2 bucket create kaffini-prices
+# [[r2_buckets]]
+# binding = "PRICES_R2"
+# bucket_name = "kaffini-prices"
+#   npx wrangler r2 object put kaffini-prices/extracted-prices.json \
+#     --file data/extracted-prices.json --config worker/wrangler.toml
+#
+# Secrets: none required. If a future extraction source ever needs a
+# key, store it server-side only with `npx wrangler secret put NAME`
+# and read it from env in worker/index.mjs. Never put a secret in this
+# file, in the repo, or in the app client (src/price-api-client.mjs).

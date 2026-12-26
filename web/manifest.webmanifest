@@ -1,0 +1,14 @@
+{
+  "background_color": "#F9F2E3",
+  "description": "تجربة داخلية لتخطيط وجبات على قد الميزانية. كل الأسعار والمخزون خياليين، ومفيش شراء أو اتصال بمتاجر حقيقية. Internal lab with fictional prices and inventory; no real stores or purchases.",
+  "dir": "rtl",
+  "display": "standalone",
+  "icons": [],
+  "id": "./index.html",
+  "lang": "ar",
+  "name": "كفّيني · تجربة داخلية — أسعار خيالية",
+  "scope": "./",
+  "short_name": "كفّيني",
+  "start_url": "./index.html",
+  "theme_color": "#324B32"
+}

@@ -1,0 +1,1 @@
+{"name": "egypt-meal-budget-lab", "version": "0.0.1", "private": true, "type": "module", "scripts": {"test": "node --test test/*.test.mjs", "demo": "python -m http.server 4290 --bind 127.0.0.1", "build:demo": "node scripts/build-demo.mjs"}}

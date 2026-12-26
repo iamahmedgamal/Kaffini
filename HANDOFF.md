@@ -1,0 +1,260 @@
+# Kaffini — handoff / status (muse/working)
+
+Last updated: 2026-12-26 night (Africa/Cairo), by Muse on Ahmed's instruction
+to keep this branch always up to date on GitHub with a clear status note.
+
+## Where this branch stands
+- Base: `dot/kaffini-premium-20261226` at `e1e7ae8` (premium budget ledger,
+  receipt, bilingual theme workspace). `main` still holds only the initial
+  README (`c4c5fd5`); nothing here touches `main`.
+- Identity kept as approved: كفّيني / Kaffini, olive `#324B32`, warm cream
+  `#F9F2E3`, tomato `#B94135` sparse accent, ink `#20251D`. No logo image or
+  external font exists yet; none was invented.
+- Every price, store, inventory, pantry date and recipe fixture is fictional
+  and labelled as such in the UI and in any shared text. No real retailer
+  data, accounts, ordering, deployment or paid service. Zero cost.
+
+## Done on this branch
+1. Shareable shopping receipt: copy-list, native share (only when the
+   browser offers it) and print-receipt actions in the shopping view, plus a
+   live ticked-items count. Ticking never changes the total.
+2. `src/share-list.mjs`: pure text builder for the shared/copied list. The
+   fictional-price disclaimer always travels with the text, with per-store
+   subtotal/delivery and the exact total.
+3. Slot day headings show a localized weekday/date (e.g. «السبت، 26 ديسمبر»)
+   instead of a raw ISO date, and refresh on language switch.
+4. Heading focus no longer draws a full-width outline box; the pending
+   intro sits beside the form on wide screens instead of below the CTA.
+5. `scripts/build-demo.mjs` + `npm run build:demo` regenerate the standalone
+   offline `meal-budget-demo.html` from `web/` + `src/` (no bundler, no
+   network), so the single file cannot drift from source.
+6. Round 2 (Ahmed: improvements/additions/polish are Muse's call): derived
+   per-person and per-meal cost facts in the ledger (`src/cost-breakdown.mjs`,
+   non-divisible splits labelled «تقريبًا / approx.», total never changes);
+   copy/native-share of the meal plan itself (`src/share-plan.mjs`, same
+   fictional-price + not-a-nutrition-plan disclaimer travelling with text);
+   shopping picked-progress bar, «show only not ticked yet» toggle and
+   clear-ticks; result tabs are a real tablist (aria-selected, roving
+   tabindex, Arrow/Home/End keys, RTL-aware); language choice persists
+   locally like the theme (language only, no planner data).
+
+## Proven
+- `npm test`: 51/51 pass (44 round-1 + 4 cost-breakdown + 3 share-plan:
+  exact/approximate splits, invalid-input nulls, AR/EN plan text with
+  disclaimer, honest empty-plan line).
+- Standalone bundle syntax-checked (`node --check`) and driven end-to-end
+  in jsdom: default plan calculates 158.00 EGP fictional minimum, 4/4
+  meals, shopping actions render, ticking moves the count 0→1 of 5,
+  total unchanged, no page errors. (jsdom needed a `structuredClone`
+  polyfill in the harness only; real browsers provide it.)
+- Round-2 jsdom end-to-end on the regenerated standalone file: default plan
+  158.00 EGP fictional, ledger facts budget 180 / remaining 22 / 4-of-4 /
+  per-person 79.00 / per-meal 39.50, plan copy button present, tablist with
+  4 tabs and ArrowLeft (RTL) moving plan→shopping with focus, 5 cart rows,
+  ticking 1/5 with progress bar, remaining-only toggle class, clear-ticks
+  back to 0/5 with total unchanged, language switch persists (`kaffini-lang`)
+  and re-renders English facts, zero page errors.
+- Not proven: fresh screenshots of either round's new UI. Retried in round 2:
+  `/opt/meta-chromium/chrome --headless=new --screenshot` still fails with
+  «Hatch WebGL domain policy is required for browser startup», no other
+  browser binary and no Playwright on this VM; the premium evidence
+  screenshots in Ahmed's uploaded zip are from the base commit. Run
+  `test/premium-browser.mjs` where Chromium+Playwright exist before calling
+  the visuals verified.
+
+8. Round 4 (Ahmed: max workers divided, own improvements, push
+   incrementally, nothing local-only; 8 parallel lanes A–H integrated by
+   coordinator): budget scenarios (`src/budget-scenarios.mjs`, wired into
+   ledger as details panel, fictional-labelled AR/EN); +8 draft recipes
+   (32 total, 31 mains/1 light, 33 ingredients, existing ingredients only,
+   not kitchen-validated); i18n money grouping, Intl plurals/ListFormat,
+   year in dates, localized share dates, no slug fallbacks; a11y skip
+   link, wizard-step markup fix, 320px/200% em breakpoint, ≥48px targets,
+   forced-colors + prefers-contrast, print tightening; PWA manifest +
+   versioned offline SW (icons intentionally empty — no logo invented,
+   install prompt needs Ahmed-approved icons; SW lifecycle unproven, no
+   browser); catalog/fixtures validation hardening (allowlists, forbidden
+   keys, duplicate-name normalization, size bounds, frozen fixtures);
+   share text WhatsApp formatting, tick progress, reconciliation equations
+   only when true, sanitization + 3500-char caps; README/dom-snapshot
+   evidence refresh. Coordinator wiring: counts 23→31 mains everywhere,
+   scenarios in build-demo + SW precache (cache v2), demo regenerated
+   (209,247 bytes, zero serviceWorker refs). `npm test` **144/144**.
+   Still not proven: real screenshots/print preview/SW lifecycle (no
+   renderer/browser on this VM).
+
+7. Round 3 (Ahmed approved running/editing/testing Kaffini on Muse's cloud
+   VM despite the execution-risk scan, and ordered incremental pushes so
+   nothing lives only locally; 6 parallel lanes: engine, catalog, web
+   a11y/print, visual/CSS, share, coverage/evidence). Landed so far:
+   share lane — shopping total/subtotal/delivery labelled fictional in
+   AR/EN shared text, non-integer/negative totals never printed, test
+   fixture arithmetic fixed (lines=subtotal, +delivery=total), disclaimer
+   locked by tests in empty/pantry-only states, cost-breakdown safe-integer
+   guards. `npm test` 56/56 after this lane; demo regenerated.
+   Next lanes landed: catalog (duplicate ids/servings/quantities/allergen
+   derived fields validated with stable `catalog_invalid` errors, parsley
+   used, unspecified `spice_mix` removed, 33 ingredients/24 recipes, zero
+   orphans); visual/CSS (control borders ≥3:1 both themes via
+   `--control-line`, visible focus rings incl. ledger buttons, print forces
+   light palette so dark theme never prints cream-on-white, warning visible
+   without backgrounds); coverage/evidence (12 invariant tests +
+   `scripts/dom-snapshot.mjs` text evidence explicitly NOT a screenshot).
+   `npm test` 73/73 after these lanes; demo regenerated.
+   Final lanes landed: engine (inherited units like `constructor` reject
+   `invalid_quantity`, all rejections carry stable error codes, identical
+   result/diagnostics shape across all 5 statuses, code-point determinism
+   instead of `localeCompare`); web (localized document title, tab/panel
+   `aria-controls`/`aria-labelledby`, validation `aria-invalid` + focus to
+   first invalid, human dates in aria-labels, share errors surfaced to the
+   user, printed receipt complete under remaining-only filter with fictional
+   warning header; print CSS belt-and-braces). Round 3 complete:
+   `npm test` 77/77, demo regenerated from source. Still not proven: real
+   screenshots/print preview (no renderer on this VM; DOM snapshot is text
+   evidence only, labelled as such).
+
+9. Round 5 (Ahmed: max workers, own improvements, push incrementally;
+   8 parallel lanes A–H integrated by coordinator, cross-reviewed):
+   engine property/fuzz tests + sparse-array fail-open, formatEgp piaster,
+   -0, zero-quantity code, candidate aliasing fixes; catalog draft/safety
+   marking locked verbatim, closed allergen/equipment/state vocabularies,
+   AR/EN name/step quality; catalog recipe search/filter (name/ingredient,
+   Arabic-normalised, never deselects/persists); CSS focus/320px/dark/
+   forced-colors/print polish within identity, contrasts measured AA;
+   share CSV export builders (disclaimer on every row + fictional
+   filenames, formula-injection sanitisation, caps); SW v3 allowlist-only
+   runtime cache, shared/export never cached, bilingual offline 503
+   (wording for Ahmed to approve); docs/evidence + build-demo module
+   scoping fixing tracked demo SyntaxError, demo regenerated 282,513
+   bytes; scenarios edge budgets/per-day schedules/headroom/savings
+   target + cost-breakdown detail. `npm test` **228/228**.
+   Still not proven: real screenshots/print preview/SW lifecycle
+   (no renderer/browser on this VM); CSV builders not yet wired into web UI.
+
+10. Round 6 (Ahmed: max workers, own improvements, push incrementally;
+    6 parallel lanes A–F integrated by coordinator in 4 commits,
+    cross-reviewed; lane E first worker errored on restart drain, retry
+    lane completed): A CSV export wired into UI — plan + shopping
+    download buttons, fictional-labelled AR/EN, single UTF-8 BOM,
+    errors surfaced, SW v3→v4; B planner flows — Enter advances/adds
+    instead of dead-ending, pantry draft/expired-lot guards, per-field
+    validation, Arabic-Indic digit parser, no-feasible exits; C engine/
+    catalog fail-open hardening — plain-data snapshots (getters/prototype
+    pollution/unknown fields/sparse arrays rejected with stable codes),
+    allergen token normalisation, candidate cloning; D a11y/i18n —
+    lang-toggle voice, localized meta/title, real RTL offline fallback
+    document, tab focus, progress aria-valuetext, invalid-checkbox cue,
+    search digit/Persian folds, zero dead dict keys; E share/print —
+    fictional print header hoisted to every result tab, beforeprint opens
+    details + restores after, tick state prints, fictional share titles,
+    manifest icons still deliberately [] (no mark invented); F catalog
+    browse — tools card, «المختارة بس» chip with count (session-only,
+    never deselects), honest empty state, hidden-selected count, live
+    meal counts, ingredient previews, calm recipe cards in identity.
+    Coordinator merges: labels() union (D + F meal counts + B pantry
+    status), recipe row (F preview + B draft baseline), share titles
+    (A CSV buttons + E fictional titles), D test updated for preview in
+    aria-describedby. Demo regenerated once per integration commit,
+    final 310,569 bytes, zero serviceWorker refs. `npm test`
+    **283/283**; dom-snapshot CHECKS PASSED (text evidence, not a
+    screenshot). Still not proven: real screenshots, real-browser CSV
+    download/Excel rendering, print preview, SW lifecycle (no
+    browser/renderer on this VM).
+
+11. Round 7 (Ahmed: max workers, own improvements, push incrementally;
+    9 parallel lanes A–I integrated by coordinator, cross-reviewed):
+    A engine allergy-token fail-open closed (separator/tashkeel/soft-hyphen
+    variants, punctuation compounds reject stable codes), dislike-vs-hyphen
+    id, deterministic exclusion priority, -0/round-to-zero guards,
+    branch-and-bound two-store split (30-ingredient model now proves
+    minimum under node cap); B catalog 36 total (35 mains/1 light, +4
+    drafts existing ingredients only, one no-equipment/no-unknown-allergen
+    main), closed-vocabulary allergy/equipment preferences, chicken 74°C /
+    oven-temp step gates; C share/CSV 3500-cap with many stores, safe-integer
+    arithmetic (no false equations), store-mismatch notes, sanitization of
+    invisible/tag chars, real calendar dates, BCP-47 Arabic tags; D CSS
+    recipe 2-col grid ≥44em, hover/active (fine-pointer only), progress
+    identity, reduced-motion guard, safe-area insets (+viewport-fit=cover
+    wired), contrasts measured AA; E SW v5 runtime-store poisoning guards
+    (content-type/header/size), force-cache/only-if-cached, Accept-Language
+    offline fallback AR/EN, skipWaiting/claim resilience, manifest icons
+    still []; F scenarios per-meal (wired requestedSlots), per-person,
+    break-even %, coverage days, utilization; cost splits integer-exact
+    (float mis-rounding at safe-integer magnitudes fixed); G planner
+    stale-pantry-lot block with exits, selected-but-ineligible count,
+    Enter-on-checkbox/select guard, dataset-switch name refresh, choices
+    still never persisted; H build-demo import verification + --check
+    drift report, dom-snapshot CSV/phrase/precache/drift gates; I fixtures
+    catalog identity sync — declared allergy now really excludes in priced
+    demo (any allergy → no_feasible_menu there, matching unknown-allergen
+    policy; expanded catalog keeps eligible mains), varied fictional
+    stores, load-time validation, JSON cases 11→15 fictional-labelled.
+    Coordinator wiring: counts 32→36/31→35 everywhere, SW v4→v5 + pins,
+    catalog-adapter token/dislike mirror of engine, perMeal label shown.
+    Demo regenerated 359,755 bytes. `npm test` **369/369** (note: /tmp
+    ENOSPC on VM caused false failures until TMPDIR moved to workspace);
+    dom-snapshot CHECKS PASSED (text, not screenshot). Still not proven:
+    real screenshots, print preview, real-browser CSV, SW lifecycle.
+
+12. Round 8 (Ahmed: max workers, own improvements, push incrementally,
+    nothing local-only; 15 lanes A–O integrated by coordinator,
+    cross-reviewed): engine cheaper-first split B&B + shared pricing
+    matrix + pantry cursor + ignorable-token allergy matching; catalog
+    40 total (39 mains/1 light, +4 drafts, first fridge recipe, step
+    ingredient names locked); share/CSV/print hostile-input boundary +
+    plain print text; web a11y/i18n focus preservation + live-region
+    guard; CSS system-dark/320/forced-colors/print fictional banner;
+    planner search ال-prefix/meal words, blur validation, duplicate
+    pantry-lot merge, no-feasible exits; scenarios candidate summary/
+    adjustment/coverage detail; SW v7 install precache validation;
+    fixtures 21 lean covers-tagged cases. Aklne-inspired original
+    slices (no reels/accounts/ads/restaurants/content copied):
+    «اقترحلي» seeded suggest+reroll within budget/allergy
+    (src/suggest-meal.mjs, week-plan button wired in web),
+    recipe→shopping packs/pantry deduction (src/recipe-shopping.mjs),
+    time/equipment/goal filters + caller-window Ramadan seasonality
+    (src/recipe-filters.mjs), cook-or-swap cheaper alternative
+    (src/cheaper-swap.mjs). Core flow (Ahmed 2026-12-27):
+    budget+duration presets incl. one week+people+meals/day+kitchen
+    tools+dislikes by category AND specific dish → plan + basket
+    within budget (src/core-flow.mjs; week e2e 21 slots proven
+    fictional minimum). Price architecture: extracted-primary
+    provenance schema source/branch/date/pack/expiry, stale auto-demote,
+    flyer validity, delivery/minimum separate, fictional only where no
+    real extracted price (src/price-book.mjs). Sellers incl. Amazon,
+    Noon, Carrefour, Kheir Zaman, BIM, Breadfast, Talabat, Rabbit,
+    InstaShop — apps are separate, Rafeeq boycott does not bar Noon in
+    Kaffini (Ahmed decision); Ahmed rejected manual price book and
+    ordered indirect extraction from seller websites like
+    trains/SuperJet (separate extraction coordinator; no extracted
+    prices landed in this round, so all prices remain fictional
+    labelled). Demo regenerated 571,012 bytes. `npm test` **572/572**;
+    dom-snapshot CHECKS PASSED (text, not screenshot). Still not
+    proven: real screenshots, print preview, real-browser CSV/SW
+    lifecycle, suggest/filter/swap UI beyond week-plan button.
+
+## Remains / next steps (in order)
+1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new
+   shopping actions + pending two-column layout; fix anything it shows.
+2. Persist planner choices locally (opt-in, clear-data control) — today only
+   the theme persists; choices are session memory by design. Needs Ahmed's
+   call on privacy wording before shipping.
+3. Real data lane stays gated: authorized Egyptian store catalogs with
+   verifiable SKU/pack/price/timestamp evidence (README roadmap). Never
+   substitute fictional fixtures into real results.
+4. Android/mobile lane and any launch are Ahmed's decisions, not started.
+
+## Decisions only Ahmed can make
+- Merge `muse/working` (or the premium branch) into `main`, and when.
+- Whether planner choices may persist on-device, and the privacy wording.
+- Any real store/data source, domain, or launch step.
+- PWA icon (192px + 512px) approval for install prompt; none invented.
+
+## Live-price / automation / AI / nutrition round (2026-12-27)
+- Verified extracted-prices.json survived round8: identical blob at 59f296d and 67db3c0, 241 rows.
+- 13 lanes: price catalog/basket, extractor framework, live probes C/D/E, planner UI price blocks, ingredient taxonomy 178, cache TTL/SWR, GitHub Actions scheduled refresh, Cloudflare price API worker, in-app AI layer, nutrition kcal, photo calories.
+- Live-refreshable evidence: Spinneys+Metro SSR live; BIM/Kazyon flyers live-window; Kheir Zaman indexed rendered; Carrefour indexed (Akamai blank), Seoudi 403, Noon timeout/Cloudflare, Amazon 503, Talabat 403, Breadfast/Rabbit app-only indirect, InstaShop 403. No fake live claim; seller+date always, stale demotion.
+- Self-running: price-refresh workflow YAML in docs/AUTOMATION.md (integration 403 on .github/workflows; Ahmed adds file) cron Mon+Thu (schedule only fires from default branch — Ahmed merge decision), worker/ price API, AI layer deterministic fallback, nutrition USDA/OFF sourced, photo consent/no-retention.
+- Tests: 761/761 (TMPDIR outside repo; VM /tmp full). Demo regenerated 596263 bytes.
+- Ahmed steps: merge branch to default for cron, enable Actions permissions, Cloudflare wrangler login/deploy, AI provider secret/binding, USDA api.data.gov key. Zero cost guardrails in docs/AUTOMATION.md, PRICE-API-DEPLOY.md, AI-LAYER.md.
+- Remains: per-seller extractor modules for flyer/aggregator yield, engine caps raise, form attribute, availability field, screenshots, deploy.

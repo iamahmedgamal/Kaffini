@@ -1,0 +1,360 @@
+{
+  "probe": "Kaffini live-price lane C — Carrefour Egypt, Spinneys, Metro, Seoudi",
+  "base_commit": "67db3c0",
+  "generated_at": "2026-12-27T00:57:52+02:00",
+  "method": "curl public pages only, ordinary rate (2s gaps), no login/captcha bypass; stop on block. Prices are EGP, parsed from live SSR product cards fetched at extracted_at (server Date header). Carrefour and Seoudi yielded no live rows (see docs/LIVE-PROBE-C.md).",
+  "counts": {
+    "rows": 43,
+    "by_seller": {
+      "Spinneys Egypt": 24,
+      "Metro Market Egypt": 19
+    },
+    "live_cards_parsed_total": 113
+  },
+  "rows": [
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Zamzam Egyptian Rice - 1 Kg",
+      "pack": "1 kg",
+      "price": 33.95,
+      "source_url": "https://spinneys-egypt.com/en/product/zamzam-egyptian-rice-1-kg-spinneys",
+      "extracted_at": "2026-12-27T00:56:24+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Zamzam Egyptian Rice - 5 Kg",
+      "pack": "5 kg",
+      "price": 189.75,
+      "source_url": "https://spinneys-egypt.com/en/product/100801",
+      "extracted_at": "2026-12-27T00:56:24+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Zamzam White Beans - 500G",
+      "pack": "500 g",
+      "price": 70.45,
+      "source_url": "https://spinneys-egypt.com/en/product/zamzam-white-beans-500g-spinneys",
+      "extracted_at": "2026-12-27T00:56:24+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Zamzam Brown Lentil - 500G",
+      "pack": "500 g",
+      "price": 54.95,
+      "source_url": "https://spinneys-egypt.com/en/product/zamzam-brown-lentils-500-gm-spinneys",
+      "extracted_at": "2026-12-27T00:56:24+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Zam Zam Yellow Lentils - 500 Gr",
+      "pack": "500 g",
+      "price": 56.45,
+      "source_url": "https://spinneys-egypt.com/en/product/zamzam-yellow-lentils-500-gm",
+      "extracted_at": "2026-12-27T00:56:24+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Zam Zam Black Eyed Beans - 500 Gr",
+      "pack": "500 g",
+      "price": 68.95,
+      "source_url": "https://spinneys-egypt.com/en/product/zamzam-beans-500-gm-spinneys",
+      "extracted_at": "2026-12-27T00:56:24+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Zamzam Sugar - 1 Kg",
+      "pack": "1 kg",
+      "price": 38.95,
+      "source_url": "https://spinneys-egypt.com/en/product/zamzam-sugar-1-kg",
+      "extracted_at": "2026-12-27T00:56:24+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Zam Zam All Purpose Flour - 1 Kg",
+      "pack": "1 kg",
+      "price": 39.95,
+      "source_url": "https://spinneys-egypt.com/en/product/zamzam-flour-1-kg",
+      "extracted_at": "2026-12-27T00:56:24+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Zamzam Sugar, 500 g",
+      "pack": "500 g",
+      "price": 17.45,
+      "source_url": "https://spinneys-egypt.com/en/product/zamzam-sugar-500g",
+      "extracted_at": "2026-12-27T00:56:24+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "El Gizawy Sugar, 1 kg",
+      "pack": "1 kg",
+      "price": 32.95,
+      "source_url": "https://spinneys-egypt.com/en/product/algizawy-sugar-1kg",
+      "extracted_at": "2026-12-27T00:56:28+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Al Basha White Sugar, 1 kg",
+      "pack": "1 kg",
+      "price": 36.95,
+      "source_url": "https://spinneys-egypt.com/en/product/albasha-white-sugar-1kg",
+      "extracted_at": "2026-12-27T00:56:28+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "El Zaeem White Sugar, 1 kg",
+      "pack": "1 kg",
+      "price": 37.95,
+      "source_url": "https://spinneys-egypt.com/en/product/al-zaeem-white-sugar",
+      "extracted_at": "2026-12-27T00:56:28+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "El Doha Fine Sugar, 1 kg",
+      "pack": "1 kg",
+      "price": 42.95,
+      "source_url": "https://spinneys-egypt.com/en/product/al-doha-fine-white-sugar",
+      "extracted_at": "2026-12-27T00:56:28+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "-  ALL PURPOSE FLOUR   - 1KG",
+      "pack": "1 kg",
+      "price": 45.95,
+      "source_url": "https://spinneys-egypt.com/en/product/all-purpose-flour-1kg",
+      "extracted_at": "2026-12-27T00:56:28+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Dayma Rice - 1K",
+      "pack": "1 kg",
+      "price": 45.25,
+      "source_url": "https://spinneys-egypt.com/en/product/398508",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "El Shorouk Rice - 5 Kg",
+      "pack": "5 kg",
+      "price": 163.95,
+      "source_url": "https://spinneys-egypt.com/en/product/al-shorouk-rice-5-kg-spinneys",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Al Saa Rice - 5 Kg",
+      "pack": "5 kg",
+      "price": 188.95,
+      "source_url": "https://spinneys-egypt.com/en/product/al-saa-rice-5-kg-spinneys",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Al Saa Rice - 1kg",
+      "pack": "1 kg",
+      "price": 40.0,
+      "source_url": "https://spinneys-egypt.com/en/product/al-saea-rice-1-kg-spinneys",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Elmatbakh Excellent Egyptian Rice Grade A - 1 Kg",
+      "pack": "1 kg",
+      "price": 35.25,
+      "source_url": "https://spinneys-egypt.com/en/product/elmatbakh-excellent-egyptian-rice-grad-a-1-kg-spinneys",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "El Marmar Rice - 2Kg",
+      "pack": "2 kg",
+      "price": 73.95,
+      "source_url": "https://spinneys-egypt.com/en/product/el-marmar-rice-2kg-spinneys",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Riso Extra Egyptian Rice- Medium Grain- 5 Kg",
+      "pack": "5 kg",
+      "price": 155.25,
+      "source_url": "https://spinneys-egypt.com/en/product/riso-extra-egyptian-rice-medium-grain-51-kg-spinneys",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "El Marmar Rice - 5Kg",
+      "pack": "5 kg",
+      "price": 198.95,
+      "source_url": "https://spinneys-egypt.com/en/product/el-marmar-rice-5-kg-spinneys",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Dayma White Rice - 5K",
+      "pack": "5 kg",
+      "price": 209.45,
+      "source_url": "https://spinneys-egypt.com/en/product/dayma-white-rice-5kg",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Spinneys Egypt",
+      "product": "Alamera Rice - 1 Kg",
+      "pack": "1 kg",
+      "price": 23.25,
+      "source_url": "https://spinneys-egypt.com/en/product/alamera-rice-1kg",
+      "extracted_at": "2026-12-27T00:57:16+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Juhayna Skimmed Milk - 1.5L",
+      "pack": "1.5 L",
+      "price": 77.95,
+      "source_url": "https://www.metro-markets.com/product/Juhayna-Skimmed-Milk---1.5L/25782",
+      "extracted_at": "2026-12-27T00:56:34+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Almarai Full Fat Milk - 1L",
+      "pack": "1 L",
+      "price": 59.75,
+      "source_url": "https://www.metro-markets.com/product/Almarai-Full-Fat-Milk---1L/25802",
+      "extracted_at": "2026-12-27T00:56:34+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Juhayna Full Cream Milk - 1Kg",
+      "pack": "1 kg",
+      "price": 49.99,
+      "source_url": "https://www.metro-markets.com/product/Juhayna-Full-Cream-Milk---1Kg/25804",
+      "extracted_at": "2026-12-27T00:56:34+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Lamar Full Cream Milk - 1L",
+      "pack": "1 L",
+      "price": 56.75,
+      "source_url": "https://www.metro-markets.com/product/Lamar-Full-Cream-Milk---1L/25808",
+      "extracted_at": "2026-12-27T00:56:34+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "El-Maleka Lasagna - 400g",
+      "pack": "400 g",
+      "price": 30.0,
+      "source_url": "https://www.metro-markets.com/product/El-Maleka-Lasagna---400g/4813",
+      "extracted_at": "2026-12-27T00:57:27+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Italiano Lasagna Pasta - 400g",
+      "pack": "400 g",
+      "price": 45.99,
+      "source_url": "https://www.metro-markets.com/product/Italiano-Lasagna-Pasta---400g/4836",
+      "extracted_at": "2026-12-27T00:57:27+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Rehana Egyptian White Rice - 1Kg",
+      "pack": "1 kg",
+      "price": 41.99,
+      "source_url": "https://www.metro-markets.com/product/Rehana-Egyptian-White-Rice---1Kg/4856",
+      "extracted_at": "2026-12-27T00:57:27+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Rehana Egyptian White Rice - 5Kg",
+      "pack": "5 kg",
+      "price": 209.99,
+      "source_url": "https://www.metro-markets.com/product/Rehana-Egyptian-White-Rice---5Kg/4857",
+      "extracted_at": "2026-12-27T00:57:27+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Al Morad Egyptian Rice - 1Kg",
+      "pack": "1 kg",
+      "price": 25.0,
+      "source_url": "https://www.metro-markets.com/product/Al-Morad-Egyptian-Rice---1Kg/4859",
+      "extracted_at": "2026-12-27T00:57:27+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Agnesi Spaghetti Fettuccine Pasta- 500g",
+      "pack": "500 g",
+      "price": 189.99,
+      "source_url": "https://www.metro-markets.com/product/Agnesi-Spaghetti-Fettuccine-Pasta--500g/4888",
+      "extracted_at": "2026-12-27T00:57:27+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Regina Lasagna Pasta - 500g",
+      "pack": "500 g",
+      "price": 67.99,
+      "source_url": "https://www.metro-markets.com/product/Regina-Lasagna-Pasta---500g/4890",
+      "extracted_at": "2026-12-27T00:57:27+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Al Doha Fine Flour - 1Kg",
+      "pack": "1 kg",
+      "price": 32.99,
+      "source_url": "https://www.metro-markets.com/product/Al-Doha-Fine-Flour---1Kg/6565",
+      "extracted_at": "2026-12-27T00:57:27+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Al Doha Egyptian Rice - 5Kg",
+      "pack": "5 kg",
+      "price": 209.5,
+      "source_url": "https://www.metro-markets.com/product/Al-Doha-Egyptian-Rice---5Kg/4448",
+      "extracted_at": "2026-12-27T00:57:43+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Regina Rice Pasta",
+      "pack": "400 g",
+      "price": 30.99,
+      "source_url": "https://www.metro-markets.com/product/Regina-Rice-Pasta---400g/4612",
+      "extracted_at": "2026-12-27T00:57:43+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Al Doha Egyptian White Rice - 1Kg",
+      "pack": "1 kg",
+      "price": 34.99,
+      "source_url": "https://www.metro-markets.com/product/Al-Doha-Egyptian-White-Rice---1Kg/4613",
+      "extracted_at": "2026-12-27T00:57:43+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Regina Rice Pasta",
+      "pack": "1 kg",
+      "price": 54.99,
+      "source_url": "https://www.metro-markets.com/product/Regina-Rice-Pasta---1Kg/4656",
+      "extracted_at": "2026-12-27T00:57:43+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "El Matbakh Excellent Egyptian Rice - 1Kg",
+      "pack": "1 kg",
+      "price": 37.99,
+      "source_url": "https://www.metro-markets.com/product/El-Matbakh-Excellent-Egyptian-Rice---1Kg/4719",
+      "extracted_at": "2026-12-27T00:57:43+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "El Matbakh Excellent Egyptian Rice - 5Kg",
+      "pack": "5 kg",
+      "price": 164.99,
+      "source_url": "https://www.metro-markets.com/product/El-Matbakh-Excellent-Egyptian-Rice---5Kg/4720",
+      "extracted_at": "2026-12-27T00:57:43+02:00"
+    },
+    {
+      "seller": "Metro Market Egypt",
+      "product": "Assem Excellent Rice - 1Kg",
+      "pack": "1 kg",
+      "price": 39.99,
+      "source_url": "https://www.metro-markets.com/product/Assem-Excellent-Rice---1Kg/4772",
+      "extracted_at": "2026-12-27T00:57:43+02:00"
+    }
+  ]
+}

@@ -12,7 +12,7 @@
 
 name = "kaffini-prices"
 main = "entry.mjs"
-compatibility_date = "2026-12-27"
+compatibility_date = "2026-12-26"
 workers_dev = true
 
 # Plain-text vars (not secrets — there are no secrets in this Worker:

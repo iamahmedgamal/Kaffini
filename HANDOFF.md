@@ -425,3 +425,34 @@ nothing missing. Read the final section first for current heads/blockers.
   inject id, `wrangler deploy`, curl `/api/health` + `/api/ai`,
   spot-check Arabic output, watch first Mon/Thu cron health in KV,
   decide GitHub workflow vs Cloudflare cron (both running is safe).
+
+## DEPLOYED live (2026-12-27, Ahmed blanket approval, zero cost)
+- GitHub main: code batch `b8e30d4e45ae751f4da117f271d4a3892a436b6c`
+  (AI endpoint + Cloudflare cron refresh); this HANDOFF update follows.
+- Cloudflare Worker `kaffini-prices` LIVE:
+  https://kaffini-prices.ahmedgamalhq.workers.dev
+  deployment `2b208b9f64b647d7be7ccb961704573c`, handlers fetch+scheduled,
+  compatibility_date 2026-12-26 (2026-12-27 rejected: future date 10021).
+- KV namespace `kaffini-prices` id `d8c30d79c733413a9d5fd9f0630fadf6`,
+  seeded `extracted-prices.json` (241 rows); health dataSource `kv`.
+- Bindings: Workers AI `AI` (no key), KV `PRICES_KV`, vars AI_ENABLED=1,
+  AI_MODEL=@cf/meta/llama-3.1-8b-instruct-fp8-fast,
+  PRICE_REFRESH_ENABLED=1, SELF_URL live URL. No secrets, no card, $0.
+- Verified live 2026-12-27: GET /api/health 200 ok:true counts
+  total241 fresh119 stale26 unknown96; /api/prices/manifest 200;
+  /api/prices?ingredient=rice 200 rows seller+sourceUrl+observedAt;
+  POST /api/ai explain_suggestion 200 source:"ai" Arabic+English with
+  fixed safety notes (fallback deterministic on AI failure, tested).
+- Cron LIVE: `17 4 * * 1,4` (Mon+Thu 04:17 UTC) on kaffini-prices.
+  Account free cap 5 was full (rafeeq-crons x2 + rafeeq-stats-snapshot
+  x3 split schedules); stats handler ignores event.cron, so its 3
+  schedules consolidated to `0 4,10,16,22 * * *` (same runs, plus one
+  extra 04:00 snapshot on Dec 5) freeing slots. First Kaffini cron run
+  still to be observed in KV health keys.
+- GitHub workflow retry attempt 3: still 403 Resource not accessible
+  by integration; .github/workflows/price-refresh.yml absent, 0
+  workflows. Cloudflare cron above is the running alternative; adding
+  the GitHub workflow later is optional (both safe).
+- Tests before deploy: 780/781, sole failure missing GitHub workflow.
+- Next: watch first Mon/Thu cron health in KV, spot-check AI Arabic,
+  wire app client baseUrl to live URL, screenshots still unproven.

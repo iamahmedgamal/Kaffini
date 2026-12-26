@@ -112,7 +112,7 @@ test('full fictional Egyptian household fixture remains deterministic, billed ca
 
 test('never silently reduce requested slots; missing menu or missing price distinctly classified',()=>{
  const requested=[slot(day,'lunch'),slot(tomorrow,'breakfast'),slot(tomorrow,'lunch')];
- const r=solveMealBudget(input({slots:requested}));assert.equal(r.classification,'infeasible');assert.deepEqual(r.requestedSlots,requested);assert.equal(r.diagnostics.missingSlots.length,1);assert.equal(r.best,undefined);
+ const r=solveMealBudget(input({slots:requested}));assert.equal(r.classification,'infeasible');assert.deepEqual(r.requestedSlots,requested);assert.equal(r.diagnostics.missingSlots.length,1);assert.equal(r.best,null);
  const priced=solveMealBudget(input({slots:[slot(),slot(tomorrow)],stores:[]}));assert.equal(priced.classification,'not_computable');assert.equal(priced.requestedSlots.length,2);assert.equal(priced.best,null);
  const minOrder=solveMealBudget(input({stores:[store('shop_a',[offer('rice',100,1234)],2500)]}));assert.equal(minOrder.classification,'infeasible');
  const all=solveMealBudget(input({slots:[slot(),slot(tomorrow)]}));assert.equal(all.best.plan.length,all.requestedSlots.length);
@@ -121,4 +121,68 @@ test('search budget exhaustion cannot claim a proven minimum or silently shorten
  const recipes=Array.from({length:8},(_,i)=>rec('menu_'+i,[['rice',100+i]],{meals:['breakfast','lunch','dinner']}));
  const r=solveMealBudget(input({recipes,slots:[slot(day,'breakfast'),slot(day,'lunch'),slot(day,'dinner'),slot(tomorrow,'breakfast'),slot(tomorrow,'lunch'),slot(tomorrow,'dinner')]}));
  assert.equal(r.status,'search_limited');assert.equal(r.classification,'not_computable');assert.equal(r.minimumFeasiblePiasters,null);assert.equal(r.diagnostics.searchComplete,false);assert.equal(r.diagnostics.evaluatedMenus,20000);assert.equal(r.best.plan.length,6);
+});
+
+const assertCode=(fn,code)=>assert.throws(fn,err=>err instanceof TypeError&&err.message===code&&err.code===code);
+test('inherited Object names are not units and reject with stable invalid_quantity',()=>{
+ for(const unit of ['constructor','__proto__','toString','hasOwnProperty','valueOf','prototype','G','grams','',null,undefined,1,['g'],{toString:()=>'g'}])
+  assertCode(()=>normalizeQuantity(1,unit),'invalid_quantity');
+ assertCode(()=>normalizeQuantity('1','g'),'invalid_quantity');
+ assertCode(()=>solveMealBudget(input({recipes:[rec('rice_plate',[['rice',100,'constructor']])]})),'invalid_quantity');
+ assertCode(()=>solveMealBudget(input({pantry:[{ingredient:'rice',amount:1,unit:'__proto__',expiresOn:day}]})),'invalid_quantity');
+ assertCode(()=>solveMealBudget(input({stores:[store('shop_a',[offer('rice',100,1234,{unit:'toString'})])]})),'invalid_quantity');
+ assertCode(()=>egpToPiasters('12.34'),'invalid_money');assertCode(()=>formatEgp(1.5),'invalid_money');
+});
+test('malformed inputs reject with stable error codes, never raw TypeErrors',()=>{
+ for(const bad of [null,undefined,[],'x',42,true])assertCode(()=>solveMealBudget(bad),'invalid_input');
+ const cases=[
+  [{slots:'x'},'invalid_slots'],[{slots:[null]},'invalid_slots'],[{slots:[[]]},'invalid_slots'],[{slots:null},'invalid_slots'],
+  [{pantry:{}},'invalid_pantry'],[{pantry:null},'invalid_pantry'],[{pantry:[null]},'invalid_pantry_lot'],[{pantry:[[]]},'invalid_pantry_lot'],
+  [{stores:[store('shop_a','x')]},'invalid_store_offers'],[{stores:[{...store('shop_a',[]),offers:null}]},'invalid_store_offers'],
+  [{stores:[store('shop_a',[null])]},'invalid_store_offer'],
+  [{recipes:[{...rec('rice_plate',[['rice',100]]),items:'rice'}]},'invalid_recipe'],
+  [{recipes:[{...rec('rice_plate',[['rice',100]]),items:[null]}]},'invalid_recipe_item'],
+  [{ingredients:'x'},'invalid_ingredients'],[{ingredients:[null]},'invalid_ingredients'],[{ingredients:[ing('Rice')]},'invalid_id'],
+  [{ingredients:[ing('rice'),ing('rice')]},'duplicate_ingredient_id'],
+  [{recipes:[rec('rice_plate',[['rice',100]]),rec('rice_plate',[['rice',100]])]},'duplicate_recipe_id'],
+  [{stores:[store('shop_a',[]),store('shop_a',[])]},'duplicate_store_id'],
+  [{allowTwoStores:'yes'},'invalid_allow_two_stores'],[{allergies:null},'invalid_allergies'],
+  [{equipment:null},'invalid_equipment'],[{maxPriceAgeDays:null},'invalid_max_age'],
+ ];
+ for(const [over,code] of cases)assertCode(()=>solveMealBudget(input(over)),code);
+});
+test('every status returns the same result and diagnostics shape, unknowns null',()=>{
+ const limitedRecipes=Array.from({length:8},(_,i)=>rec('menu_'+i,[['rice',100+i]],{meals:['breakfast','lunch','dinner']}));
+ const results=[
+  solveMealBudget(input()),
+  solveMealBudget(input({budgetPiasters:1})),
+  solveMealBudget(input({dislikes:['rice']})),
+  solveMealBudget(input({stores:[]})),
+  solveMealBudget(input({recipes:limitedRecipes,slots:[slot(day,'breakfast'),slot(day,'lunch'),slot(day,'dinner'),slot(tomorrow,'breakfast'),slot(tomorrow,'lunch'),slot(tomorrow,'dinner')]})),
+ ];
+ assert.deepEqual(results.map(r=>r.status),['within_budget','over_budget','no_feasible_menu','no_priced_plan','search_limited']);
+ const keys=['asOf','budgetPiasters','people','requestedSlots','diagnostics','syntheticOnly','status','classification','best','bestSingle','bestSplit','alternatives','minimumFeasiblePiasters','budgetGapPiasters','guidance'];
+ const diagnosticKeys=['excludedRecipes','unavailableOffers','missingSlots','missingIngredients','missingInputs','evaluatedMenus','splitNodes','searchComplete'];
+ for(const r of results){assert.deepEqual(Object.keys(r),keys);assert.deepEqual(Object.keys(r.diagnostics),diagnosticKeys);assert.ok(Array.isArray(r.alternatives))}
+ const noFeasible=results[2];
+ assert.equal(noFeasible.best,null);assert.equal(noFeasible.bestSingle,null);assert.equal(noFeasible.bestSplit,null);
+ assert.equal(noFeasible.minimumFeasiblePiasters,null);assert.equal(noFeasible.budgetGapPiasters,null);assert.deepEqual(noFeasible.alternatives,[]);
+ assert.deepEqual(noFeasible.diagnostics.missingIngredients,[]);assert.equal(noFeasible.diagnostics.missingInputs,false);assert.equal(noFeasible.diagnostics.evaluatedMenus,0);
+ assert.equal(results[0].budgetGapPiasters,0);assert.ok(results[1].budgetGapPiasters>0);
+ assert.equal(results[3].budgetGapPiasters,null);assert.equal(results[4].budgetGapPiasters,null);assert.equal(results[4].minimumFeasiblePiasters,null);
+});
+test('tie-breaking is code-point order, independent of input order and locale',()=>{
+ // Code points: '-'(45) < '1'(49) < '_'(95) < 'a'(97); localeCompare orders these differently.
+ const ids=['aa','a_1','a1','a-1'],recipes=ids.map(id=>rec(id,[['rice',100]]));
+ const r=solveMealBudget(input({recipes}));
+ assert.equal(r.best.plan[0].recipe,'a-1');assert.deepEqual(r.alternatives.map(x=>x.plan[0].recipe),['a1','a_1']);
+ assert.deepEqual(solveMealBudget(input({recipes:[...recipes].reverse()})),r);
+ const shops=[store('shop_1',[offer('rice',100,1000)]),store('shop-1',[offer('rice',100,1000)])];
+ const tied=solveMealBudget(input({stores:shops}));
+ assert.equal(tied.best.carts[0].store,'shop-1');assert.deepEqual(solveMealBudget(input({stores:[...shops].reverse()})),tied);
+ const excluded=solveMealBudget(input({recipes:[rec('z_oven',[['rice',10]],{equipment:['oven']}),rec('a_oven',[['rice',10]],{equipment:['oven']}),rec('pan_rice',[['rice',150]])]}));
+ assert.deepEqual(excluded.diagnostics.excludedRecipes.map(x=>x.recipe),['a_oven','z_oven']);
+ const stale={observedOn:'2026-12-20'};
+ const unavailable=solveMealBudget(input({stores:[store('z_shop',[offer('rice',100,1000,stale)]),store('a_shop',[offer('rice',100,1000,stale)])]}));
+ assert.deepEqual(unavailable.diagnostics.unavailableOffers.map(x=>x.store),['a_shop','z_shop']);
 });

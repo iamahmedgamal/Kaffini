@@ -4,47 +4,62 @@
  */
 const MEALS=['breakfast','lunch','dinner'];
 const DAY=86_400_000;
-const fail=message=>{throw new TypeError(message)};
+// Every rejection is a TypeError whose message and .code are the same stable machine-readable code.
+const fail=code=>{const error=new TypeError(code);error.code=code;throw error};
+const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const opt=(value,fallback)=>value===undefined?fallback:value;
+// Locale-independent ordering: compare Unicode code points, never localeCompare (host/ICU dependent).
+const compareCodePoints=(a,b)=>{const x=[...a],y=[...b];for(let i=0;i<Math.min(x.length,y.length);i++){const d=x[i].codePointAt(0)-y[i].codePointAt(0);if(d)return d}return x.length-y.length};
+const compareSequences=(a,b)=>{for(let i=0;i<Math.min(a.length,b.length);i++){const d=compareCodePoints(a[i],b[i]);if(d)return d}return a.length-b.length};
 const safeInt=(n,label,min=0,max=Number.MAX_SAFE_INTEGER)=>{if(!Number.isSafeInteger(n)||n<min||n>max)fail(label);return n};
 const dateMs=value=>{if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))fail('invalid_date');const v=Date.parse(value+'T00:00:00Z');if(!Number.isFinite(v)||new Date(v).toISOString().slice(0,10)!==value)fail('invalid_date');return v};
-const unitFactors={g:['g',1],kg:['g',1000],ml:['ml',1],l:['ml',1000],unit:['unit',1]};
+// Map lookup only: inherited names like 'constructor' or '__proto__' are not units.
+const unitFactors=new Map([['g',['g',1]],['kg',['g',1000]],['ml',['ml',1]],['l',['ml',1000]],['unit',['unit',1]]]);
 export function normalizeQuantity(amount,unit){
- if(typeof amount!=='number'||!Number.isFinite(amount)||amount<0||!unitFactors[unit])fail('invalid_quantity');
- const [canonical,factor]=unitFactors[unit],quantity=amount*factor;
+ const entry=typeof unit==='string'?unitFactors.get(unit):undefined;
+ if(typeof amount!=='number'||!Number.isFinite(amount)||amount<0||!entry)fail('invalid_quantity');
+ const [canonical,factor]=entry,quantity=amount*factor;
  if(Math.abs(quantity-Math.round(quantity))>1e-7)fail('fractional_canonical_quantity');
  return {amount:safeInt(Math.round(quantity),'invalid_quantity',0,1_000_000_000),unit:canonical};
 }
 export function egpToPiasters(egp){if(typeof egp!=='number'||!Number.isFinite(egp)||egp<0)fail('invalid_money');const x=egp*100;if(Math.abs(x-Math.round(x))>1e-6)fail('fractional_piaster');return safeInt(Math.round(x),'invalid_money',0,100_000_000)}
 export function formatEgp(p){safeInt(p,'invalid_money');return (p/100).toFixed(2)}
 function idCheck(id){if(typeof id!=='string'||! /^[a-z][a-z0-9_-]{0,39}$/.test(id))fail('invalid_id');return id}
-function uniqueBy(items,field,max){if(!Array.isArray(items)||items.length>max)fail('invalid_'+field);const m=new Map();for(const x of items){if(!x||typeof x!=='object')fail('invalid_'+field);const k=idCheck(x[field]);if(m.has(k))fail('duplicate_'+field);m.set(k,x)}return m}
+function uniqueBy(items,label,max){if(!Array.isArray(items)||items.length>max)fail('invalid_'+label+'s');const m=new Map();for(const x of items){if(!isRecord(x))fail('invalid_'+label+'s');const k=idCheck(x.id);if(m.has(k))fail('duplicate_'+label+'_id');m.set(k,x)}return m}
 function strSet(values,label,max=30){if(!Array.isArray(values)||values.length>max||values.some(x=>typeof x!=='string'||!x.trim()))fail('invalid_'+label);return new Set(values.map(x=>x.trim().toLowerCase()))}
 function quantity(entry,ingredient){
  const q=normalizeQuantity(entry.amount,entry.unit);if(q.unit!==ingredient.unit||q.amount<=0)fail('unit_mismatch');return q.amount;
 }
 function validModel(input){
- const asOf=dateMs(input.asOf),maxAge=safeInt(input.maxPriceAgeDays??3,'invalid_max_age',0,30);
+ if(!isRecord(input))fail('invalid_input');
+ if(input.allowTwoStores!==undefined&&typeof input.allowTwoStores!=='boolean')fail('invalid_allow_two_stores');
+ const asOf=dateMs(input.asOf),maxAge=safeInt(opt(input.maxPriceAgeDays,3),'invalid_max_age',0,30);
  const people=safeInt(input.people,'invalid_people',1,12),budget=safeInt(input.budgetPiasters,'invalid_budget',0,100_000_000);
- const ingredients=uniqueBy(input.ingredients,'id',40),recipes=uniqueBy(input.recipes,'id',12),stores=uniqueBy(input.stores,'id',5);
- const allergy=strSet(input.allergies??[],'allergies'),dislike=strSet(input.dislikes??[],'dislikes'),equipment=strSet(input.equipment??[],'equipment');
+ const ingredients=uniqueBy(input.ingredients,'ingredient',40),recipes=uniqueBy(input.recipes,'recipe',12),stores=uniqueBy(input.stores,'store',5);
+ // Only an omitted field defaults; explicit null is malformed, never silently "no allergies".
+ const allergy=strSet(opt(input.allergies,[]),'allergies'),dislike=strSet(opt(input.dislikes,[]),'dislikes'),equipment=strSet(opt(input.equipment,[]),'equipment');
  for(const i of ingredients.values()){if(!['g','ml','unit'].includes(i.unit))fail('invalid_ingredient_unit');if(i.allergens!==null)strSet(i.allergens,'ingredient_allergens')}
- const slots=(input.slots??[]).map(x=>({date:x.date,ts:dateMs(x.date),meal:x.meal})).sort((a,b)=>a.ts-b.ts||MEALS.indexOf(a.meal)-MEALS.indexOf(b.meal));
+ if(!Array.isArray(input.slots)||input.slots.some(x=>!isRecord(x)))fail('invalid_slots');
+ const slots=input.slots.map(x=>({date:x.date,ts:dateMs(x.date),meal:x.meal})).sort((a,b)=>a.ts-b.ts||MEALS.indexOf(a.meal)-MEALS.indexOf(b.meal));
  if(!slots.length||slots.length>6||slots.some(x=>!MEALS.includes(x.meal)||x.ts<asOf||x.ts>asOf+6*DAY)||new Set(slots.map(x=>x.date+':'+x.meal)).size!==slots.length)fail('invalid_slots');
  const eligible=new Map(),exclusions=[];
  for(const r of recipes.values()){
-  safeInt(r.servings,'invalid_servings',1,12);safeInt(r.leftoverDays??0,'invalid_leftover_days',0,1);
-  const needs=strSet(r.equipment??[],'recipe_equipment'),meals=strSet(r.meals,'recipe_meals');
-  if([...meals].some(m=>!MEALS.includes(m))||!r.items?.length||r.items.length>15)fail('invalid_recipe');
+  safeInt(r.servings,'invalid_servings',1,12);safeInt(opt(r.leftoverDays,0),'invalid_leftover_days',0,1);
+  const needs=strSet(opt(r.equipment,[]),'recipe_equipment'),meals=strSet(r.meals,'recipe_meals');
+  if([...meals].some(m=>!MEALS.includes(m))||!Array.isArray(r.items)||!r.items.length||r.items.length>15)fail('invalid_recipe');
   const items=new Map();let blocked='';
-  for(const item of r.items){const i=ingredients.get(item.ingredient);if(!i)fail('unknown_recipe_ingredient');if(items.has(i.id))fail('duplicate_recipe_ingredient');items.set(i.id,quantity(item,i));
+  for(const item of r.items){if(!isRecord(item))fail('invalid_recipe_item');const i=ingredients.get(item.ingredient);if(!i)fail('unknown_recipe_ingredient');if(items.has(i.id))fail('duplicate_recipe_ingredient');items.set(i.id,quantity(item,i));
    if(dislike.has(i.id))blocked=blocked||'dislike';
    if(allergy.size){if(i.allergens===null)blocked=blocked||'unknown_allergen';else if(i.allergens.some(a=>allergy.has(a.toLowerCase().trim())))blocked=blocked||'allergen'}
   }
   if([...needs].some(x=>!equipment.has(x)))blocked=blocked||'equipment';
   if(blocked)exclusions.push({recipe:r.id,reason:blocked});else eligible.set(r.id,{...r,meals,items});
  }
+ const pantryInput=opt(input.pantry,[]);
+ if(!Array.isArray(pantryInput))fail('invalid_pantry');
  const pantry=[];
- for(const x of input.pantry??[]){
+ for(const x of pantryInput){
+  if(!isRecord(x))fail('invalid_pantry_lot');
   if(pantry.length>=60)fail('too_many_pantry_lots');
   const i=ingredients.get(x.ingredient);if(!i)fail('unknown_pantry_ingredient');const expires=dateMs(x.expiresOn);
   pantry.push({ingredient:i.id,amount:quantity(x,i),expiresOn:x.expiresOn,expires});
@@ -52,10 +67,13 @@ function validModel(input){
  const catalog=new Map(),unavailable=[];
  for(const store of stores.values()){
   safeInt(store.minimumPiasters,'invalid_minimum',0,100_000_000);safeInt(store.deliveryPiasters,'invalid_delivery',0,100_000_000);
+  const offersInput=opt(store.offers,[]);
+  if(!Array.isArray(offersInput))fail('invalid_store_offers');
   const offers=new Map(), seen=new Set();
-  for(const x of store.offers??[]){
-   if(seen.has(x.ingredient))fail('duplicate_store_offer');seen.add(x.ingredient);
+  for(const x of offersInput){
+   if(!isRecord(x))fail('invalid_store_offer');
    const i=ingredients.get(x.ingredient);if(!i)fail('unknown_offer_ingredient');
+   if(seen.has(i.id))fail('duplicate_store_offer');seen.add(i.id);
    if(x.packAmount==null||x.unit==null||x.pricePiasters==null||!x.observedOn||!x.validThrough){unavailable.push({store:store.id,ingredient:i.id,reason:'incomplete_offer'});continue}
    const pack=quantity({amount:x.packAmount,unit:x.unit},i),price=safeInt(x.pricePiasters,'invalid_price',1,100_000_000),observed=dateMs(x.observedOn),expiry=dateMs(x.validThrough);
    if(expiry<observed)fail('invalid_offer_date_range');
@@ -71,11 +89,13 @@ function validModel(input){
   }
   catalog.set(store.id,{id:store.id,minimumPiasters:store.minimumPiasters,deliveryPiasters:store.deliveryPiasters,offers,seen});
  }
+ exclusions.sort((a,b)=>compareCodePoints(a.recipe,b.recipe));
+ unavailable.sort((a,b)=>compareCodePoints(a.store,b.store)||compareCodePoints(a.ingredient,b.ingredient)||compareCodePoints(a.reason,b.reason));
  return {asOf,maxAge,people,budget,ingredients,eligible,slots,pantry,catalog,exclusions,unavailable,equipment,allowTwoStores:input.allowTwoStores===true};
 }
 const add=(m,k,n)=>m.set(k,(m.get(k)||0)+n);
 function prepareNeed(model,choices){
- const lots=model.pantry.map(x=>({...x})).sort((a,b)=>a.expires-b.expires),leftovers=[],shopping=new Map(),pantryUsed=new Map(),plan=[];
+ const lots=model.pantry.map(x=>({...x})).sort((a,b)=>a.expires-b.expires||compareCodePoints(a.ingredient,b.ingredient)||a.amount-b.amount),leftovers=[],shopping=new Map(),pantryUsed=new Map(),plan=[];
  for(let n=0;n<choices.length;n++){
   const r=choices[n],slot=model.slots[n];
   // Only previously cooked portions explicitly reusable in this synthetic model.
@@ -113,7 +133,7 @@ function cart(store,lines){
  return {store:store.id,lines,subtotalPiasters:subtotal,deliveryPiasters:store.deliveryPiasters,minimumPiasters:store.minimumPiasters,totalPiasters:subtotal+store.deliveryPiasters};
 }
 function optimizeCarts(model,shopping,counter){
- const items=[...shopping].sort(([a],[b])=>a.localeCompare(b)),stores=[...model.catalog.values()].sort((a,b)=>a.id.localeCompare(b));
+ const items=[...shopping].sort(([a],[b])=>compareCodePoints(a,b)),stores=[...model.catalog.values()].sort((a,b)=>compareCodePoints(a.id,b.id));
  if(!items.length)return {single:{totalPiasters:0,carts:[]},split:null};
  let single=null,split=null;
  const lower=(a,b)=>!a||b.totalPiasters<a.totalPiasters?b:a;
@@ -133,13 +153,15 @@ function optimizeCarts(model,shopping,counter){
  }
  return {single,split};
 }
-const rank=(a,b)=>a.totalPiasters-b.totalPiasters||a.plan.map(x=>x.recipe).join('|').localeCompare(b.plan.map(x=>x.recipe).join('|'))||a.carts.length-b.carts.length;
+const rank=(a,b)=>a.totalPiasters-b.totalPiasters||compareSequences(a.plan.map(x=>x.recipe),b.plan.map(x=>x.recipe))||a.carts.length-b.carts.length||compareSequences(a.carts.map(c=>c.store),b.carts.map(c=>c.store));
 function recordTop(list,c){list.push(c);list.sort(rank);if(list.length>3)list.pop()}
 export function solveMealBudget(input){
- const m=validModel(input),bySlot=m.slots.map(s=>[...m.eligible.values()].filter(r=>r.meals.has(s.meal)).sort((a,b)=>a.id.localeCompare(b.id)));
- const diagnostics={excludedRecipes:m.exclusions,unavailableOffers:m.unavailable,missingSlots:m.slots.filter((_,i)=>!bySlot[i].length).map(({date,meal})=>({date,meal})),evaluatedMenus:0,splitNodes:0,searchComplete:true};
+ const m=validModel(input),bySlot=m.slots.map(s=>[...m.eligible.values()].filter(r=>r.meals.has(s.meal)).sort((a,b)=>compareCodePoints(a.id,b.id)));
+ const diagnostics={excludedRecipes:m.exclusions,unavailableOffers:m.unavailable,missingSlots:m.slots.filter((_,i)=>!bySlot[i].length).map(({date,meal})=>({date,meal})),missingIngredients:[],missingInputs:false,evaluatedMenus:0,splitNodes:0,searchComplete:true};
  const base={asOf:input.asOf,budgetPiasters:m.budget,people:m.people,requestedSlots:m.slots.map(({date,meal})=>({date,meal})),diagnostics,syntheticOnly:true};
- if(diagnostics.missingSlots.length)return {...base,status:'no_feasible_menu',classification:'infeasible',minimumFeasiblePiasters:null,alternatives:[],guidance:['change_equipment_or_meal_scope','never_relax_allergy']};
+ // One result shape for every status: unknown amounts are null, never absent or a misleading 0.
+ const finish=(status,classification,best,bestSingle,bestSplit,alternatives,minimumFeasiblePiasters,budgetGapPiasters,guidance)=>({...base,status,classification,best,bestSingle,bestSplit,alternatives,minimumFeasiblePiasters,budgetGapPiasters,guidance});
+ if(diagnostics.missingSlots.length)return finish('no_feasible_menu','infeasible',null,null,null,[],null,null,['change_equipment_or_meal_scope','never_relax_allergy']);
  const counter={nodes:0,limited:false},top=[];let bestSingle=null,bestSplit=null;
  const missingIngredients=new Set();let missingInputs=false;
  const unknownOfferReasons=new Set(['incomplete_offer','future_price','expired_price','stale_price','unknown_stock']);
@@ -147,7 +169,8 @@ export function solveMealBudget(input){
   if(diagnostics.evaluatedMenus>=20_000){counter.limited=true;return}
   diagnostics.evaluatedMenus++;
   const p=prepareNeed(m,choices);const priced=optimizeCarts(m,p.shopping,counter);
-  const details={plan:p.plan,pantryUsed:[...p.pantryUsed].map(([ingredient,amount])=>({ingredient,amount,unit:m.ingredients.get(ingredient).unit})),shoppingNeeds:[...p.shopping].map(([ingredient,amount])=>({ingredient,amount,unit:m.ingredients.get(ingredient).unit})),leftoverServings:p.leftoverServings};
+  const byIngredient=map=>[...map].sort(([a],[b])=>compareCodePoints(a,b)).map(([ingredient,amount])=>({ingredient,amount,unit:m.ingredients.get(ingredient).unit}));
+  const details={plan:p.plan,pantryUsed:byIngredient(p.pantryUsed),shoppingNeeds:byIngredient(p.shopping),leftoverServings:p.leftoverServings};
   if(priced.single){const c={...details,...priced.single};if(!bestSingle||rank(c,bestSingle)<0)bestSingle=c}
   if(priced.split){const c={...details,...priced.split};if(!bestSplit||rank(c,bestSplit)<0)bestSplit=c}
   const best=priced.single&&priced.split?(priced.single.totalPiasters<=priced.split.totalPiasters?priced.single:priced.split):priced.single||priced.split;
@@ -159,11 +182,10 @@ export function solveMealBudget(input){
  }
  function menus(i,choices){if(counter.limited)return;if(i===bySlot.length){evaluate(choices);return}for(const r of bySlot[i]){menus(i+1,[...choices,r]);if(counter.limited)break}}
  menus(0,[]);
- diagnostics.splitNodes=counter.nodes;diagnostics.searchComplete=!counter.limited;diagnostics.missingIngredients=[...missingIngredients].sort();diagnostics.missingInputs=missingInputs;
- const best=top[0]??null;
- const out={...base,best,bestSingle,bestSplit,alternatives:top.slice(1),minimumFeasiblePiasters:counter.limited?null:best?.totalPiasters??null};
- if(counter.limited)return {...out,status:'search_limited',classification:'not_computable',guidance:['reduce_meal_scope','no_proven_minimum']};
- if(!best)return {...out,status:'no_priced_plan',classification:missingInputs?'not_computable':'infeasible',guidance:['verify_prices_stock_and_minimums','change_equipment_or_meal_scope','never_relax_allergy']};
+ diagnostics.splitNodes=counter.nodes;diagnostics.searchComplete=!counter.limited;diagnostics.missingIngredients=[...missingIngredients].sort(compareCodePoints);diagnostics.missingInputs=missingInputs;
+ const best=top[0]??null,alternatives=top.slice(1),minimumFeasiblePiasters=counter.limited?null:best?.totalPiasters??null;
+ if(counter.limited)return finish('search_limited','not_computable',best,bestSingle,bestSplit,alternatives,null,null,['reduce_meal_scope','no_proven_minimum']);
+ if(!best)return finish('no_priced_plan',missingInputs?'not_computable':'infeasible',null,bestSingle,bestSplit,alternatives,null,null,['verify_prices_stock_and_minimums','change_equipment_or_meal_scope','never_relax_allergy']);
  const extra=Math.max(0,best.totalPiasters-m.budget);
- return {...out,status:extra?'over_budget':'within_budget',classification:extra?'infeasible':'feasible',budgetGapPiasters:extra,guidance:extra?['increase_budget_by_gap','provide_verified_pantry_or_reduce_meal_scope','never_relax_allergy']:[]};
+ return finish(extra?'over_budget':'within_budget',extra?'infeasible':'feasible',best,bestSingle,bestSplit,alternatives,minimumFeasiblePiasters,extra,extra?['increase_budget_by_gap','provide_verified_pantry_or_reduce_meal_scope','never_relax_allergy']:[]);
 }

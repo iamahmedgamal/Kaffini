@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kaffini · Internal lab</title><style>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>كفّيني · تجربة داخلية</title><style>
 :root{font-family:Arial,"Segoe UI",system-ui,sans-serif;color:#20251D;background:#F9F2E3;line-height:1.55;--ink:#20251D;--green:#324B32;--cream:#F9F2E3;--tomato:#B94135;--paper:#FFFCF5;--muted:#535C4D;--line:#D3D0BE;--warn:#762C23;--warm:#FBE9DF}
 *{box-sizing:border-box}body{margin:0}header{max-width:1240px;margin:auto;padding:27px 24px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid var(--line)}h1{margin:6px 0;font-size:clamp(27px,4vw,42px);line-height:1.15}h2{font-size:19px;margin:0 0 10px}h3{font-size:17px;margin:0 0 8px}p{margin:0 0 10px}main{max-width:1240px;margin:auto;padding:24px;display:grid;grid-template-columns:360px minmax(0,1fr);gap:28px;align-items:start}.brand-name{display:block;color:var(--green);font-size:clamp(25px,4vw,38px);font-weight:900;line-height:1.2;letter-spacing:-.03em;margin-block-end:6px}.lab-tag{color:#8A3029;font-weight:bold;font-size:12px;letter-spacing:.03em}form{background:var(--paper);border:1px solid var(--line);padding:18px;display:grid;gap:0;min-width:0}form section{border-bottom:1px solid var(--line);padding:13px 0}form section:first-child{padding-top:0}.muted,small{font-size:13px;color:var(--muted)}small{display:block}label:not(.check){display:grid;gap:5px;font-size:14px;font-weight:bold;margin-top:9px;min-width:0}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.check{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer}.check input{flex:none;width:20px;height:20px;accent-color:var(--green)}input,select,button{font:inherit;color:var(--ink);min-width:0}input:not([type=checkbox]),select{border:1px solid #819185;border-radius:7px;background:#fff;padding:8px;min-height:48px;width:100%}button{min-height:48px;padding:10px 16px;border:1px solid #819185;background:white;color:var(--green);border-radius:7px;font-weight:bold;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:3px}.primary{background:var(--green);color:var(--cream);border-color:var(--green);margin-top:16px;width:100%}.slot-day{margin:10px 0}.slot-day strong{display:block;font-size:14px}.slot-day>div{display:flex;gap:8px;flex-wrap:wrap}.slot-day .check{flex:1 1 auto}.result-header{padding:22px;background:var(--green);color:var(--cream);border-radius:10px;margin-bottom:16px}.result-header.over,.result-header.unavailable{background:var(--warm);color:var(--warn);border:1px solid var(--tomato)}.result-header .cost{font-size:clamp(32px,6vw,56px);line-height:1.08;font-weight:800;display:block;margin-block:10px}.result-header small{color:inherit}.panel{background:var(--paper);border:1px solid var(--line);padding:18px;margin-bottom:15px;min-width:0}.plan-day{padding:12px 0;border-top:1px solid var(--line)}.meal-row,.cart-row,.metric-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.meal-row>div,.cart-row>div{min-width:0;overflow-wrap:anywhere}.meal-row strong,.cart-row strong{display:block}.meal-row bdi,.cart-row bdi,.metric-row bdi{font-weight:bold;white-space:nowrap}.badge{display:inline-block;background:#E3EAD8;color:#324B32;font-size:12px;font-weight:bold;padding:4px 7px;margin-block:4px;border-radius:5px}.badge.warning{background:var(--warm);color:var(--warn)}.cart-title{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:18px 0 8px}.cart-title strong{font-size:16px}.cart-sum{font-weight:bold;margin-block:12px}.hint{padding:12px;background:#E3EAD8;border-inline-start:3px solid var(--green);color:#324B32;margin:10px 0}.hint.warning{background:var(--warm);border-color:var(--tomato);color:var(--warn)}footer{max-width:1240px;margin:auto;padding:0 24px 24px;font-size:13px;color:var(--muted)}#result{min-width:0}bdi{font-variant-numeric:tabular-nums} @media(max-width:840px){main{grid-template-columns:1fr;padding:16px;gap:18px}header{padding:18px 16px}footer{padding:0 16px 18px}}@media(max-width:350px){main{padding:9px}header{padding:12px 9px}form,.panel{padding:13px}.fields{gap:6px}.meal-row,.cart-row{gap:7px}.result-header{padding:16px}.slot-day>div{gap:5px}button{padding:8px 11px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
 header>div{min-width:0;overflow-wrap:anywhere}header>button{flex:0 0 auto;white-space:nowrap}
@@ -216,23 +216,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   *{-webkit-print-color-adjust:economy;print-color-adjust:economy}
 }
 
+/* Round 3 print belt-and-braces: receipt header + complete rows in print */
+.print-header{border:1px solid #324B32;border-radius:12px;padding:12px 16px;margin:0 0 12px;color:#20251D;background:#fff}
+.print-header strong{display:block;font-size:1.05rem;margin-bottom:4px}
+.print-header p{margin:0}
+@media print{.remaining-only .cart-row.picked{display:flex!important}.print-header[hidden]{display:none!important}}
+
 </style></head><body>
 <header><div class="header-title"><strong class="brand-name" data-i18n="brand"></strong><span class="lab-tag" data-i18n="lab"></span><h1 data-i18n="title"></h1><p data-i18n="subtitle"></p></div><div class="header-actions"><label class="appearance-label"><span class="visually-hidden" data-i18n="appearance"></span><select id="appearance"><option value="system" data-i18n="system"></option><option value="light" data-i18n="light"></option><option value="dark" data-i18n="dark"></option></select></label><button id="lang" type="button">English</button></div></header>
 <main><aside><form id="planner" novalidate>
-<nav class="wizard-progress" id="wizard-progress" aria-label="Planner steps"><button data-step="0" type="button"><bdi>1</bdi><span data-i18n="step1"></span></button><button data-step="1" type="button"><bdi>2</bdi><span data-i18n="step2"></span></button><button data-step="2" type="button"><bdi>3</bdi><span data-i18n="step3"></span></button></nav>
-<p id="step-count" class="muted" role="status"></p><p id="form-error" class="hint warning" role="alert" hidden></p>
-<div class="wizard-step" data-view="0">
+<nav class="wizard-progress" id="wizard-progress" aria-label="Planner steps"><button data-step="0" type="button" id="wizard-tab-0" aria-controls="wizard-step-0"><bdi>1</bdi><span data-i18n="step1"></span></button><button data-step="1" type="button" id="wizard-tab-1" aria-controls="wizard-step-1"><bdi>2</bdi><span data-i18n="step2"></span></button><button data-step="2" type="button" id="wizard-tab-2" aria-controls="wizard-step-2"><bdi>3</bdi><span data-i18n="step3"></span></button></nav>
+<p id="step-count" class="muted" role="status"></p><p id="form-error" class="hint warning" role="alert" tabindex="-1" hidden></p>
+<div class="wizard-step" data-view="0" id="wizard-step-0" role="group" aria-labelledby="wizard-tab-0">>
 <section><h2 data-i18n="household" tabindex="-1"></h2><div class="fields"><label><span data-i18n="people"></span><input id="people" type="number" min="1" max="12" step="1" value="2" required></label><label><span data-i18n="budget"></span><input id="budget" type="number" min="0" max="1000000" step=".01" value="180" required></label></div><p class="muted" data-i18n="householdHelp"></p></section>
 <section><h2 data-i18n="checkout"></h2><label><span data-i18n="city"></span><select id="city"><option value="cairo" data-i18n="cairo"></option><option value="giza" data-i18n="giza"></option><option value="alex" data-i18n="alex"></option><option value="other" data-i18n="otherCity"></option></select></label><p id="coverage" role="status" class="hint"></p>
 <label><span data-i18n="store"></span><select id="store"><option value="any" data-i18n="anyStore"></option><option value="fixture_a" data-i18n="storeA"></option><option value="fixture_b" data-i18n="storeB"></option></select></label><label class="check"><input id="split" type="checkbox" checked><span data-i18n="split"></span></label><p id="split-note" class="muted"></p>
 <details class="test-details"><summary data-i18n="testOnly"></summary><label class="check"><input id="missing" type="checkbox"><span data-i18n="missing"></span></label></details></section>
 <div class="wizard-actions"><button class="primary" type="button" id="next1" data-i18n="next"></button></div></div>
-<div class="wizard-step" data-view="1" hidden>
+<div class="wizard-step" data-view="1" id="wizard-step-1" role="group" aria-labelledby="wizard-tab-1"> hidden>
 <section><h2 data-i18n="slots" tabindex="-1"></h2><p class="muted" data-i18n="allSlots"></p><div id="slot-options"></div><p id="meal-count" class="hint" role="status"></p></section>
 <section><h2 data-i18n="equipment"></h2><div id="equipment-options"></div></section>
 <section><h2 data-i18n="exclusions"></h2><p class="muted" data-i18n="unknownAllergy"></p><fieldset><legend data-i18n="allergenTitle"></legend><div id="allergy-options"></div></fieldset><details><summary data-i18n="dislike"></summary><div id="dislike-options"></div><p id="dislike-count" class="muted"></p></details></section>
 <section class="catalog-mode"><h2 data-i18n="catalogTitle"></h2><label><span data-i18n="catalogMode"></span><select id="dataset"><option value="initial" data-i18n="initialMode"></option><option value="expanded" data-i18n="expandedMode"></option></select></label><div id="catalog-panel" hidden><p class="hint" data-i18n="catalogHelp"></p><p class="muted" data-i18n="catalogSafety"></p><p id="catalog-count" role="status"></p><div id="catalog-rows"></div><p id="catalog-uncovered" class="hint warning" role="status" hidden></p></div></section><div class="wizard-actions"><button type="button" id="back1" data-i18n="back"></button><button class="primary" type="button" id="next2" data-i18n="next"></button></div></div>
-<div class="wizard-step" data-view="2" hidden>
+<div class="wizard-step" data-view="2" id="wizard-step-2" role="group" aria-labelledby="wizard-tab-2"> hidden>
 <section><h2 data-i18n="pantry" tabindex="-1"></h2><p class="muted" data-i18n="pantryHelp"></p><div id="pantry-lots"></div><fieldset class="lot-entry"><legend data-i18n="addLot"></legend><label><span data-i18n="ingredient"></span><select id="pantry-ingredient"></select></label><div class="fields"><label><span id="pantry-amount-label" data-i18n="amount"></span><input id="pantry-amount" type="number" min="1" max="1000000" step="1" inputmode="numeric"></label><label><span data-i18n="expiry"></span><input id="pantry-expiry" type="date" value="2026-12-27"></label></div><button type="button" id="add-lot" data-i18n="add"></button><button type="button" id="clear-lot" data-i18n="clearDraft"></button></fieldset><p class="muted" data-i18n="localMemory"></p></section>
 <section><h2 data-i18n="review"></h2><div id="review-summary"></div><p class="muted" data-i18n="reviewHelp"></p></section>
 <div class="wizard-actions"><button type="button" id="back2" data-i18n="back"></button><button class="primary" type="submit" data-i18n="calculate"></button></div></div>
@@ -244,47 +250,62 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
  */
 const MEALS=['breakfast','lunch','dinner'];
 const DAY=86_400_000;
-const fail=message=>{throw new TypeError(message)};
+// Every rejection is a TypeError whose message and .code are the same stable machine-readable code.
+const fail=code=>{const error=new TypeError(code);error.code=code;throw error};
+const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const opt=(value,fallback)=>value===undefined?fallback:value;
+// Locale-independent ordering: compare Unicode code points, never localeCompare (host/ICU dependent).
+const compareCodePoints=(a,b)=>{const x=[...a],y=[...b];for(let i=0;i<Math.min(x.length,y.length);i++){const d=x[i].codePointAt(0)-y[i].codePointAt(0);if(d)return d}return x.length-y.length};
+const compareSequences=(a,b)=>{for(let i=0;i<Math.min(a.length,b.length);i++){const d=compareCodePoints(a[i],b[i]);if(d)return d}return a.length-b.length};
 const safeInt=(n,label,min=0,max=Number.MAX_SAFE_INTEGER)=>{if(!Number.isSafeInteger(n)||n<min||n>max)fail(label);return n};
 const dateMs=value=>{if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))fail('invalid_date');const v=Date.parse(value+'T00:00:00Z');if(!Number.isFinite(v)||new Date(v).toISOString().slice(0,10)!==value)fail('invalid_date');return v};
-const unitFactors={g:['g',1],kg:['g',1000],ml:['ml',1],l:['ml',1000],unit:['unit',1]};
+// Map lookup only: inherited names like 'constructor' or '__proto__' are not units.
+const unitFactors=new Map([['g',['g',1]],['kg',['g',1000]],['ml',['ml',1]],['l',['ml',1000]],['unit',['unit',1]]]);
 function normalizeQuantity(amount,unit){
- if(typeof amount!=='number'||!Number.isFinite(amount)||amount<0||!unitFactors[unit])fail('invalid_quantity');
- const [canonical,factor]=unitFactors[unit],quantity=amount*factor;
+ const entry=typeof unit==='string'?unitFactors.get(unit):undefined;
+ if(typeof amount!=='number'||!Number.isFinite(amount)||amount<0||!entry)fail('invalid_quantity');
+ const [canonical,factor]=entry,quantity=amount*factor;
  if(Math.abs(quantity-Math.round(quantity))>1e-7)fail('fractional_canonical_quantity');
  return {amount:safeInt(Math.round(quantity),'invalid_quantity',0,1_000_000_000),unit:canonical};
 }
 function egpToPiasters(egp){if(typeof egp!=='number'||!Number.isFinite(egp)||egp<0)fail('invalid_money');const x=egp*100;if(Math.abs(x-Math.round(x))>1e-6)fail('fractional_piaster');return safeInt(Math.round(x),'invalid_money',0,100_000_000)}
 function formatEgp(p){safeInt(p,'invalid_money');return (p/100).toFixed(2)}
 function idCheck(id){if(typeof id!=='string'||! /^[a-z][a-z0-9_-]{0,39}$/.test(id))fail('invalid_id');return id}
-function uniqueBy(items,field,max){if(!Array.isArray(items)||items.length>max)fail('invalid_'+field);const m=new Map();for(const x of items){if(!x||typeof x!=='object')fail('invalid_'+field);const k=idCheck(x[field]);if(m.has(k))fail('duplicate_'+field);m.set(k,x)}return m}
+function uniqueBy(items,label,max){if(!Array.isArray(items)||items.length>max)fail('invalid_'+label+'s');const m=new Map();for(const x of items){if(!isRecord(x))fail('invalid_'+label+'s');const k=idCheck(x.id);if(m.has(k))fail('duplicate_'+label+'_id');m.set(k,x)}return m}
 function strSet(values,label,max=30){if(!Array.isArray(values)||values.length>max||values.some(x=>typeof x!=='string'||!x.trim()))fail('invalid_'+label);return new Set(values.map(x=>x.trim().toLowerCase()))}
 function quantity(entry,ingredient){
  const q=normalizeQuantity(entry.amount,entry.unit);if(q.unit!==ingredient.unit||q.amount<=0)fail('unit_mismatch');return q.amount;
 }
 function validModel(input){
- const asOf=dateMs(input.asOf),maxAge=safeInt(input.maxPriceAgeDays??3,'invalid_max_age',0,30);
+ if(!isRecord(input))fail('invalid_input');
+ if(input.allowTwoStores!==undefined&&typeof input.allowTwoStores!=='boolean')fail('invalid_allow_two_stores');
+ const asOf=dateMs(input.asOf),maxAge=safeInt(opt(input.maxPriceAgeDays,3),'invalid_max_age',0,30);
  const people=safeInt(input.people,'invalid_people',1,12),budget=safeInt(input.budgetPiasters,'invalid_budget',0,100_000_000);
- const ingredients=uniqueBy(input.ingredients,'id',40),recipes=uniqueBy(input.recipes,'id',12),stores=uniqueBy(input.stores,'id',5);
- const allergy=strSet(input.allergies??[],'allergies'),dislike=strSet(input.dislikes??[],'dislikes'),equipment=strSet(input.equipment??[],'equipment');
+ const ingredients=uniqueBy(input.ingredients,'ingredient',40),recipes=uniqueBy(input.recipes,'recipe',12),stores=uniqueBy(input.stores,'store',5);
+ // Only an omitted field defaults; explicit null is malformed, never silently "no allergies".
+ const allergy=strSet(opt(input.allergies,[]),'allergies'),dislike=strSet(opt(input.dislikes,[]),'dislikes'),equipment=strSet(opt(input.equipment,[]),'equipment');
  for(const i of ingredients.values()){if(!['g','ml','unit'].includes(i.unit))fail('invalid_ingredient_unit');if(i.allergens!==null)strSet(i.allergens,'ingredient_allergens')}
- const slots=(input.slots??[]).map(x=>({date:x.date,ts:dateMs(x.date),meal:x.meal})).sort((a,b)=>a.ts-b.ts||MEALS.indexOf(a.meal)-MEALS.indexOf(b.meal));
+ if(!Array.isArray(input.slots)||input.slots.some(x=>!isRecord(x)))fail('invalid_slots');
+ const slots=input.slots.map(x=>({date:x.date,ts:dateMs(x.date),meal:x.meal})).sort((a,b)=>a.ts-b.ts||MEALS.indexOf(a.meal)-MEALS.indexOf(b.meal));
  if(!slots.length||slots.length>6||slots.some(x=>!MEALS.includes(x.meal)||x.ts<asOf||x.ts>asOf+6*DAY)||new Set(slots.map(x=>x.date+':'+x.meal)).size!==slots.length)fail('invalid_slots');
  const eligible=new Map(),exclusions=[];
  for(const r of recipes.values()){
-  safeInt(r.servings,'invalid_servings',1,12);safeInt(r.leftoverDays??0,'invalid_leftover_days',0,1);
-  const needs=strSet(r.equipment??[],'recipe_equipment'),meals=strSet(r.meals,'recipe_meals');
-  if([...meals].some(m=>!MEALS.includes(m))||!r.items?.length||r.items.length>15)fail('invalid_recipe');
+  safeInt(r.servings,'invalid_servings',1,12);safeInt(opt(r.leftoverDays,0),'invalid_leftover_days',0,1);
+  const needs=strSet(opt(r.equipment,[]),'recipe_equipment'),meals=strSet(r.meals,'recipe_meals');
+  if([...meals].some(m=>!MEALS.includes(m))||!Array.isArray(r.items)||!r.items.length||r.items.length>15)fail('invalid_recipe');
   const items=new Map();let blocked='';
-  for(const item of r.items){const i=ingredients.get(item.ingredient);if(!i)fail('unknown_recipe_ingredient');if(items.has(i.id))fail('duplicate_recipe_ingredient');items.set(i.id,quantity(item,i));
+  for(const item of r.items){if(!isRecord(item))fail('invalid_recipe_item');const i=ingredients.get(item.ingredient);if(!i)fail('unknown_recipe_ingredient');if(items.has(i.id))fail('duplicate_recipe_ingredient');items.set(i.id,quantity(item,i));
    if(dislike.has(i.id))blocked=blocked||'dislike';
    if(allergy.size){if(i.allergens===null)blocked=blocked||'unknown_allergen';else if(i.allergens.some(a=>allergy.has(a.toLowerCase().trim())))blocked=blocked||'allergen'}
   }
   if([...needs].some(x=>!equipment.has(x)))blocked=blocked||'equipment';
   if(blocked)exclusions.push({recipe:r.id,reason:blocked});else eligible.set(r.id,{...r,meals,items});
  }
+ const pantryInput=opt(input.pantry,[]);
+ if(!Array.isArray(pantryInput))fail('invalid_pantry');
  const pantry=[];
- for(const x of input.pantry??[]){
+ for(const x of pantryInput){
+  if(!isRecord(x))fail('invalid_pantry_lot');
   if(pantry.length>=60)fail('too_many_pantry_lots');
   const i=ingredients.get(x.ingredient);if(!i)fail('unknown_pantry_ingredient');const expires=dateMs(x.expiresOn);
   pantry.push({ingredient:i.id,amount:quantity(x,i),expiresOn:x.expiresOn,expires});
@@ -292,10 +313,13 @@ function validModel(input){
  const catalog=new Map(),unavailable=[];
  for(const store of stores.values()){
   safeInt(store.minimumPiasters,'invalid_minimum',0,100_000_000);safeInt(store.deliveryPiasters,'invalid_delivery',0,100_000_000);
+  const offersInput=opt(store.offers,[]);
+  if(!Array.isArray(offersInput))fail('invalid_store_offers');
   const offers=new Map(), seen=new Set();
-  for(const x of store.offers??[]){
-   if(seen.has(x.ingredient))fail('duplicate_store_offer');seen.add(x.ingredient);
+  for(const x of offersInput){
+   if(!isRecord(x))fail('invalid_store_offer');
    const i=ingredients.get(x.ingredient);if(!i)fail('unknown_offer_ingredient');
+   if(seen.has(i.id))fail('duplicate_store_offer');seen.add(i.id);
    if(x.packAmount==null||x.unit==null||x.pricePiasters==null||!x.observedOn||!x.validThrough){unavailable.push({store:store.id,ingredient:i.id,reason:'incomplete_offer'});continue}
    const pack=quantity({amount:x.packAmount,unit:x.unit},i),price=safeInt(x.pricePiasters,'invalid_price',1,100_000_000),observed=dateMs(x.observedOn),expiry=dateMs(x.validThrough);
    if(expiry<observed)fail('invalid_offer_date_range');
@@ -311,11 +335,13 @@ function validModel(input){
   }
   catalog.set(store.id,{id:store.id,minimumPiasters:store.minimumPiasters,deliveryPiasters:store.deliveryPiasters,offers,seen});
  }
+ exclusions.sort((a,b)=>compareCodePoints(a.recipe,b.recipe));
+ unavailable.sort((a,b)=>compareCodePoints(a.store,b.store)||compareCodePoints(a.ingredient,b.ingredient)||compareCodePoints(a.reason,b.reason));
  return {asOf,maxAge,people,budget,ingredients,eligible,slots,pantry,catalog,exclusions,unavailable,equipment,allowTwoStores:input.allowTwoStores===true};
 }
 const add=(m,k,n)=>m.set(k,(m.get(k)||0)+n);
 function prepareNeed(model,choices){
- const lots=model.pantry.map(x=>({...x})).sort((a,b)=>a.expires-b.expires),leftovers=[],shopping=new Map(),pantryUsed=new Map(),plan=[];
+ const lots=model.pantry.map(x=>({...x})).sort((a,b)=>a.expires-b.expires||compareCodePoints(a.ingredient,b.ingredient)||a.amount-b.amount),leftovers=[],shopping=new Map(),pantryUsed=new Map(),plan=[];
  for(let n=0;n<choices.length;n++){
   const r=choices[n],slot=model.slots[n];
   // Only previously cooked portions explicitly reusable in this synthetic model.
@@ -353,7 +379,7 @@ function cart(store,lines){
  return {store:store.id,lines,subtotalPiasters:subtotal,deliveryPiasters:store.deliveryPiasters,minimumPiasters:store.minimumPiasters,totalPiasters:subtotal+store.deliveryPiasters};
 }
 function optimizeCarts(model,shopping,counter){
- const items=[...shopping].sort(([a],[b])=>a.localeCompare(b)),stores=[...model.catalog.values()].sort((a,b)=>a.id.localeCompare(b));
+ const items=[...shopping].sort(([a],[b])=>compareCodePoints(a,b)),stores=[...model.catalog.values()].sort((a,b)=>compareCodePoints(a.id,b.id));
  if(!items.length)return {single:{totalPiasters:0,carts:[]},split:null};
  let single=null,split=null;
  const lower=(a,b)=>!a||b.totalPiasters<a.totalPiasters?b:a;
@@ -373,13 +399,15 @@ function optimizeCarts(model,shopping,counter){
  }
  return {single,split};
 }
-const rank=(a,b)=>a.totalPiasters-b.totalPiasters||a.plan.map(x=>x.recipe).join('|').localeCompare(b.plan.map(x=>x.recipe).join('|'))||a.carts.length-b.carts.length;
+const rank=(a,b)=>a.totalPiasters-b.totalPiasters||compareSequences(a.plan.map(x=>x.recipe),b.plan.map(x=>x.recipe))||a.carts.length-b.carts.length||compareSequences(a.carts.map(c=>c.store),b.carts.map(c=>c.store));
 function recordTop(list,c){list.push(c);list.sort(rank);if(list.length>3)list.pop()}
 function solveMealBudget(input){
- const m=validModel(input),bySlot=m.slots.map(s=>[...m.eligible.values()].filter(r=>r.meals.has(s.meal)).sort((a,b)=>a.id.localeCompare(b.id)));
- const diagnostics={excludedRecipes:m.exclusions,unavailableOffers:m.unavailable,missingSlots:m.slots.filter((_,i)=>!bySlot[i].length).map(({date,meal})=>({date,meal})),evaluatedMenus:0,splitNodes:0,searchComplete:true};
+ const m=validModel(input),bySlot=m.slots.map(s=>[...m.eligible.values()].filter(r=>r.meals.has(s.meal)).sort((a,b)=>compareCodePoints(a.id,b.id)));
+ const diagnostics={excludedRecipes:m.exclusions,unavailableOffers:m.unavailable,missingSlots:m.slots.filter((_,i)=>!bySlot[i].length).map(({date,meal})=>({date,meal})),missingIngredients:[],missingInputs:false,evaluatedMenus:0,splitNodes:0,searchComplete:true};
  const base={asOf:input.asOf,budgetPiasters:m.budget,people:m.people,requestedSlots:m.slots.map(({date,meal})=>({date,meal})),diagnostics,syntheticOnly:true};
- if(diagnostics.missingSlots.length)return {...base,status:'no_feasible_menu',classification:'infeasible',minimumFeasiblePiasters:null,alternatives:[],guidance:['change_equipment_or_meal_scope','never_relax_allergy']};
+ // One result shape for every status: unknown amounts are null, never absent or a misleading 0.
+ const finish=(status,classification,best,bestSingle,bestSplit,alternatives,minimumFeasiblePiasters,budgetGapPiasters,guidance)=>({...base,status,classification,best,bestSingle,bestSplit,alternatives,minimumFeasiblePiasters,budgetGapPiasters,guidance});
+ if(diagnostics.missingSlots.length)return finish('no_feasible_menu','infeasible',null,null,null,[],null,null,['change_equipment_or_meal_scope','never_relax_allergy']);
  const counter={nodes:0,limited:false},top=[];let bestSingle=null,bestSplit=null;
  const missingIngredients=new Set();let missingInputs=false;
  const unknownOfferReasons=new Set(['incomplete_offer','future_price','expired_price','stale_price','unknown_stock']);
@@ -387,7 +415,8 @@ function solveMealBudget(input){
   if(diagnostics.evaluatedMenus>=20_000){counter.limited=true;return}
   diagnostics.evaluatedMenus++;
   const p=prepareNeed(m,choices);const priced=optimizeCarts(m,p.shopping,counter);
-  const details={plan:p.plan,pantryUsed:[...p.pantryUsed].map(([ingredient,amount])=>({ingredient,amount,unit:m.ingredients.get(ingredient).unit})),shoppingNeeds:[...p.shopping].map(([ingredient,amount])=>({ingredient,amount,unit:m.ingredients.get(ingredient).unit})),leftoverServings:p.leftoverServings};
+  const byIngredient=map=>[...map].sort(([a],[b])=>compareCodePoints(a,b)).map(([ingredient,amount])=>({ingredient,amount,unit:m.ingredients.get(ingredient).unit}));
+  const details={plan:p.plan,pantryUsed:byIngredient(p.pantryUsed),shoppingNeeds:byIngredient(p.shopping),leftoverServings:p.leftoverServings};
   if(priced.single){const c={...details,...priced.single};if(!bestSingle||rank(c,bestSingle)<0)bestSingle=c}
   if(priced.split){const c={...details,...priced.split};if(!bestSplit||rank(c,bestSplit)<0)bestSplit=c}
   const best=priced.single&&priced.split?(priced.single.totalPiasters<=priced.split.totalPiasters?priced.single:priced.split):priced.single||priced.split;
@@ -399,13 +428,12 @@ function solveMealBudget(input){
  }
  function menus(i,choices){if(counter.limited)return;if(i===bySlot.length){evaluate(choices);return}for(const r of bySlot[i]){menus(i+1,[...choices,r]);if(counter.limited)break}}
  menus(0,[]);
- diagnostics.splitNodes=counter.nodes;diagnostics.searchComplete=!counter.limited;diagnostics.missingIngredients=[...missingIngredients].sort();diagnostics.missingInputs=missingInputs;
- const best=top[0]??null;
- const out={...base,best,bestSingle,bestSplit,alternatives:top.slice(1),minimumFeasiblePiasters:counter.limited?null:best?.totalPiasters??null};
- if(counter.limited)return {...out,status:'search_limited',classification:'not_computable',guidance:['reduce_meal_scope','no_proven_minimum']};
- if(!best)return {...out,status:'no_priced_plan',classification:missingInputs?'not_computable':'infeasible',guidance:['verify_prices_stock_and_minimums','change_equipment_or_meal_scope','never_relax_allergy']};
+ diagnostics.splitNodes=counter.nodes;diagnostics.searchComplete=!counter.limited;diagnostics.missingIngredients=[...missingIngredients].sort(compareCodePoints);diagnostics.missingInputs=missingInputs;
+ const best=top[0]??null,alternatives=top.slice(1),minimumFeasiblePiasters=counter.limited?null:best?.totalPiasters??null;
+ if(counter.limited)return finish('search_limited','not_computable',best,bestSingle,bestSplit,alternatives,null,null,['reduce_meal_scope','no_proven_minimum']);
+ if(!best)return finish('no_priced_plan',missingInputs?'not_computable':'infeasible',null,bestSingle,bestSplit,alternatives,null,null,['verify_prices_stock_and_minimums','change_equipment_or_meal_scope','never_relax_allergy']);
  const extra=Math.max(0,best.totalPiasters-m.budget);
- return {...out,status:extra?'over_budget':'within_budget',classification:extra?'infeasible':'feasible',budgetGapPiasters:extra,guidance:extra?['increase_budget_by_gap','provide_verified_pantry_or_reduce_meal_scope','never_relax_allergy']:[]};
+ return finish(extra?'over_budget':'within_budget',extra?'infeasible':'feasible',best,bestSingle,bestSplit,alternatives,minimumFeasiblePiasters,extra,extra?['increase_budget_by_gap','provide_verified_pantry_or_reduce_meal_scope','never_relax_allergy']:[]);
 }
 
 // ---- src/fixtures.mjs ----
@@ -731,11 +759,16 @@ function updateCatalog(){
  const r=currentScope();
  $('catalog-count').textContent=phrase('المختار: ','Selected: ')+r.count+' / '+r.limit+' · '+phrase('23 وجبة رئيسية وطبق خفيف واحد مستبعد','23 mains and one excluded light dish')+' · '+phrase('متاح حسب الشروط: ','Eligible by constraints: ')+r.eligibleCount;
  for(const c of r.candidates){const cb=$('recipe_'+c.recipe.id),meta=$('recipe_meta_'+c.recipe.id),reason=$('recipe_reason_'+c.recipe.id);cb.disabled=c.recipe.recipeRole!=='main'||(!c.eligible&&!cb.checked);meta.textContent=c.recipe.meals.map(meal).join(' · ')+' · '+c.recipe.servings+' '+phrase('حصة تخطيطية','planned servings')+' · '+phrase('سعر غير متاح','Unpriced');reason.hidden=c.eligible;reason.textContent=catalogReason(c);reason.className='recipe-reason'+(c.eligible?'':' recipe-ineligible')}
- const uncovered=$('catalog-uncovered');uncovered.hidden=!r.uncovered.length;uncovered.textContent=r.uncovered.length?phrase('وجبات مطلوبة من غير مرشح مناسب: ','Requested slots without an eligible candidate: ')+r.uncovered.map(x=>x.date+' '+meal(x.meal)).join('، '):'';
+ const uncovered=$('catalog-uncovered');uncovered.hidden=!r.uncovered.length;uncovered.textContent=r.uncovered.length?phrase('وجبات مطلوبة من غير مرشح مناسب: ','Requested slots without an eligible candidate: ')+r.uncovered.map(x=>formatDay(x.date)+' '+meal(x.meal)).join('، '):'';
 }
-function setError(key=''){errorKey=key;const e=$('form-error');e.hidden=!key;e.textContent=key?phrase(...messages[key]):''}
+let invalidIds=[];
+function clearInvalidMarks(){for(const n of document.querySelectorAll('[aria-invalid="true"]')){n.removeAttribute('aria-invalid');const ids=(n.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!=='form-error');if(ids.length)n.setAttribute('aria-describedby',ids.join(' '));else n.removeAttribute('aria-describedby')}}
+function applyInvalidMarks(list){for(const n of list){n.setAttribute('aria-invalid','true');const ids=new Set((n.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));ids.add('form-error');n.setAttribute('aria-describedby',[...ids].join(' '))}}
+function setError(key=''){const same=key===errorKey;errorKey=key;clearInvalidMarks();if(!same)invalidIds=[];const e=$('form-error');e.hidden=!key;e.textContent=key?phrase(...messages[key]):'';if(key&&invalidIds.length)applyInvalidMarks(invalidIds.map(id=>$(id)).filter(Boolean))}
+function markInvalid(key,fields){setError(key);clearInvalidMarks();const list=fields.filter(Boolean);invalidIds=list.map(n=>n.id).filter(Boolean);applyInvalidMarks(list);list[0]?.focus();return false}
+function focusInvalidStep(i){if(step!==i){step=i;furthest=Math.max(furthest,step);status()}invalidIds.map(id=>$(id)).find(Boolean)?.focus()}
 function optionLabels(){$('dataset').setAttribute('aria-label',t('catalogMode'));$('pantry-ingredient').setAttribute('aria-label',t('ingredient'));$('city').setAttribute('aria-label',t('city'));$('store').setAttribute('aria-label',t('store'));for(const o of $('pantry-ingredient').options)o.text=name(o.value);const selected=names[$('pantry-ingredient').value];$('pantry-amount-label').textContent=t('amount')+' ('+unit(selected.unit)+')'}
-function status(){const slots=selectedSlots().length;for(const [i,date] of inputDates.entries())for(const m of mealKeys)$('slot_'+i+'_'+m).setAttribute('aria-label',date+' '+meal(m));$('meal-count').textContent=phrase('عدد الوجبات المطلوبة: ','Requested meals: ')+slots+' / 6';$('dislike-count').textContent=phrase('مكونات مستبعدة: ','Excluded ingredients: ')+selectedDislikes().length;
+function status(){const slots=selectedSlots().length;for(const [i,date] of inputDates.entries())for(const m of mealKeys)$('slot_'+i+'_'+m).setAttribute('aria-label',formatDay(date)+' '+meal(m));$('meal-count').textContent=phrase('عدد الوجبات المطلوبة: ','Requested meals: ')+slots+' / 6';$('dislike-count').textContent=phrase('مكونات مستبعدة: ','Excluded ingredients: ')+selectedDislikes().length;
  const covered=$('city').value==='cairo';$('coverage').className='hint'+(covered?'':' warning');$('coverage').textContent=covered?phrase('الأسعار والمخزون في مثال القاهرة خياليين فقط، مش أسعار سوق حقيقية.','Cairo has fictional prices and inventory only, not real market prices.'):phrase('مفيش بيانات متاجر للمدينة دي. هنوضح إن السعر مش قابل للحساب، مش هنستخدم مثال القاهرة مكانها.','No store data for this city. Cost may be not computable; we will not substitute Cairo fixtures.');
  $('split').disabled=$('store').value!=='any';$('split-note').textContent=$('split').disabled?phrase('اختيار متجر واحد بيوقف المقارنة بين متجرين.','Choosing one store disables two-store comparison.'):phrase('الأسعار والرسوم الافتراضية بتتحسب لكل متجر.','Fictional prices and fees are calculated per store.');
  $('step-count').textContent=phrase('خطوة ','Step ')+(step+1)+phrase(' من 3',' of 3');
@@ -745,7 +778,7 @@ function status(){const slots=selectedSlots().length;for(const [i,date] of input
  optionLabels();updateCatalog();review();
 }
 function renderLots(){const box=$('pantry-lots');box.replaceChildren();if(!pantryLots.length)box.append(el('p',phrase('مفيش موجود مضاف.','No pantry lots added.'),'muted'));
- pantryLots.forEach((lot,i)=>{const content=append(el('div'),el('strong',name(lot.ingredient)),el('small',lot.amount+' '+unit(lot.unit)+' · '+lot.expiresOn));const remove=el('button',phrase('حذف','Remove'));remove.type='button';remove.setAttribute('aria-label',phrase('حذف ','Remove ')+name(lot.ingredient)+' '+(i+1));remove.onclick=()=>{pantryLots.splice(i,1);invalidate();renderLots();review();$('add-lot').focus()};box.append(append(el('div',null,'lot-row'),content,remove))});
+ pantryLots.forEach((lot,i)=>{const content=append(el('div'),el('strong',name(lot.ingredient)),el('small',lot.amount+' '+unit(lot.unit)+' · '+phrase('صالح لحد ','Usable through ')+formatDay(lot.expiresOn)));const remove=el('button',phrase('حذف','Remove'));remove.type='button';remove.setAttribute('aria-label',phrase('حذف ','Remove ')+name(lot.ingredient)+' '+(i+1));remove.onclick=()=>{pantryLots.splice(i,1);invalidate();renderLots();review();$('add-lot').focus()};box.append(append(el('div',null,'lot-row'),content,remove))});
 }
 const themeStorage='kaffini-appearance';let theme='system';
 try{const stored=localStorage.getItem(themeStorage);if(['system','light','dark'].includes(stored))theme=stored}catch{}
@@ -754,8 +787,8 @@ function applyTheme(){const value=theme==='system'?(systemDark.matches?'dark':'l
 $('appearance').onchange=()=>{theme=$('appearance').value;try{localStorage.setItem(themeStorage,theme)}catch{}applyTheme()};
 systemDark.addEventListener('change',()=>{if(theme==='system')applyTheme()});
 applyTheme();
-function labels(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('lang').textContent=lang==='ar'?'English':'العربية';document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));document.querySelectorAll('[data-ar]').forEach(e=>e.textContent=e.dataset[lang]);document.querySelectorAll('.slot-day>strong[data-date]').forEach(e=>e.textContent=formatDay(e.dataset.date));$('appearance').setAttribute('aria-label',t('appearance'));setError(errorKey);renderLots();status()}
-for(const [i,date] of inputDates.entries()){const group=el('div',null,'slot-day');const hd=el('strong',formatDay(date));hd.dataset.date=date;const row=el('div');for(const m of mealKeys){const l=check('slot_'+i+'_'+m,({breakfast:'فطار',lunch:'غدا',dinner:'عشا'})[m],({breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner'})[m],m!=='dinner');l.querySelector('input').setAttribute('aria-label',date+' '+m);row.append(l)}append(group,hd,row);$('slot-options').append(group)}
+function labels(){document.title=phrase('كفّيني · تجربة داخلية','Kaffini · Internal lab');document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('lang').textContent=lang==='ar'?'English':'العربية';document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));document.querySelectorAll('[data-ar]').forEach(e=>e.textContent=e.dataset[lang]);document.querySelectorAll('.slot-day>strong[data-date]').forEach(e=>e.textContent=formatDay(e.dataset.date));$('appearance').setAttribute('aria-label',t('appearance'));setError(errorKey);renderLots();status()}
+for(const [i,date] of inputDates.entries()){const group=el('div',null,'slot-day');const hd=el('strong',formatDay(date));hd.dataset.date=date;const row=el('div');for(const m of mealKeys){const l=check('slot_'+i+'_'+m,({breakfast:'فطار',lunch:'غدا',dinner:'عشا'})[m],({breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner'})[m],m!=='dinner');l.querySelector('input').setAttribute('aria-label',formatDay(date)+' '+meal(m));row.append(l)}append(group,hd,row);$('slot-options').append(group)}
 for(const [id,ar,en,on] of [['stove','بوتاجاز / عين نار','Stovetop',true],['oven','فرن','Oven',false],['fridge','تلاجة (إعادة استخدام افتراضية)','Fridge (modeled reuse)',true],['food_thermometer','ترمومتر طعام (مطلوب لمسودات الفراخ)','Food thermometer (required by poultry drafts)',false]])$('equipment-options').append(check(id,ar,en,on));
 for(const [id,ar,en] of [['milk','حليب ومنتجاته','Milk'],['egg','بيض','Egg'],['wheat','قمح','Wheat'],['gluten','جلوتين','Gluten'],['sesame','سمسم','Sesame'],['fish','سمك','Fish']])$('allergy-options').append(check('allergy_'+id,ar,en,false));
 for(const i of allIngredients){$('dislike-options').append(check('dislike_'+i.id,i.ar,i.en,false));const opt=el('option');opt.value=i.id;$('pantry-ingredient').append(opt)}
@@ -777,32 +810,34 @@ function review(){const sel=prefs(),box=$('review-summary');box.replaceChildren(
 }
 function renderPending(){editing=true;document.querySelector('main').dataset.state='pending';document.querySelector('aside').hidden=false;const p=panel(changed?phrase('الاختيارات اتغيرت','Choices changed'):phrase('ابدأ خطتك','Start your plan'));append(p,el('p',changed?phrase('النتيجة القديمة اتشالت علشان ما نعتمدش على تكلفة مش مطابقة. احسب الخطة بعد مراجعة اختياراتك.','The previous result was cleared to avoid stale costs. Review choices and calculate again.'):phrase('اختار الميزانية والوجبات والموجود عندك. هنعرض تكلفة شراء كاملة أو سبب واضح لو مش ممكن حسابها.','Set the budget, meals and pantry. We will show complete checkout cost or an explicit reason if it cannot be calculated.')),el('p',phrase('مافيش أي بيانات حقيقية أو أسعار متجر مباشر في التجربة.','No real user data or live store prices in this lab.'),'muted'));if(last&&!changed){const back=el('button',phrase('ارجع للنتيجة السابقة','Return to unchanged result'));back.type='button';back.onclick=()=>{editing=false;render(last,lastSelection);$('result').focus()};p.append(back)}$('result').replaceChildren(p)}
 function invalidate(){last=null;lastSelection=null;changed=true;pickedItems.clear();setError();renderPending();status()}
-function validate(i){if(i===0){if(!$('people').checkValidity()||!$('budget').checkValidity()){setError('invalidBasic');return false}try{egpToPiasters(Number($('budget').value))}catch{setError('invalidBasic');return false}}if(i===1&&!selectedSlots().length){setError('noMeal');return false}
- if(i===1&&expanded()){const r=currentScope();if(!r.count){setError('catalogEmpty');return false}if(r.count>r.limit){setError('catalogLimit');return false}if(r.invalid.length){setError('catalogInvalid');return false}if(r.uncovered.length){setError('catalogCoverage');return false}}return true}
-function move(index){if(!editing){renderPending()}if(index>step){for(let i=step;i<index;i++)if(!validate(i))return false}setError();step=index;furthest=Math.max(furthest,step);status();document.querySelector('[data-view="'+step+'"] h2')?.focus();return true}
+function validate(i){if(i===0){const bad=[$('people'),$('budget')].filter(n=>!n.checkValidity());if(bad.length)return markInvalid('invalidBasic',bad);try{egpToPiasters(Number($('budget').value))}catch{return markInvalid('invalidBasic',[$('budget')])}}if(i===1&&!selectedSlots().length)return markInvalid('noMeal',[$('slot_0_breakfast')]);
+ if(i===1&&expanded()){const r=currentScope();if(!r.count)return markInvalid('catalogEmpty',[$('catalog-rows').querySelector('input:not(:disabled)')||$('dataset')]);if(r.count>r.limit)return markInvalid('catalogLimit',[...$('catalog-rows').querySelectorAll('input:checked')].slice(0,1));if(r.invalid.length)return markInvalid('catalogInvalid',r.invalid.map(x=>$('recipe_'+x.id)));if(r.uncovered.length)return markInvalid('catalogCoverage',r.uncovered.map(x=>$('slot_'+inputDates.indexOf(x.date)+'_'+x.meal)))}return true}
+function move(index){if(!editing){renderPending()}if(index>step){for(let i=step;i<index;i++)if(!validate(i)){focusInvalidStep(i);return false}}setError();step=index;furthest=Math.max(furthest,step);status();document.querySelector('[data-view="'+step+'"] h2')?.focus();return true}
 $('next1').onclick=()=>move(1);$('next2').onclick=()=>move(2);$('back1').onclick=()=>move(0);$('back2').onclick=()=>move(1);
 for(const b of $('wizard-progress').querySelectorAll('button'))b.onclick=()=>move(Number(b.dataset.step));
 $('pantry-ingredient').onchange=optionLabels;
-$('add-lot').onclick=()=>{const amt=Number($('pantry-amount').value),ingredient=$('pantry-ingredient').value,expiresOn=$('pantry-expiry').value;if(!$('pantry-amount').value||!Number.isInteger(amt)||amt<1||amt>1000000||!/^\d{4}-\d{2}-\d{2}$/.test(expiresOn)||!$('pantry-expiry').checkValidity()){setError('invalidLot');return}if(pantryLots.length>=60){setError('tooManyLots');return}pantryLots.push({ingredient,amount:amt,unit:names[ingredient].unit,expiresOn});$('pantry-amount').value='';invalidate();renderLots();review();$('pantry-ingredient').focus()};
+$('add-lot').onclick=()=>{const amt=Number($('pantry-amount').value),ingredient=$('pantry-ingredient').value,expiresOn=$('pantry-expiry').value;const bad=[];if(!$('pantry-amount').value||!Number.isInteger(amt)||amt<1||amt>1000000)bad.push($('pantry-amount'));if(!/^\d{4}-\d{2}-\d{2}$/.test(expiresOn)||!$('pantry-expiry').checkValidity())bad.push($('pantry-expiry'));if(bad.length){markInvalid('invalidLot',bad);return}if(pantryLots.length>=60){setError('tooManyLots');$('add-lot').setAttribute('aria-describedby','form-error');$('add-lot').focus();return}pantryLots.push({ingredient,amount:amt,unit:names[ingredient].unit,expiresOn});$('pantry-amount').value='';invalidate();renderLots();review();$('pantry-ingredient').focus()};
 $('clear-lot').onclick=()=>{$('pantry-amount').value='';setError();$('pantry-ingredient').focus()};
 $('planner').addEventListener('input',e=>{if(['pantry-ingredient','pantry-amount','pantry-expiry'].includes(e.target.id)){setError();return}
- if(e.target.id.startsWith('recipe_')&&chosenRecipes().length>MAX_CANDIDATES){e.target.checked=false;invalidate();setError('catalogLimit');return}invalidate()});
+ if(e.target.id.startsWith('recipe_')&&chosenRecipes().length>MAX_CANDIDATES){e.target.checked=false;invalidate();markInvalid('catalogLimit',[e.target]);return}invalidate()});
 function row(label,value){return append(el('div',null,'metric-row'),el('span',label),el('bdi',value))}
 function panel(title){return append(el('section',null,'panel'),el('h2',title))}
 function formatDay(date){return new Intl.DateTimeFormat(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'))}
 function action(txt,fn,cls=''){const n=el('button',txt,cls);n.type='button';n.onclick=fn;return n}
 async function copyText(text,statusNode){try{await navigator.clipboard.writeText(text);statusNode.textContent=phrase('اتنسخت. الصقها في أي مكان.','Copied. Paste it anywhere.')}catch{const ta=el('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch{}ta.remove();statusNode.textContent=ok?phrase('اتنسخت. الصقها في أي مكان.','Copied. Paste it anywhere.'):phrase('النسخ مش متاح في المتصفح ده.','Copy is not available in this browser.')}}
+async function shareContent(title,text,statusNode){try{await navigator.share({title,text});statusNode.textContent=phrase('اتشاركت.','Shared.')}catch(err){statusNode.textContent=err?.name==='AbortError'?phrase('المشاركة اتلغت، مفيش حاجة اتبعتت.','Sharing was cancelled; nothing was sent.'):phrase('المشاركة مش متاحة دلوقتي. انسخ النص والصقه بنفسك.','Sharing is not available right now. Copy the text and paste it yourself.')}}
 function editAt(index){move(index);document.querySelector('[data-view="'+step+'"] h2')?.focus()}
 const tabLabels=()=>({plan:phrase('الخطة','Plan'),shopping:phrase('التسوق','Shopping'),pantry:phrase('الموجود','Pantry'),settings:phrase('الإعدادات','Settings')});
+let printHandlers=null;
 function render(r,selection){
- editing=false;document.querySelector('main').dataset.state='result';document.querySelector('aside').hidden=true;
+ editing=false;if(printHandlers){removeEventListener('beforeprint',printHandlers.before);removeEventListener('afterprint',printHandlers.after);printHandlers=null}document.querySelector('main').dataset.state='result';document.querySelector('aside').hidden=true;
  const result=$('result');result.replaceChildren();
  const best=r.best,hard=r.classification==='infeasible',unknown=r.classification==='not_computable';
  const heading={within_budget:phrase('الخطة في حدود الميزانية','Within budget'),over_budget:phrase('الميزانية مش كفاية للخطة المطلوبة','Budget too low for requested plan'),no_feasible_menu:phrase('مفيش قائمة وجبات تحقق الشروط','No menu meets constraints'),no_priced_plan:unknown?phrase('التكلفة مش قابلة للحساب بالبيانات دي','Cost not computable with current data'):phrase('مفيش طلب شراء يحقق الشروط','No checkout satisfies constraints'),search_limited:phrase('البحث مش مكتمل، مفيش أقل سعر مؤكد','Search incomplete; minimum unproven')}[r.status];
  const screens={},nav=el('nav',null,'result-nav');nav.setAttribute('aria-label',phrase('أقسام الخطة','Plan sections'));nav.setAttribute('role','tablist');
  const labels=tabLabels();
  function switchView(v,focus=true){resultView=v;for(const [k,screen] of Object.entries(screens))screen.hidden=k!==v;for(const [k,button] of Object.entries(buttons)){button.setAttribute('aria-selected',String(k===v));button.tabIndex=k===v?0:-1;button.classList.toggle('active',k===v)}if(focus){screens[v].querySelector('h2')?.focus()}}
- const buttons={};for(const [k,label] of Object.entries(labels)){const button=action(label,()=>switchView(k));button.dataset.resultTab=k;button.setAttribute('role','tab');buttons[k]=button;nav.append(button);const screen=el('section',null,'result-screen '+k+'-screen');screen.dataset.resultView=k;screen.setAttribute('role','tabpanel');screens[k]=screen}
+ const buttons={};for(const [k,label] of Object.entries(labels)){const button=action(label,()=>switchView(k));button.dataset.resultTab=k;button.setAttribute('role','tab');button.id='result-tab-'+k;button.setAttribute('aria-controls','result-panel-'+k);buttons[k]=button;nav.append(button);const screen=el('section',null,'result-screen '+k+'-screen');screen.dataset.resultView=k;screen.setAttribute('role','tabpanel');screen.id='result-panel-'+k;screen.setAttribute('aria-labelledby',button.id);screens[k]=screen}
  nav.addEventListener('keydown',e=>{const keys=Object.keys(buttons);const i=keys.indexOf(resultView);const rtl=document.documentElement.dir==='rtl';let next=null;if(e.key==='ArrowRight')next=keys[(i+(rtl?-1:1)+keys.length)%keys.length];else if(e.key==='ArrowLeft')next=keys[(i+(rtl?1:-1)+keys.length)%keys.length];else if(e.key==='Home')next=keys[0];else if(e.key==='End')next=keys[keys.length-1];if(next){e.preventDefault();switchView(next,false);buttons[next].focus()}});
  result.append(nav);
  const hero=el('section',null,'result-header budget-ledger '+(hard?'over':unknown?'unavailable':''));const ledgerHead=append(el('div',null,'ledger-head'),el('span',phrase('ميزانية الوجبات المطلوبة','Requested meal budget'),'ledger-kicker'),el('span',phrase('تجربة','Lab'),'ledger-label'));hero.append(ledgerHead);
@@ -815,7 +850,7 @@ function render(r,selection){
  if(breakdown){const approx=x=>x.exact?'':phrase('تقريبًا ','approx. ');ledgerFacts.append(append(el('div'),el('small',phrase('للفرد','Per person')),el('strong',approx(breakdown.perPerson)+money(breakdown.perPerson.piasters))));ledgerFacts.append(append(el('div'),el('small',phrase('للوجبة','Per meal')),el('strong',approx(breakdown.perMeal)+money(breakdown.perMeal.piasters))))}
  hero.append(ledgerFacts);
  if(Number.isFinite(r.minimumFeasiblePiasters)&&r.budgetPiasters>0&&(r.status==='within_budget'||r.status==='over_budget')){const bar=el('progress');bar.max=r.budgetPiasters;bar.value=Math.min(r.minimumFeasiblePiasters,r.budgetPiasters);bar.setAttribute('aria-label',phrase('تكلفة الشراء المتوقعة مقابل الميزانية','Expected checkout versus budget'));hero.append(bar)}
- hero.append(el('small',phrase('أقل تكلفة شراء مكتملة من العروض الخيالية الصالحة فقط · ','Lowest complete checkout among valid fictional offers only · ')+r.asOf));
+ hero.append(el('small',phrase('أقل تكلفة شراء مكتملة من العروض الخيالية الصالحة فقط · ','Lowest complete checkout among valid fictional offers only · ')+formatDay(r.asOf)));
  hero.append(el('small',t(cityLabels[selection.city])+' · '+(selection.dataset==='expanded'?t('expandedMode'):t(storeLabels[selection.store]))));
  if(selection.dataset==='expanded'){hero.append(el('p',phrase('نطاق البحث: ','Search scope: ')+selection.recipeCount+phrase(' وصفة مختارة صراحة من 23 وجبة رئيسية. مفيش أسعار في الكتالوج؛ مش هنستخدم أسعار المثال الخيالي بدلها.',' recipes explicitly selected from 23 main meals. No catalog prices; initial fictional prices are not reused.')));hero.append(el('small',phrase('مفيش تنفيذ تلقائي لإعادة استخدام البقايا في الكتالوج الموسّع.','Expanded catalog has no automatic leftover reuse.')))}
  const ledgerActions=el('div',null,'ledger-actions');if(best)ledgerActions.append(action(phrase('قائمة الشرا','Shopping list'),()=>switchView('shopping'),'ledger-primary'));ledgerActions.append(action(phrase('عدّل الخطة','Edit plan'),()=>editAt(0),'ledger-secondary'));hero.append(ledgerActions);screens.plan.append(hero);
@@ -834,10 +869,10 @@ function render(r,selection){
   const detail=el('details',null,'recipe-detail'),summary=el('summary',phrase('المقادير','Ingredients'));detail.append(summary);const recipe=expanded()?expandedNames[x.recipe]:initialNames[x.recipe];
   if(recipe?.items){detail.append(el('p',phrase('مقادير الدفعة الأصلية · ','Original batch ingredients · ')+recipe.servings+' '+phrase('حصة','servings'),'muted'));for(const one of recipe.items)detail.append(row(name(one.ingredient),one.amount+' '+unit(one.unit)));detail.append(el('p',phrase('وصفة افتراضية غير مجرّبة في المطبخ. لا ضمان تغذية أو حساسية، راجع المكونات والملصقات.','Draft not kitchen-tested. No nutrition or allergy guarantee; check ingredients and labels.'),'muted'))}
   plan.append(append(el('div',null,'meal-row premium-meal'),left,right),detail)}
- const planStatus=el('p',null,'muted copy-status');planStatus.setAttribute('role','status');const planText=()=>buildMealPlanText({plan:best.plan,totalPiasters:best.totalPiasters,budgetPiasters:r.budgetPiasters,people:r.people,asOf:r.asOf,lang,nameOf:name,mealOf:meal,dayOf:formatDay,moneyOf:money});const planActions=el('div',null,'shopping-actions plan-actions');planActions.append(action(phrase('انسخ الخطة','Copy plan'),()=>copyText(planText(),planStatus)));if(navigator.share)planActions.append(action(phrase('شارك الخطة','Share plan'),async()=>{try{await navigator.share({title:phrase('خطة وجبات كفّيني','Kaffini meal plan'),text:planText()})}catch{}}));append(plan,planActions,planStatus);
+ const planStatus=el('p',null,'muted copy-status');planStatus.setAttribute('role','status');const planText=()=>buildMealPlanText({plan:best.plan,totalPiasters:best.totalPiasters,budgetPiasters:r.budgetPiasters,people:r.people,asOf:r.asOf,lang,nameOf:name,mealOf:meal,dayOf:formatDay,moneyOf:money});const planActions=el('div',null,'shopping-actions plan-actions');planActions.append(action(phrase('انسخ الخطة','Copy plan'),()=>copyText(planText(),planStatus)));if(navigator.share)planActions.append(action(phrase('شارك الخطة','Share plan'),()=>shareContent(phrase('خطة وجبات كفّيني','Kaffini meal plan'),planText(),planStatus)));append(plan,planActions,planStatus);
  screens.plan.append(plan);
  if(r.alternatives.length){const alt=el('details',null,'alternatives-ledger');alt.append(el('summary',phrase('بدائل تحقق نفس الشروط وعدد الوجبات','Alternatives meeting same constraints and slots')));r.alternatives.forEach(x=>alt.append(append(el('div',null,'meal-row'),el('span',x.plan.map(y=>name(y.recipe)).join(' · ')),el('bdi',money(x.totalPiasters)))));screens.plan.append(alt)}
- const shoppingHead=el('section',null,'shopping-head');const sh=el('h2',phrase('هتشتري إيه؟','Shopping receipt'));sh.tabIndex=-1;append(shoppingHead,sh,el('strong',money(best.totalPiasters),'shopping-total'),el('small',phrase('قائمة شراء افتراضية كاملة · ','Complete fictional checkout · ')+r.asOf));screens.shopping.append(shoppingHead);
+ const shoppingHead=el('section',null,'shopping-head');const sh=el('h2',phrase('هتشتري إيه؟','Shopping receipt'));sh.tabIndex=-1;append(shoppingHead,sh,el('strong',money(best.totalPiasters),'shopping-total'),el('small',phrase('قائمة شراء افتراضية كاملة · ','Complete fictional checkout · ')+formatDay(r.asOf)));screens.shopping.append(shoppingHead);
  const shareText=()=>buildShoppingListText({carts:best.carts,totalPiasters:best.totalPiasters,asOf:r.asOf,lang,nameOf:name,unitOf:unit,moneyOf:money,picked:pickedItems});
  const shopActions=el('div',null,'shopping-actions');
  const pickedCount=el('p',null,'picked-count');pickedCount.setAttribute('role','status');
@@ -845,7 +880,7 @@ function render(r,selection){
  const copyStatus=el('p',null,'muted copy-status');copyStatus.setAttribute('role','status');
  const copyBtn=action(phrase('انسخ قائمة الشرا','Copy shopping list'),()=>copyText(shareText(),copyStatus));
  shopActions.append(copyBtn);
- if(navigator.share)shopActions.append(action(phrase('شارك القائمة','Share list'),async()=>{try{await navigator.share({title:phrase('قائمة شراء كفّيني','Kaffini shopping list'),text:shareText()})}catch{}}));
+ if(navigator.share)shopActions.append(action(phrase('شارك القائمة','Share list'),()=>shareContent(phrase('قائمة شراء كفّيني','Kaffini shopping list'),shareText(),copyStatus)));
  shopActions.append(action(phrase('اطبع الإيصال','Print receipt'),()=>window.print()));
  const pickedBar=el('progress',null,'picked-bar');pickedBar.setAttribute('aria-label',phrase('تقدم تعليم قائمة الشرا','Shopping list ticking progress'));
  const remainingOnly=el('label',null,'check remaining-toggle');const remainingBox=el('input');remainingBox.type='checkbox';remainingBox.id='remaining-only';append(remainingOnly,remainingBox,el('span',phrase('اعرض اللي لسه ما اتعلّمش بس','Show only items not ticked yet')));
@@ -860,9 +895,12 @@ function render(r,selection){
  const subt=best.carts.reduce((a,c)=>a+c.subtotalPiasters,0),delivery=best.carts.reduce((a,c)=>a+c.deliveryPiasters,0);
  append(basket,append(el('div',null,'receipt-total'),el('small',phrase('مشتريات ','Basket ')+money(subt)+' + '+phrase('توصيل ','Delivery ')+money(delivery)),el('strong',money(best.totalPiasters))),el('p',phrase('علامة الاختيار لتنظيم القائمة بس، مش شراء فعلي ولا تغيير الإجمالي.','Ticking a row organizes the list only; it is not a purchase and does not change the total.'),'muted'));
  remainingBox.onchange=()=>{screens.shopping.classList.toggle('remaining-only',remainingBox.checked)};
+ const printHeader=el('div',null,'print-header');printHeader.hidden=true;append(printHeader,el('strong',phrase('كفّيني — إيصال المشتريات','Kaffini — shopping receipt')),el('p',phrase('تحذير: الأسعار والمخزون خياليين للتجربة الداخلية، مش أسعار سوق حقيقية.','Warning: prices and inventory are fictional for this internal lab, not real market prices.')+' '+phrase('بتاريخ ','As of ')+formatDay(r.asOf)));basket.prepend(printHeader);
+ printHandlers={before:()=>{screens.shopping.classList.remove('remaining-only');printHeader.hidden=false},after:()=>{printHeader.hidden=true;if(remainingBox.checked)screens.shopping.classList.add('remaining-only')}};
+ addEventListener('beforeprint',printHandlers.before);addEventListener('afterprint',printHandlers.after);
  screens.shopping.append(basket)
  }
- const pantry=panel(phrase('دفتر الموجود','Pantry ledger'));pantry.classList.add('pantry-ledger');if(!pantryLots.length)pantry.append(el('p',phrase('لسه مفيش حاجة مضافة.','No pantry lots added yet.')));else for(const l of pantryLots)pantry.append(append(el('div',null,'pantry-receipt-row'),append(el('div'),el('strong',name(l.ingredient)),el('small',phrase('تاريخ افتراضي للرصد: ','Fixture validity date: ')+l.expiresOn)),el('bdi',l.amount+' '+unit(l.unit))));
+ const pantry=panel(phrase('دفتر الموجود','Pantry ledger'));pantry.classList.add('pantry-ledger');if(!pantryLots.length)pantry.append(el('p',phrase('لسه مفيش حاجة مضافة.','No pantry lots added yet.')));else for(const l of pantryLots)pantry.append(append(el('div',null,'pantry-receipt-row'),append(el('div'),el('strong',name(l.ingredient)),el('small',phrase('تاريخ افتراضي للرصد: ','Fixture validity date: ')+formatDay(l.expiresOn))),el('bdi',l.amount+' '+unit(l.unit))));
  pantry.append(el('h3',phrase('الموجود اللي اتخصم','Pantry deducted')));if(!best?.pantryUsed?.length)pantry.append(el('p',phrase('مفيش كميات محسوبة اتخصمت','No calculated pantry deductions')));else for(const x of best.pantryUsed)pantry.append(row(name(x.ingredient),x.amount+' '+unit(x.unit)));pantry.append(action(phrase('عدّل الموجود','Edit pantry'),()=>editAt(2)));screens.pantry.append(pantry);
  const settings=panel(phrase('اختيارات الخطة','Plan settings'));settings.classList.add('settings-ledger');
  append(settings,row(phrase('الأشخاص','People'),String(r.people)),row(phrase('الميزانية','Budget'),money(r.budgetPiasters)),row(phrase('الوجبات المطلوبة','Requested meals'),String(r.requestedSlots.length)),row(phrase('المدينة','City'),t(cityLabels[selection.city])),row(phrase('المتجر','Store'),selection.dataset==='expanded'?t('expandedMode'):t(storeLabels[selection.store])),row(phrase('حساسيات معلنة','Declared allergies'),String(selection.allergies.length)),row(phrase('مكونات مستبعدة','Excluded ingredients'),String(selection.dislikes.length)),el('p',t('localMemory'),'muted'),append(el('div',null,'result-actions'),action(phrase('عدّل الميزانية والمتجر','Edit budget and store'),()=>editAt(0)),action(phrase('عدّل الوجبات والشروط','Edit meals and restrictions'),()=>editAt(1)),action(phrase('عدّل الموجود','Edit pantry'),()=>editAt(2))));screens.settings.append(settings);
@@ -871,8 +909,8 @@ function render(r,selection){
  switchView(resultView,false);
 }
 $('planner').onsubmit=e=>{e.preventDefault();if(step!==2)return;
- if(!validate(0)){move(0);setError('invalidBasic');return}if(!validate(1)){move(1);setError('noMeal');return}if($('pantry-amount').value){setError('pendingLot');$('pantry-amount').focus();return}
- try{last=solveMealBudget(read());lastSelection=prefs();changed=false;resultView='plan';pickedItems.clear();setError();render(last,lastSelection);$('result').focus()}catch(err){last=null;lastSelection=null;setError('invalidCalculation');renderPending()}
+ if(!validate(0)){focusInvalidStep(0);return}if(!validate(1)){focusInvalidStep(1);return}if($('pantry-amount').value){markInvalid('pendingLot',[$('pantry-amount')]);return}
+ try{last=solveMealBudget(read());lastSelection=prefs();changed=false;resultView='plan';pickedItems.clear();setError();render(last,lastSelection);$('result').focus()}catch(err){last=null;lastSelection=null;setError('invalidCalculation');renderPending();$('form-error').focus()}
 };
 labels();renderPending();
 

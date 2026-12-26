@@ -79,8 +79,18 @@ to keep this branch always up to date on GitHub with a clear status note.
    light palette so dark theme never prints cream-on-white, warning visible
    without backgrounds); coverage/evidence (12 invariant tests +
    `scripts/dom-snapshot.mjs` text evidence explicitly NOT a screenshot).
-   `npm test` 73/73 after these lanes; demo regenerated. Engine and web
-   lanes still in flight; this note updates with every push.
+   `npm test` 73/73 after these lanes; demo regenerated.
+   Final lanes landed: engine (inherited units like `constructor` reject
+   `invalid_quantity`, all rejections carry stable error codes, identical
+   result/diagnostics shape across all 5 statuses, code-point determinism
+   instead of `localeCompare`); web (localized document title, tab/panel
+   `aria-controls`/`aria-labelledby`, validation `aria-invalid` + focus to
+   first invalid, human dates in aria-labels, share errors surfaced to the
+   user, printed receipt complete under remaining-only filter with fictional
+   warning header; print CSS belt-and-braces). Round 3 complete:
+   `npm test` 77/77, demo regenerated from source. Still not proven: real
+   screenshots/print preview (no renderer on this VM; DOM snapshot is text
+   evidence only, labelled as such).
 
 ## Remains / next steps (in order)
 1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new

@@ -23,7 +23,7 @@ deployed or launched. Current status and handoff notes live in
 
 ## Current state (round 7 complete on `muse/working`)
 
-- `npm test`: **770/771 pass** (572 round-8 + live-price/automation/AI/nutrition lanes; see HANDOFF for pass count) (deterministic Node unit/invariant suite,
+- `npm test`: **780/781 pass** (572 round-8 + live-price/automation/AI/nutrition lanes; see HANDOFF for pass count) (deterministic Node unit/invariant suite,
   no dependencies, no network).
 - Default fictional example: 180.00 EGP budget → **158.00 EGP fictional
   minimum**, 4/4 requested meals; a 1.00 EGP budget returns the same 4/4
@@ -355,7 +355,8 @@ fresh screenshot pass (see *Current state*).
 | `src/price-catalog.mjs` | Canonical ingredient→seller products, unit prices, basket split vs single |
 | `src/price-sources.mjs` / `scripts/extract-prices.mjs` | Seller registry, cadence/TTL, stop-on-block extraction framework |
 | `src/price-refresh.mjs` | Manifest-on-open cache TTL/SWR/offline last-known |
-| `src/price-api-core.mjs` / `src/price-api-client.mjs` / `worker/` | Price API core, app client (only network module, own API), Cloudflare Worker |
+| `src/price-api-core.mjs` / `src/price-api-client.mjs` / `worker/` | Price API core, app client (own API), Cloudflare Worker (prices + `POST /api/ai` Workers AI + Mon/Thu refresh cron) |
+| `src/price-refresh-core.mjs` | Server-only refresh logic shared by Worker cron + Node runner (structured EGP only, robots, stop-on-block; never in web bundle) |
 | `src/ingredient-taxonomy.mjs` / `data/ingredient-taxonomy.json` | 178 canonical ingredients scaling taxonomy |
 | `src/ai-layer.mjs` | Provider-agnostic in-app AI abstraction, deterministic fallback, no client key |
 | `src/nutrition.mjs` / `data/nutrition-sources.json` | Sourced kcal/100g, meal/day totals, USDA/OFF automation design |

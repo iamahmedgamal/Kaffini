@@ -1,4 +1,4 @@
-# Kaffini price API — deploy guide (Ahmed, $0)
+# Kaffini worker — deploy guide (Ahmed, $0): prices + AI + refresh cron
 
 Lane J. A read-only Cloudflare Worker that serves the extracted seller
 prices (`data/extracted-prices.json`, see `docs/PRICE-EXTRACTION.md`)
@@ -16,6 +16,7 @@ no extracted row exists the app keeps its labelled fictional price.
 | `GET /api/health` | Liveness + dataset summary | `no-store` |
 | `GET /api/prices?ingredient=&seller=&includeStale=&limit=&asOf=` | Rows, fresh first, stale demoted | `public, max-age=300, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400` + ETag/304 |
 | `GET /api/prices/manifest` | Counts, sellers, ingredients, `datasetVersion` | `s-maxage=300` + ETag/304 |
+| `POST /api/ai` | In-app AI (Workers AI binding): `{schemaVersion, task, payload}` → validated `{ok, source, result}`; deterministic fallback when AI is off/missing/failing | `no-store` |
 
 - `ingredient` is the snake_case id (`rice`, `cooking_oil`); spaces and
   hyphens are accepted (`cooking oil`, `cooking-oil`).
@@ -26,28 +27,44 @@ no extracted row exists the app keeps its labelled fictional price.
 - `limit` 1–1000, default 500. `asOf` (real `YYYY-MM-DD`) exists for
   testing/reproducibility; the app does not send it.
 - HEAD mirrors GET headers, OPTIONS answers CORS, anything else is a
-  JSON 404/405. **There is no write endpoint** — nobody can change
-  prices through the API.
+  JSON 404/405. **There is no public price-write endpoint** — only
+  the cron writes prices, to KV, from structured seller data.
+- `POST /api/ai`: task allowlist (`match_product`,
+  `normalize_arabic`, `explain_suggestion`), 32 KB payload cap,
+  prompt rebuilt server-side, model output strict-validated
+  (canonical ids only, no price claim, no allergy-safety claim).
+  Model = `AI_MODEL` var, default
+  `@cf/meta/llama-3.1-8b-instruct-fp8-fast` (small, free tier).
+  Kill switch `AI_ENABLED=0`. Disabled/missing-binding/error/
+  timeout/invalid output all answer 200 with the deterministic
+  fallback (`source:"fallback"` + `fallbackReason`). See
+  docs/AI-LAYER.md.
 - Every response names its data source (`dataSource` +
   `X-Kaffini-Data-Source`): `kv`, `r2`, or `bundled`. A bound store
   that is missing/broken falls back to `bundled` and adds
   `fallbackReason`; it never serves an empty or invented list.
 
 Files: `worker/entry.mjs` (Cloudflare entry, inlines the bundled JSON),
-`worker/index.mjs` (routes/cron), `worker/wrangler.toml` (config),
+`worker/index.mjs` (routes/AI/cron), `worker/wrangler.toml` (config),
 `src/price-api-core.mjs` (shared pure logic: validation, stale
-demotion, manifest, cache policy), `src/price-api-client.mjs` (app
-client), `test/price-api.test.mjs` (injected fetch/data, no network).
+demotion, manifest, cache policy), `src/price-refresh-core.mjs`
+(server-only refresh logic shared with the Node runner),
+`src/ai-layer.mjs` (AI tasks/validation/fallbacks),
+`src/price-api-client.mjs` (app client),
+`test/price-api.test.mjs` + `test/worker-ai-refresh.test.mjs`
+(injected fetch/AI/KV, no network).
 
 ## Cost: zero, by design
 
 - Workers free plan: 100,000 requests/day account-wide, 5 Cron
-  Triggers/account (this Worker uses 1), 10 ms CPU/invocation — the
-  handler only filters/annotates a few hundred rows and edge-caches
-  the result, so it sits far inside that. No card is needed for the
-  Workers/KV free plan.
-- Optional KV free plan: 100,000 reads + 1,000 writes/day, 1 GB. The
-  dataset is a few hundred KB and the cron writes 2 small keys/week.
+  Triggers/account (this Worker uses 1). No card is needed for the
+  Workers/KV/Workers AI free plans.
+- Workers AI free: 10,000 Neurons/day, resets 00:00 UTC; past the
+  cap requests fail (the app falls back deterministically) — on the
+  free plan there is no overage bill. The default small model keeps
+  each `/api/ai` call to a few hundred output tokens max.
+- KV free plan: 100,000 reads + 1,000 writes/day, 1 GB. The dataset
+  is a few hundred KB; the cron writes ~5 keys twice a week.
 - Optional R2 has a free allowance (10 GB-month) **but** R2 generally
   requires a payment method on the account and bills past the
   allowance. Under the free-only rule, **skip R2** unless Ahmed
@@ -79,49 +96,61 @@ installed into the repo; `npx` fetches Wrangler on demand.
    ```
    A browser window opens; approve. The token stays on Ahmed's PC —
    never commit it, never paste it in chat.
-3. **Deploy:**
+3. **Create the KV namespace and inject its id** (coordinator step,
+   once): `npx wrangler kv namespace create PRICES_KV`, then replace
+   `REPLACE_WITH_KV_NAMESPACE_ID` in `worker/wrangler.toml` with the
+   returned id. That placeholder is the only edit the config needs.
+4. **Deploy:**
    ```sh
    npx wrangler deploy --config worker/wrangler.toml
    ```
-   Wrangler prints the live URL. That is the whole required setup:
-   no KV, no R2, no secrets. The Worker serves the bundled
-   `data/extracted-prices.json` from this repo.
-4. **Verify** (replace the host with the printed URL):
+   Wrangler prints the live URL. No secrets, no API key: Workers AI
+   and KV are bindings. Until the first cron run seeds KV, the
+   Worker serves the bundled `data/extracted-prices.json`.
+5. **Verify** (replace the host with the printed URL):
    ```sh
    curl https://kaffini-prices.<your-subdomain>.workers.dev/api/health
    curl "https://kaffini-prices.<your-subdomain>.workers.dev/api/prices?ingredient=rice"
    curl https://kaffini-prices.<your-subdomain>.workers.dev/api/prices/manifest
    ```
-   Expect `ok:true`, `dataSource:"bundled"`, counts matching the
-   manifest, and every price row carrying `seller`, `sourceUrl`,
-   `observedAt`, `freshness` and `sourceLabel`.
-5. **Point the app at it** — pass the URL as `baseUrl` and the bundled
+   Expect `ok:true`, `dataSource:"bundled"` (later `"kv"`), counts
+   matching the manifest, every price row carrying `seller`,
+   `sourceUrl`, `observedAt`, `freshness` and `sourceLabel`, and
+   health naming `ai.binding:true` + `priceRefresh.kvBound:true`.
+   Also spot-check AI:
+   ```sh
+   curl -X POST https://kaffini-prices.<your-subdomain>.workers.dev/api/ai \
+     -H 'content-type: application/json' \
+     -d '{"schemaVersion":"kaffini-ai-0.1","task":"normalize_arabic","payload":{"text":"أرز أبيض"}}'
+   ```
+   Expect `ok:true` with `source:"ai"` (or an honest
+   `source:"fallback"` + reason — never an error page).
+6. **Point the app at it** — pass the URL as `baseUrl` and the bundled
    JSON as `bundledData` to `createPriceApiClient`
    (`src/price-api-client.mjs`). Until that wiring lands, the app
    simply keeps using bundled prices; deploying the Worker first is
    safe and changes nothing for users.
-6. **(Optional) Cron cache-warm** — uncomment `[vars]` in
-   `worker/wrangler.toml`, set `SELF_URL` to the live URL, redeploy.
-   The weekly cron (Mon 03:17 UTC) then also warms the edge cache.
-   Without it the cron still validates the dataset and logs a summary.
+7. **(Optional) Cron cache-warm** — set `SELF_URL` in `[vars]` in
+   `worker/wrangler.toml` to the live URL and redeploy. The cron
+   (Mon+Thu 04:17 UTC) then also warms the edge cache after writing
+   KV. Without it the cron still refreshes and logs a summary.
 
 ## Refreshing prices (the normal loop)
 
-Extraction stays with the coordinator (`docs/PRICE-EXTRACTION.md`):
-re-run the public extraction, regenerate `data/extracted-prices.json`,
-never invent a row. Then publish one of two ways:
+Two schedulers, one implementation (`src/price-refresh-core.mjs`):
+the Worker cron below, and/or the GitHub workflow runner
+(docs/AUTOMATION.md) which commits `data/extracted-prices.json`.
+Running both is harmless (same merge rules, observedAt never
+regresses); running either alone is enough. A coordinator re-run of
+the public extraction (`docs/PRICE-EXTRACTION.md`) can still publish
+a regenerated dataset either of two ways:
 
 - **Bundled (default, simplest):** commit the new JSON and redeploy
   (`npx wrangler deploy --config worker/wrangler.toml`). The app's
   bundled fallback updates with its next release; the API updates
   immediately.
-- **KV override (no redeploy):** one-time setup —
-  ```sh
-  npx wrangler kv namespace create PRICES_KV
-  ```
-  paste the returned id into the `[[kv_namespaces]]` block in
-  `worker/wrangler.toml`, uncomment it, redeploy once. After that,
-  each refresh is:
+- **KV override (no redeploy):** with the namespace id injected
+  (step 3 above), each manual refresh is:
   ```sh
   npx wrangler kv key put --binding PRICES_KV extracted-prices.json \
     --path data/extracted-prices.json --config worker/wrangler.toml
@@ -134,27 +163,50 @@ never invent a row. Then publish one of two ways:
 Rollback is the same moves in reverse: redeploy the previous commit,
 or delete/replace the KV key. There is no database to migrate.
 
-## Cron: what it does and does not do
+## Cron: Mon+Thu 04:17 UTC price refresh
 
-`worker/wrangler.toml` registers one Cron Trigger (Mon 03:17 UTC,
-free plan allows 5/account). The `scheduled` handler in
-`worker/index.mjs`:
+`worker/wrangler.toml` registers one Cron Trigger (`17 4 * * 1,4`,
+free plan allows 5/account) — the Cloudflare alternative to the
+GitHub price-refresh workflow, running the exact same
+`src/price-refresh-core.mjs` logic as `scripts/price-refresh-runner.mjs`
+(the runner is now the Node shell: filesystem, extractor modules,
+CLI). The `scheduled` handler in `worker/index.mjs`:
 
-- reloads and validates the current dataset (KV/R2/bundled precedence),
-- if KV is bound, writes `manifest.json` + `last-cron.json`
-  bookkeeping (never the prices key),
-- if `SELF_URL` is set, fetches its own manifest to warm the edge cache,
-- logs a structured summary (visible in the dashboard's Worker logs).
+- re-checks the public `sourceUrl`s already recorded in the current
+  dataset (KV first, else bundled), sequentially at an ordinary rate
+  (per-host delay, default 1.5 s; per-seller page cap, default 10),
+  `robots.txt` respected, honest `KaffiniPriceRefresh` User-Agent,
+- **stop-on-block per seller/host**: 401/403/429 or a captcha page
+  stops that seller and host for the run — no retry, no workaround,
+  no login/captcha/paywall bypass, social hosts never fetched,
+- merges **only validated structured EGP prices** (JSON-LD Product
+  offers / og:price meta / microdata) whose product name confidently
+  matches the recorded product; loose page text, wrong currency and
+  >5x price jumps are rejected. **No price is ever invented**; rows
+  nobody refreshed keep their recorded date and stale-demote,
+- writes the merged dataset (`extracted-prices.json`), health
+  (`price-refresh-health.json`), `manifest.json` and `last-cron.json`
+  to KV when bound (a transient KV read failure never overwrites the
+  dataset key), then optionally warms the edge cache via `SELF_URL`,
+- logs a structured summary (dashboard Worker logs). Without KV the
+  refresh still runs for the summary but nothing persists.
 
-It **never scrapes a seller, never writes prices, never invents a
-row**. Seller extraction remains the coordinator's job, with its
-public-pages-only rules. Delete the `[triggers]` block if Ahmed
-prefers no cron; the API routes do not depend on it.
+Kill switch: `PRICE_REFRESH_ENABLED=0` in `[vars]` reduces the cron
+to validation/bookkeeping — no seller page is fetched. Rate knobs
+(`PRICE_REFRESH_MAX_PAGES_PER_SELLER`, `_DELAY_MS`, `_TIMEOUT_MS`,
+`_RETRIES`) are bounded in code; see `worker/wrangler.toml`.
+
+Honest limits: flyer/aggregator-sourced rows whose pages carry no
+structured price will not refresh this way — they age and are
+labelled stale until a coordinator extraction or a drop-in extractor
+(Node runner only) renews them. Degraded health says so; nothing is
+hidden.
 
 ## Secrets: server-side only
 
-No secret is required to run this API, and the app client sends no
-keys or tokens (public read-only GET + CORS). If a future extraction
+No secret is required to run this Worker (Workers AI + KV are
+bindings, not keys), and the app client sends no keys or tokens. If
+a future extraction
 source ever needs a credential:
 
 ```sh

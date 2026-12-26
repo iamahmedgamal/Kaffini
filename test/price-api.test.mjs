@@ -258,7 +258,7 @@ test('worker: edge cache put then match (injected caches.default shape)', async 
   assert.equal(store.size, 1);
 });
 
-test('worker: scheduled validates, bookkeeps to KV, warms cache, never writes prices', async () => {
+test('worker: scheduled with refresh disabled validates, bookkeeps to KV, warms cache, writes no prices', async () => {
   const kv = fakeKv({[PRICE_KV_KEY]: demotionFixture});
   const warmed = [];
   const worker = createPriceWorker({
@@ -268,10 +268,13 @@ test('worker: scheduled validates, bookkeeps to KV, warms cache, never writes pr
     fetchImpl: async (url) => { warmed.push(url); return {ok: true}; },
   });
   const summary = await worker.scheduled(
-    {cron: '17 3 * * 1'},
-    {PRICES_KV: kv, SELF_URL: 'https://kaffini-prices.test/'},
+    {cron: '17 4 * * 1,4'},
+    {PRICES_KV: kv, SELF_URL: 'https://kaffini-prices.test/', PRICE_REFRESH_ENABLED: '0'},
     {},
   );
+  assert.equal(summary.refresh.enabled, false);
+  assert.equal(summary.refresh.ran, false);
+  assert.equal(summary.kvDatasetWritten, false);
   assert.equal(summary.ok, true);
   assert.equal(summary.dataSource, 'kv');
   assert.equal(summary.counts.total, 3);
@@ -290,7 +293,7 @@ test('worker: scheduled with no bindings still validates bundled data', async ()
   const worker = createPriceWorker({
     bundledData: demotionFixture, now: NOW, logger: {log() {}, warn() {}},
   });
-  const summary = await worker.scheduled({}, {}, {});
+  const summary = await worker.scheduled({}, {PRICE_REFRESH_ENABLED: '0'}, {});
   assert.equal(summary.ok, true);
   assert.equal(summary.dataSource, 'bundled');
   assert.equal(summary.kvBookkeeping, false);

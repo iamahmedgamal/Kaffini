@@ -1,14 +1,19 @@
 # Kaffini AI layer — 2026-12-27
 
 Ahmed's instruction: always AI inside the application, so the work keeps
-moving with no Muse/agent runtime dependency. This lane builds that layer.
+moving with no Muse/agent runtime dependency. The worker endpoint now
+exists: `POST /api/ai` in `worker/index.mjs` on the Workers AI binding
+(`env.AI`, no key), default model
+`@cf/meta/llama-3.1-8b-instruct-fp8-fast` (`AI_MODEL` var overrides).
 It is **not wired into `web/app.mjs` or the demo bundle yet** — the
-coordinator imports `createAiLayer({ endpoint: '/api/ai' })` when the worker
-endpoint exists. Until then the layer runs fallback-only and every task
-still answers deterministically.
+coordinator imports `createAiLayer({ endpoint: '/api/ai' })` at wiring
+time. Until then the layer runs fallback-only and every task still
+answers deterministically.
 
-Code: `src/ai-layer.mjs` (dependency-free, isomorphic) ·
-Tests: `test/ai-layer.test.mjs` (mocked provider, no network, no key)
+Code: `src/ai-layer.mjs` (dependency-free, isomorphic) +
+`worker/index.mjs` (`handleAi`) ·
+Tests: `test/ai-layer.test.mjs` + `test/worker-ai-refresh.test.mjs`
+(mocked AI binding, no network, no key)
 
 ## Architecture — the key never reaches the client
 
@@ -102,8 +107,10 @@ a worker-env decision, reversible any day.
 
 ## Ahmed's steps (account + key) — only he does these
 
-1. Pick the provider above. For Cloudflare Workers AI there is **no key**:
-   enable the `AI` binding on the worker and skip to step 4.
+1. Provider chosen: **Cloudflare Workers AI** (implemented). There is
+   **no key**: the `[ai]` binding is already in `worker/wrangler.toml`;
+   deploying the worker (docs/PRICE-API-DEPLOY.md) enables `/api/ai`.
+   Steps 2–3 apply only if a key-based provider is adopted later.
 2. Create the free account (Gemini: AI Studio with his Google account;
    Groq/OpenRouter: their consoles). **Do not add a payment method and do
    not enable billing / a paid plan** — the free tier is the budget.
@@ -113,11 +120,12 @@ a worker-env decision, reversible any day.
    `wrangler secret put AI_API_KEY`). Never in chat, never in the repo,
    never in the app. If a key ever appears anywhere else, revoke it and
    make a new one — that costs nothing.
-4. Set worker variables: `AI_ENABLED=1`, `AI_PROVIDER`, `AI_MODEL`
-   (a current free model id from the provider console), `AI_DAILY_CAP`
-   (below). Deploy the worker route `/api/ai` (sketch below).
-5. Tell Muse the provider + model chosen (not the key). Wiring the app
-   to `/api/ai` and spot-checking Arabic output quality come next.
+4. Worker variables are already set in `worker/wrangler.toml`:
+   `AI_ENABLED=1`, `AI_MODEL=@cf/meta/llama-3.1-8b-instruct-fp8-fast`
+   (swap there when Cloudflare retires it). Deploy per
+   docs/PRICE-API-DEPLOY.md, then curl `/api/ai` (example there).
+5. Wiring the app to `/api/ai` and spot-checking Arabic output
+   quality on the live model come next (coordinator).
 
 ## Zero-cost guardrails and quotas
 
@@ -125,19 +133,23 @@ a worker-env decision, reversible any day.
   On Workers Free / Gemini free / Groq free / OpenRouter `:free`, hitting
   the cap returns errors — there is no overage to bill. If a provider ever
   demands a card to continue, that provider is dropped, not paid.
-- **Worker-side global daily cap** (`AI_DAILY_CAP`, counted in KV/D1 —
-  the per-device client budget is only a courtesy): set ≈80% of the free
-  limit — e.g. Gemini Flash-Lite 400/day, Groq 80/day, OpenRouter 40/day,
-  Workers AI a request cap (~200/day on a small model) plus a weekly look
-  at the Neurons graph. Past the cap the worker returns `429` with a long
-  `Retry-After` and the app falls back deterministically.
-- **Per-IP rate limit** on `/api/ai` (Cloudflare rate-limiting rule or KV
-  counter, e.g. 30/hour) so one abuser cannot drain the day's quota;
-  payload size cap 32 KB; task allowlist; `maxOutputTokens` 300;
-  temperature 0.
-- **Kill switch:** `AI_ENABLED=0` makes the worker return `503`
-  immediately; the app's circuit breaker + fallback carry on. No app
-  release needed to stop AI spend or AI behaviour.
+- **Worker-side global daily cap**: not implemented as a KV counter —
+  on Workers Free the 10,000-Neurons/day cap is itself the hard stop
+  (requests fail, app falls back, no bill), and a KV counter would
+  cost a write per AI call. If a key-based provider is ever used,
+  add the cap (≈80% of its free limit) before enabling it, plus a
+  weekly look at the usage graph either way.
+- **Per-IP rate limit** on `/api/ai`: not in code — add a Cloudflare
+  rate-limiting rule (e.g. 30/hour/IP) at deploy if abuse appears;
+  worst case without it is the free Neurons cap + fallback, never a
+  bill. In code already: payload size cap 32 KB; task allowlist;
+  `maxOutputTokens` 300; temperature 0.
+- **Kill switch:** `AI_ENABLED=0` makes the worker answer the
+  deterministic fallback immediately (`source:"fallback"`,
+  `fallbackReason:"ai_disabled"`, no model call). Same envelope for
+  missing binding / provider error / timeout / invalid model output:
+  HTTP 200, honest source, app keeps working. No app release needed
+  to stop AI spend or AI behaviour.
 - **Client side already:** deterministic-first, 6h cache, 60
   attempts/device/day, no retry on invalid schema or long-`Retry-After`,
   circuit breaker. A provider outage is invisible to the user except
@@ -146,53 +158,24 @@ a worker-env decision, reversible any day.
   still free, no billing method attached. Free tiers are a favour, not a
   contract; the fallback is the guarantee.
 
-## Worker sketch (server side — coordinator's lane to land)
+## Worker endpoint (implemented: `worker/index.mjs` `handleAi`)
 
-```js
-import { buildAiRequest, validateAiResult } from './ai-layer.mjs';
-
-const BASE = {
-  gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/',
-  groq: 'https://api.groq.com/openai/v1',
-  openrouter: 'https://openrouter.ai/api/v1',
-};
-
-export async function handleAi(request, env) {
-  if (env.AI_ENABLED !== '1') return json({ ok: false, error: 'ai_disabled' }, 503);
-  const { task, payload } = await request.json(); // size-capped before this
-  const req = buildAiRequest(task, payload);      // throws on bad input → 400
-  // KV/D1 daily counter vs env.AI_DAILY_CAP → 429 + Retry-After when spent.
-  const upstream = await fetch(BASE[env.AI_PROVIDER] + '/chat/completions', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${env.AI_API_KEY}` },
-    body: JSON.stringify({
-      model: env.AI_MODEL, temperature: 0, max_tokens: req.maxOutputTokens,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: req.system },
-        { role: 'user', content: req.user },
-      ],
-    }),
-  });
-  if (!upstream.ok) return json({ ok: false, error: 'provider' }, upstream.status === 429 ? 429 : 502);
-  const data = await upstream.json();
-  let result;
-  try { result = JSON.parse(data.choices[0].message.content); }
-  catch { return json({ ok: false, error: 'bad_json' }, 502); }
-  const context = task === 'match_product'
-    ? { canonicalIds: payload.canonicalIngredients.map((c) => c.id) }
-    : task === 'normalize_arabic'
-      ? { inputText: payload.text }
-      : { allowedNumbers: [payload.people, ...(payload.cookMinutes ? [payload.cookMinutes] : [])] };
-  if (!validateAiResult(task, result, context).valid) {
-    return json({ ok: false, error: 'invalid_schema' }, 502);
-  }
-  return json({ ok: true, result }, 200);
-}
-```
-
-Workers AI variant: replace the `fetch` with
-`env.AI.run(env.AI_MODEL, { messages: [...] })` and parse its `response`
-(string or object) the same way; no `AI_API_KEY` exists in that setup.
-Either way the client re-validates — the worker is a quota/key guard, not
-a trust boundary for content.
+- `POST /api/ai` only; `application/json`; 32 KB body cap
+  (`AI_MAX_BODY_BYTES`); body exactly `{schemaVersion?, task, payload}`
+  — unknown fields, wrong schema version, unknown task and invalid
+  payload (incl. any allergy/price field) are 4xx.
+- Prompt rebuilt server-side via `buildAiRequest`; model call is
+  `env.AI.run(AI_MODEL, {messages, temperature: 0, max_tokens: 300})`
+  with an `AI_TIMEOUT_MS` timeout (default 8000).
+- Output parsed liberally (string/object/fenced JSON) then validated
+  strictly with `validateAiResult`; anything invalid is discarded
+  wholesale. Success: `{ok:true, source:"ai", model, result}`.
+- Every AI-side failure — `AI_ENABLED=0`, binding missing, bad
+  `AI_MODEL`, provider error/Neurons exhausted, timeout, invalid
+  JSON/schema — answers `{ok:true, source:"fallback",
+  fallbackReason, result:<deterministic>}`. The client layer honours
+  that envelope (validates it, preserves source/reason, does not
+  trip its circuit breaker or cache it as an AI result).
+- No `AI_API_KEY` exists in this setup. The key-based providers in
+  the table above remain documented alternatives; adopting one is a
+  worker change + secret, never an app change.

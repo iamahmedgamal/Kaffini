@@ -289,9 +289,16 @@ export function validateAiResult(task, result, context = {}) {
     const { ingredientId, confidence, matchedBy, candidates } = result;
     if (!(ingredientId === null || (typeof ingredientId === 'string' && canonicalIds.has(ingredientId)))) bad('ingredient_not_canonical');
     if (!(typeof confidence === 'number' && Number.isFinite(confidence) && confidence >= 0 && confidence <= 1)) bad('invalid_confidence');
-    if (!['ai', 'none'].includes(matchedBy)) bad('invalid_matched_by');
+    // The worker may answer with its own deterministic fallback
+    // (envelope source:'fallback', context.source mirrors it): then
+    // matchedBy honestly names the rule that matched. Every other
+    // check — canonical id, confidence, candidates — still applies,
+    // so the label can never smuggle an invented ingredient through.
+    const matchedByAllowed = context.source === 'fallback'
+      ? ['exact', 'synonym', 'token', 'none'] : ['ai', 'none'];
+    if (!matchedByAllowed.includes(matchedBy)) bad('invalid_matched_by');
     if (ingredientId === null && (matchedBy !== 'none' || !(confidence < 0.55))) bad('null_match_must_be_unconfident');
-    if (ingredientId !== null && (matchedBy !== 'ai' || !(confidence >= 0.55))) bad('match_must_be_confident');
+    if (ingredientId !== null && (matchedBy === 'none' || !(confidence >= 0.55))) bad('match_must_be_confident');
     if (!Array.isArray(candidates) || candidates.length > 5) bad('invalid_candidates');
     else {
       const seen = new Set();
@@ -584,12 +591,26 @@ export function createAiLayer(config = {}) {
         noteFailure();
         return fallbackResult(task, payload, 'invalid_response', attempt + 1);
       }
-      const verdict = validateAiResult(task, envelope.result, contextFor(task, payload));
+      // Worker-side deterministic fallback (AI disabled/missing/failed/
+      // invalid upstream): a valid, honest answer, not a failure — it
+      // must not trip the circuit breaker or be cached as an AI result.
+      const envelopeSource = envelope.source === 'fallback' ? 'fallback' : 'ai';
+      const verdict = validateAiResult(task, envelope.result,
+        {...contextFor(task, payload), source: envelopeSource});
       if (!verdict.valid) {
         // No retry: re-asking the same prompt mostly re-buys the same bad
         // JSON, and every attempt counts against the free quota.
         noteFailure();
         return fallbackResult(task, payload, 'invalid_schema', attempt + 1);
+      }
+      if (envelopeSource === 'fallback') {
+        consecutiveFailures = 0;
+        return {
+          ...aiClone(envelope.result), source: 'fallback',
+          fallbackReason: typeof envelope.fallbackReason === 'string'
+            ? envelope.fallbackReason : 'worker_fallback',
+          attempts: attempt + 1,
+        };
       }
       consecutiveFailures = 0;
       if (cacheTtlMs > 0 && cacheMaxEntries > 0) {

@@ -70,7 +70,12 @@ test('privacy story matches source: two storage keys, no network calls', () => {
   for (const key of keys) assert.ok(readme.includes(key), `README missing ${key}`);
   const sources = ['web/app.mjs', 'web/index.html', 'web/style.css',
     ...readdirSync(path.join(root, 'src')).map(f => 'src/' + f)];
-  for (const rel of sources.filter(r=>r!=='src/price-api-client.mjs')) { // price-api-client is the one own-API network module
+  // Network exceptions, both server/own-API only, neither in the web
+  // bundle: price-api-client (app -> own price API) and
+  // price-refresh-core (Worker cron / Node runner -> recorded public
+  // seller sourceUrls; never runs in the browser, carries no user data).
+  const networkModules = new Set(['src/price-api-client.mjs', 'src/price-refresh-core.mjs']);
+  for (const rel of sources.filter(r=>!networkModules.has(r))) {
     const code = read(rel);
     assert.doesNotMatch(code, /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/,
       `${rel} must not make network calls`);
@@ -91,7 +96,7 @@ test('README layout names every shipped module and web file', () => {
 test('README test count is self-consistent and not the stale round-3 count', () => {
   const match = readme.match(/\*\*(\d+)\/(\d+) pass\*\*/);
   assert.ok(match, 'README must state the npm test count');
-  // 770/771: the one failure is the pre-existing missing
+  // 780/781: the one failure is the pre-existing missing
   // .github/workflows/price-refresh.yml (integration cannot write it).
   assert.equal(Number(match[2]) - Number(match[1]), 1);
   assert.ok(Number(match[1]) >= 144, 'count must not regress below round 4');

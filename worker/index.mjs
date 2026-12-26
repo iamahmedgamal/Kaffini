@@ -1,54 +1,60 @@
-// Kaffini price API — Cloudflare Worker (free tier), lane J.
+// Kaffini worker — price API + in-app AI + price-refresh cron.
+// Cloudflare Workers free tier, zero cost (Ahmed 2026-12-27).
 //
-// Routes (read-only; there is deliberately no write endpoint):
-//   GET /api/health            liveness + dataset summary, no-store
-//   GET /api/prices            ?ingredient=&seller=&includeStale=&limit=&asOf=
-//   GET /api/prices/manifest   counts/sellers/ingredients + datasetVersion
+// Routes:
+//   GET  /api/health            liveness + dataset/AI/refresh summary
+//   GET  /api/prices            ?ingredient=&seller=&includeStale=&limit=&asOf=
+//   GET  /api/prices/manifest   counts/sellers/ingredients + datasetVersion
+//   POST /api/ai                {schemaVersion, task, payload} -> {ok, result}
 // HEAD mirrors GET headers; OPTIONS answers CORS preflight; anything
-// else is a JSON 404, non-GET a JSON 405.
+// else is a JSON 404, wrong method a JSON 405. There is no public
+// write route for prices: only the cron (below) writes, to KV only.
 //
-// Data precedence, highest first — first source that yields at least one
-// valid row wins, and the winner is named in every response
+// Price data precedence, highest first — first source that yields at
+// least one valid row wins, and the winner is named in every response
 // (dataSource + X-Kaffini-Data-Source), never silently swapped:
-//   1. KV binding PRICES_KV, key 'extracted-prices.json'   (optional)
-//   2. R2 binding PRICES_R2, key 'extracted-prices.json'   (optional)
+//   1. KV binding PRICES_KV, key 'extracted-prices.json'
+//   2. R2 binding PRICES_R2, key 'extracted-prices.json' (optional)
 //   3. Bundled data/extracted-prices.json, imported by worker/entry.mjs
-//      and injected here as deps.bundledData. This is the deterministic
-//      fallback: with no bindings at all the Worker still serves the
-//      exact dataset that shipped in the repo, byte for byte.
-// A bound-but-broken KV/R2 object (bad JSON, zero valid rows) falls back
-// to the bundled dataset and says so (fallbackReason) instead of serving
-// an empty or invented price list. No price is ever invented here.
+//      and injected here as deps.bundledData (deterministic fallback).
+// A bound-but-broken KV/R2 object falls back to the bundled dataset
+// and says so (fallbackReason). No price is ever invented here.
 //
-// Caching, two layers, both free:
-//   - HTTP: Cache-Control public + s-maxage + stale-while-revalidate /
-//     stale-if-error (src/price-api-core.mjs PRICE_API_CACHE), strong
-//     ETag over the body, If-None-Match -> 304, Last-Modified from the
-//     dataset generatedAt.
-//   - Edge: caches.default when the runtime provides it (guarded; Node
-//     tests inject a fake or none). Health and errors are never cached.
-//   - Isolate memory: the loaded dataset is memoised for
-//     DATASET_MEMO_MS so a hot isolate does not re-read KV/R2 per hit.
+// POST /api/ai (Workers AI binding env.AI, no key anywhere):
+//   Task allowlist = AI_TASKS from src/ai-layer.mjs; the prompt is
+//   rebuilt server-side with buildAiRequest (a client prompt is never
+//   trusted) and the model output must pass validateAiResult —
+//   canonical ids only, no price claim, no allergy-safety claim — or
+//   it is discarded wholesale. Model: env.AI_MODEL, default
+//   DEFAULT_AI_MODEL (small, free-tier). Payload capped at
+//   AI_MAX_BODY_BYTES. Kill switch: AI_ENABLED=0.
+//   AI disabled / binding missing / model error / timeout / invalid
+//   output all answer HTTP 200 with the deterministic fallback result
+//   (source:'fallback' + fallbackReason): the app keeps working and
+//   can always tell which path answered. Malformed requests (bad
+//   JSON, unknown task/fields, oversized) are 4xx, never a guess.
 //
-// Cron (scheduled handler, see worker/wrangler.toml [triggers]):
-//   The cron NEVER scrapes a seller and NEVER writes prices. Extraction
-//   stays with the coordinator that regenerates extracted-prices.json
-//   (docs/PRICE-EXTRACTION.md); the cron only (a) reloads + validates
-//   the current dataset, (b) if KV is bound, writes 'manifest.json' and
-//   'last-cron.json' bookkeeping, and (c) if env.SELF_URL is set, warms
-//   the edge cache by fetching its own manifest. Refreshing prices =
-//   deploy a new bundled JSON, or `wrangler kv key put` /
-//   `wrangler r2 object put` a new extracted-prices.json (Ahmed /
-//   coordinator, docs/PRICE-API-DEPLOY.md). No public write path exists.
+// Cron (Mon+Thu 04:17 UTC, worker/wrangler.toml [triggers]) — the
+// Cloudflare alternative to the GitHub price-refresh workflow, same
+// code: src/price-refresh-core.mjs (extracted from
+// scripts/price-refresh-runner.mjs; that script is now the Node shell
+// around the same core). The scheduled handler re-checks the public
+// sourceUrls already recorded in the dataset, sequentially at an
+// ordinary rate, robots.txt respected, stop-on-block per seller/host,
+// and merges ONLY validated structured EGP prices whose product name
+// confidently matches. It never invents a price; rows nobody
+// refreshed keep their recorded date and stale-demote. When PRICES_KV
+// is bound it writes the merged dataset + health + manifest +
+// last-cron summary to KV; without KV it still refreshes in-memory
+// for the summary/log but nothing persists (bundled data keeps
+// serving). Kill switch: PRICE_REFRESH_ENABLED=0 (bookkeeping only).
 //
-// Secrets: none are required. If a future extraction source needs a key,
-// it goes in `wrangler secret put` (server-side only) and is read from
-// env here — never in the app client, never in the repo. The app only
-// ever calls these public GET routes; CORS is read-only.
+// Secrets: none. Workers AI needs no key; KV needs no key. Nothing
+// secret lives in this file, wrangler.toml, the repo, or the client.
 //
 // This module is runtime-agnostic (standard Request/Response) so Node
-// tests drive it with injected data/fetch/cache/clock. worker/entry.mjs
-// is the thin Cloudflare entry that injects the bundled JSON.
+// tests drive it with injected data/fetch/cache/clock/sleep. The thin
+// Cloudflare entry is worker/entry.mjs (injects the bundled JSON).
 
 import {
   PRICE_API_SCHEMA,
@@ -62,11 +68,33 @@ import {
   priceApiDateMs,
   priceApiDateStr,
 } from '../src/price-api-core.mjs';
+import {
+  AI_SCHEMA_VERSION,
+  AI_TASKS,
+  buildAiRequest,
+  validateAiResult,
+  deterministicMatchProduct,
+  fallbackNormalizeArabic,
+  fallbackExplainSuggestion,
+} from '../src/ai-layer.mjs';
+import {
+  createFetchPolicy,
+  runPriceRefresh,
+} from '../src/price-refresh-core.mjs';
 
 export const PRICE_KV_KEY = 'extracted-prices.json';
 export const PRICE_MANIFEST_KV_KEY = 'manifest.json';
 export const PRICE_CRON_KV_KEY = 'last-cron.json';
 export const DATASET_MEMO_MS = 300_000; // 5 min per isolate
+export const PRICE_HEALTH_KV_KEY = 'price-refresh-health.json';
+export const AI_MAX_BODY_BYTES = 32_768;
+// Small current Workers AI text model (free tier: 10,000 Neurons/day,
+// requests fail past the cap on Workers Free — no overage bill).
+// Override with env.AI_MODEL when Cloudflare retires/renames it;
+// docs/AI-LAYER.md has the checking steps. Arabic quality of small
+// models must be spot-checked; invalid output falls back anyway.
+export const DEFAULT_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+export const PRICE_REFRESH_CRON = '17 4 * * 1,4'; // Mon+Thu 04:17 UTC
 
 const jsonResponse = (bodyText, status, headers) => new Response(
   status === 304 ? null : bodyText,
@@ -78,8 +106,8 @@ function corsHeaders(env) {
     ? env.ALLOWED_ORIGIN.trim() : '*';
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-    'Access-Control-Allow-Headers': 'Accept, If-None-Match',
+    'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Accept, Content-Type, If-None-Match',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -125,14 +153,68 @@ function parsePricesQuery(searchParams) {
   };
 }
 
+
+// ------------------------------------------------------------------ env
+// Boolean env vars: only an explicit off value disables. Anything else
+// (unset, '1', 'true') leaves the feature on, so a typo cannot silently
+// kill AI/refresh — the kill switch must be deliberate.
+const envEnabled = (value) => !['0', 'false', 'off', 'no']
+  .includes(String(value ?? '').trim().toLowerCase());
+
+function envBoundedInt(value, fallback, min, max) {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n >= min && n <= max ? n : fallback;
+}
+
+// ------------------------------------------------------------------- AI
+const aiModelPattern = /^@cf\/[a-z0-9][a-z0-9._/-]*$/i;
+
+function aiFallbackResult(task, payload) {
+  if (task === 'match_product') return deterministicMatchProduct(payload);
+  if (task === 'normalize_arabic') return fallbackNormalizeArabic(payload);
+  return fallbackExplainSuggestion(payload);
+}
+
+function aiContextFor(task, payload) {
+  if (task === 'match_product') {
+    return {canonicalIds: payload.canonicalIngredients.map((c) => c.id)};
+  }
+  if (task === 'normalize_arabic') return {inputText: payload.text};
+  return {allowedNumbers: [payload.people, ...(payload.cookMinutes ? [payload.cookMinutes] : [])]};
+}
+
+// Workers AI answers {response: string|object}; be liberal in what we
+// accept structurally, strict in what we then validate. A fenced or
+// prose-wrapped JSON object is salvaged by brace extraction, then
+// validateAiResult decides — salvage never bypasses validation.
+function parseAiModelOutput(output) {
+  let raw = output;
+  if (raw && typeof raw === 'object') {
+    raw = raw.response ?? raw.result?.response
+      ?? raw.choices?.[0]?.message?.content ?? raw;
+  }
+  if (raw && typeof raw === 'object') return raw;
+  if (typeof raw !== 'string') return null;
+  const text = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try { return JSON.parse(text); } catch { /* try brace extraction */ }
+  const first = text.indexOf('{');
+  const last = text.lastIndexOf('}');
+  if (first < 0 || last <= first) return null;
+  try { return JSON.parse(text.slice(first, last + 1)); } catch { return null; }
+}
+
 // Create a Worker handler set with injected dependencies.
-// deps: {bundledData, now?: () => Date, fetchImpl?, cacheImpl?, logger?}
+// deps: {bundledData, now?: () => Date, fetchImpl?, cacheImpl?, logger?,
+//        sleep?, random?} — sleep/random feed the refresh fetch policy
+//        (per-host delay/backoff) so tests run instantly.
 // cacheImpl: {match(request), put(request, response)} — caches.default
 // shape. Defaults to globalThis.caches?.default when present.
 export function createPriceWorker(deps = {}) {
   const now = deps.now ?? (() => new Date());
   const fetchImpl = deps.fetchImpl ?? ((...args) => globalThis.fetch(...args));
   const logger = deps.logger ?? console;
+  const sleep = deps.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+  const random = deps.random ?? Math.random;
   const bundled = normalizePriceDataset(deps.bundledData ?? null);
   let memo = null; // {atMs, dataset, dataSource, fallbackReason}
 
@@ -144,7 +226,7 @@ export function createPriceWorker(deps = {}) {
         if (raw == null) return {fallbackReason: 'kv_key_missing'};
         const dataset = normalizePriceDataset(raw);
         return dataset.prices.length
-          ? {dataset, dataSource: 'kv'}
+          ? {dataset, dataSource: 'kv', raw}
           : {fallbackReason: 'kv_dataset_empty_or_invalid'};
       } catch {
         return {fallbackReason: 'kv_read_failed'};
@@ -154,9 +236,10 @@ export function createPriceWorker(deps = {}) {
       try {
         const object = await env.PRICES_R2.get(PRICE_KV_KEY);
         if (!object) return {fallbackReason: 'r2_key_missing'};
-        const dataset = normalizePriceDataset(JSON.parse(await object.text()));
+        const raw = JSON.parse(await object.text());
+        const dataset = normalizePriceDataset(raw);
         return dataset.prices.length
-          ? {dataset, dataSource: 'r2'}
+          ? {dataset, dataSource: 'r2', raw}
           : {fallbackReason: 'r2_dataset_empty_or_invalid'};
       } catch {
         return {fallbackReason: 'r2_read_failed'};
@@ -170,12 +253,16 @@ export function createPriceWorker(deps = {}) {
     if (!force && memo && atMs - memo.atMs < DATASET_MEMO_MS) return memo;
     const bound = await readBoundDataset(env);
     memo = bound?.dataset
-      ? {atMs, dataset: bound.dataset, dataSource: bound.dataSource, fallbackReason: null}
+      ? {
+        atMs, dataset: bound.dataset, dataSource: bound.dataSource,
+        fallbackReason: null, raw: bound.raw ?? null,
+      }
       : {
         atMs,
         dataset: bundled,
         dataSource: 'bundled',
         fallbackReason: bound?.fallbackReason ?? null,
+        raw: deps.bundledData ?? null,
       };
     return memo;
   }
@@ -214,16 +301,126 @@ export function createPriceWorker(deps = {}) {
     return {response: jsonResponse(bodyText, 200, all), bodyText, etag, cacheable: true};
   }
 
-  function errorResponse(request, env, status, code, message) {
+  function errorResponse(request, env, status, code, message, allow = 'GET, HEAD, OPTIONS') {
     const body = {schema: PRICE_API_SCHEMA, ok: false, error: {code, message}};
     return new Response(request.method === 'HEAD' ? null : JSON.stringify(body), {
       status,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
-        ...(status === 405 ? {Allow: 'GET, HEAD, OPTIONS'} : {}),
+        ...(status === 405 ? {Allow: allow} : {}),
         ...corsHeaders(env),
       },
+    });
+  }
+
+  // POST /api/ai — see header. Always answers a validated result:
+  // the model's (source:'ai') or the deterministic fallback
+  // (source:'fallback'). Never a price, never an allergy verdict:
+  // validateAiResult rejects both, and the fallback cannot make
+  // either claim by construction.
+  async function handleAi(request, env) {
+    const aiJson = (body, status = 200) => new Response(JSON.stringify(body), {
+      status,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        ...corsHeaders(env),
+      },
+    });
+    const aiError = (status, code, message) => aiJson(
+      {schema: AI_SCHEMA_VERSION, ok: false, error: {code, message}}, status);
+
+    const contentType = (request.headers.get('content-type') ?? '').toLowerCase();
+    if (!contentType.startsWith('application/json')) {
+      return aiError(415, 'unsupported_media_type', 'POST /api/ai expects application/json.');
+    }
+    const declared = Number(request.headers.get('content-length'));
+    if (Number.isFinite(declared) && declared > AI_MAX_BODY_BYTES) {
+      return aiError(413, 'payload_too_large', `Body must be at most ${AI_MAX_BODY_BYTES} bytes.`);
+    }
+    let bodyText;
+    try { bodyText = await request.text(); } catch {
+      return aiError(400, 'bad_request', 'Could not read request body.');
+    }
+    if (new TextEncoder().encode(bodyText).length > AI_MAX_BODY_BYTES) {
+      return aiError(413, 'payload_too_large', `Body must be at most ${AI_MAX_BODY_BYTES} bytes.`);
+    }
+    let body;
+    try { body = JSON.parse(bodyText); } catch {
+      return aiError(400, 'bad_request', 'Body must be a JSON object {schemaVersion, task, payload}.');
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return aiError(400, 'bad_request', 'Body must be a JSON object {schemaVersion, task, payload}.');
+    }
+    for (const key of Object.keys(body)) {
+      if (!['schemaVersion', 'task', 'payload'].includes(key)) {
+        return aiError(400, 'bad_request', `Unknown field: ${key}`);
+      }
+    }
+    if (body.schemaVersion !== undefined && body.schemaVersion !== AI_SCHEMA_VERSION) {
+      return aiError(400, 'bad_request', `schemaVersion must be ${AI_SCHEMA_VERSION}.`);
+    }
+    const {task, payload} = body;
+    if (!AI_TASKS.includes(task)) {
+      return aiError(400, 'unknown_ai_task', `task must be one of: ${AI_TASKS.join(', ')}.`);
+    }
+    let aiRequest;
+    try {
+      // Validates + cleans the payload and rebuilds the prompt here;
+      // allergy/price fields are not accepted input at all.
+      aiRequest = buildAiRequest(task, payload);
+    } catch (err) {
+      return aiError(400, err?.code ?? 'invalid_ai_input', 'Invalid payload for this task.');
+    }
+    const cleanPayload = aiRequest.payload;
+    const fallback = (fallbackReason) => aiJson({
+      schema: AI_SCHEMA_VERSION, ok: true, task,
+      source: 'fallback', fallbackReason,
+      result: aiFallbackResult(task, cleanPayload),
+    });
+
+    if (!envEnabled(env?.AI_ENABLED)) return fallback('ai_disabled');
+    if (typeof env?.AI?.run !== 'function') return fallback('ai_binding_missing');
+    const model = typeof env.AI_MODEL === 'string' && env.AI_MODEL.trim()
+      ? env.AI_MODEL.trim() : DEFAULT_AI_MODEL;
+    if (!aiModelPattern.test(model)) return fallback('invalid_ai_model');
+
+    const timeoutMs = envBoundedInt(env.AI_TIMEOUT_MS, 8000, 100, 20000);
+    let output;
+    let timer = null;
+    try {
+      output = await Promise.race([
+        Promise.resolve().then(() => env.AI.run(model, {
+          messages: [
+            {role: 'system', content: aiRequest.system},
+            {role: 'user', content: aiRequest.user},
+          ],
+          temperature: 0,
+          max_tokens: aiRequest.maxOutputTokens,
+        })),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            const e = new Error('ai_timeout'); e.code = 'ai_timeout'; reject(e);
+          }, timeoutMs);
+        }),
+      ]);
+    } catch (err) {
+      logger.warn?.('kaffini-ai: model call failed', String(err?.message ?? err));
+      return fallback(err?.code === 'ai_timeout' ? 'ai_timeout' : 'ai_provider_error');
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    const result = parseAiModelOutput(output);
+    if (!result) return fallback('ai_invalid_json');
+    const verdict = validateAiResult(task, result, aiContextFor(task, cleanPayload));
+    if (!verdict.valid) {
+      logger.warn?.('kaffini-ai: model output rejected', verdict.errors.join(','));
+      return fallback('ai_invalid_schema');
+    }
+    return aiJson({
+      schema: AI_SCHEMA_VERSION, ok: true, task,
+      source: 'ai', fallbackReason: null, model, result,
     });
   }
 
@@ -234,14 +431,21 @@ export function createPriceWorker(deps = {}) {
     if (request.method === 'OPTIONS') {
       return new Response(null, {status: 204, headers: corsHeaders(env)});
     }
-    const routes = ['/api/health', '/api/prices', '/api/prices/manifest'];
+    const routes = ['/api/health', '/api/prices', '/api/prices/manifest', '/api/ai'];
     if (!routes.includes(path)) {
       return errorResponse(request, env, 404, 'not_found',
         `No such route. Available: ${routes.join(', ')}`);
     }
+    if (path === '/api/ai') {
+      if (request.method !== 'POST') {
+        return errorResponse(request, env, 405, 'method_not_allowed',
+          'POST /api/ai with {schemaVersion, task, payload}.', 'POST, OPTIONS');
+      }
+      return handleAi(request, env);
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return errorResponse(request, env, 405, 'method_not_allowed',
-        'This API is read-only: use GET.');
+        'Price routes are read-only: use GET.');
     }
 
     const asOfParam = url.searchParams.get('asOf');
@@ -265,6 +469,18 @@ export function createPriceWorker(deps = {}) {
         datasetVersion: dataset.datasetVersion,
         staleAfterDays: PRICE_API_STALE_DAYS,
         counts: manifest.counts,
+        ai: {
+          enabled: envEnabled(env?.AI_ENABLED),
+          binding: typeof env?.AI?.run === 'function',
+          model: typeof env?.AI_MODEL === 'string' && env.AI_MODEL.trim()
+            ? env.AI_MODEL.trim() : DEFAULT_AI_MODEL,
+          tasks: [...AI_TASKS],
+        },
+        priceRefresh: {
+          enabled: envEnabled(env?.PRICE_REFRESH_ENABLED),
+          cron: PRICE_REFRESH_CRON,
+          kvBound: Boolean(env?.PRICES_KV?.put),
+        },
       }, baseHeaders(env, loaded, 'health'));
       return response;
     }
@@ -333,12 +549,15 @@ export function createPriceWorker(deps = {}) {
     return served.response;
   }
 
-  // Cron entry. Design contract (see header): validate + bookkeep +
-  // warm; never scrape, never write prices, never invent a row.
+  // Cron entry (Mon+Thu 04:17 UTC). Refreshes structured prices from
+  // the recorded sourceUrls via src/price-refresh-core.mjs — the same
+  // code the GitHub-workflow runner executes — then persists to KV
+  // when bound. See header for the full contract. Never invents a
+  // price; unrefreshed rows keep their date and stale-demote.
   async function handleScheduled(event = {}, env = {}, ctx = {}) {
     const loaded = await loadDataset(env, {force: true});
     const asOf = priceApiDateStr(now().getTime());
-    const manifest = buildPriceManifest(loaded.dataset, {asOf});
+    const refreshEnabled = envEnabled(env?.PRICE_REFRESH_ENABLED);
     const summary = {
       ok: loaded.dataset.prices.length > 0,
       ranAt: now().toISOString(),
@@ -347,10 +566,123 @@ export function createPriceWorker(deps = {}) {
       ...(loaded.fallbackReason ? {fallbackReason: loaded.fallbackReason} : {}),
       datasetVersion: loaded.dataset.datasetVersion,
       generatedAt: loaded.dataset.generatedAt,
-      counts: manifest.counts,
+      counts: buildPriceManifest(loaded.dataset, {asOf}).counts,
+      refresh: {enabled: refreshEnabled, ran: false, changed: false, degraded: null, totals: null},
       kvBookkeeping: false,
+      kvDatasetWritten: false,
+      kvHealthWritten: false,
       cacheWarmed: false,
     };
+
+    // Refresh base: the raw doc behind the winning data source, so a
+    // KV-published dataset is refreshed in place and the bundled one
+    // seeds KV on first run. Rows are re-validated by the core.
+    let nextDoc = null;
+    let health = null;
+    if (refreshEnabled && loaded.dataset.prices.length > 0) {
+      const baseDoc = loaded.raw && Array.isArray(loaded.raw.prices)
+        ? loaded.raw
+        : {
+          generatedAt: loaded.dataset.generatedAt,
+          method: loaded.dataset.method,
+          counts: {},
+          prices: loaded.dataset.prices.map((r) => ({...r})),
+        };
+      try {
+        const policy = createFetchPolicy({
+          fetchImpl,
+          sleep,
+          random,
+          // Ordinary rate: sequential sellers, per-host delay between
+          // pages. Bounded env overrides; defaults match the runner.
+          delayMs: envBoundedInt(env?.PRICE_REFRESH_DELAY_MS, 1500, 0, 10000),
+          timeoutMs: envBoundedInt(env?.PRICE_REFRESH_TIMEOUT_MS, 15000, 1000, 60000),
+          retries: envBoundedInt(env?.PRICE_REFRESH_RETRIES, 1, 0, 2),
+        });
+        const result = await runPriceRefresh({
+          doc: baseDoc,
+          today: asOf,
+          policy,
+          maxPagesPerSeller: envBoundedInt(
+            env?.PRICE_REFRESH_MAX_PAGES_PER_SELLER, 10, 1, 50),
+          log: (line) => logger.log?.(`kaffini-prices refresh ${line}`),
+        });
+        health = result.health;
+        summary.refresh = {
+          enabled: true,
+          ran: true,
+          changed: result.changed,
+          degraded: health.degraded,
+          totals: health.totals,
+          sellers: health.sellers.map((entry) => ({
+            seller: entry.seller,
+            status: entry.status,
+            pagesFetched: entry.pagesFetched,
+            rowsRefreshed: entry.rowsRefreshed,
+            rowsRejected: entry.rowsRejected,
+          })),
+        };
+        // Only a merged doc that still validates with rows may replace
+        // the served dataset. Anything else keeps the old rows serving.
+        const mergedDataset = normalizePriceDataset(result.doc);
+        if (mergedDataset.prices.length > 0) {
+          nextDoc = result.doc;
+          summary.datasetVersion = mergedDataset.datasetVersion;
+          summary.generatedAt = mergedDataset.generatedAt;
+          summary.counts = buildPriceManifest(mergedDataset, {asOf}).counts;
+          summary.ok = true;
+        } else {
+          summary.refresh.degraded = true;
+          logger.warn?.('kaffini-prices cron: merged dataset empty/invalid, keeping old rows');
+        }
+      } catch (err) {
+        // A refresh crash degrades to bookkeeping; old rows keep
+        // serving and stale-demote. It never takes the API down.
+        summary.refresh = {
+          enabled: true, ran: true, changed: false, degraded: true,
+          totals: null, error: String(err?.message ?? err),
+        };
+        logger.warn?.('kaffini-prices cron: refresh failed', String(err));
+      }
+    }
+
+    if (env?.PRICES_KV?.put) {
+      try {
+        // A transient KV read failure must not clobber a possibly
+        // newer KV dataset with a bundled-based merge. Missing/invalid
+        // KV content is safe to replace (it was not serving anyway).
+        const mayWriteDataset = nextDoc
+          && loaded.fallbackReason !== 'kv_read_failed';
+        if (mayWriteDataset) {
+          await env.PRICES_KV.put(PRICE_KV_KEY, JSON.stringify(nextDoc));
+          summary.kvDatasetWritten = true;
+          // This isolate must serve what it just wrote, not the memo.
+          const written = normalizePriceDataset(nextDoc);
+          memo = {
+            atMs: now().getTime(), dataset: written, dataSource: 'kv',
+            fallbackReason: null, raw: nextDoc,
+          };
+          summary.dataSource = 'kv';
+          delete summary.fallbackReason;
+        }
+        if (health) {
+          await env.PRICES_KV.put(PRICE_HEALTH_KV_KEY, JSON.stringify(health));
+          summary.kvHealthWritten = true;
+        }
+        const manifestDataset = nextDoc
+          ? normalizePriceDataset(nextDoc) : loaded.dataset;
+        await env.PRICES_KV.put(PRICE_MANIFEST_KV_KEY, JSON.stringify({
+          ...buildPriceManifest(manifestDataset, {asOf}),
+          dataSource: summary.dataSource,
+        }));
+        summary.kvBookkeeping = true;
+        await env.PRICES_KV.put(PRICE_CRON_KV_KEY, JSON.stringify(summary));
+      } catch (err) {
+        summary.kvBookkeeping = false;
+        logger.warn?.('kaffini-prices cron: KV write failed', String(err));
+      }
+    }
+
     if (typeof env?.SELF_URL === 'string' && env.SELF_URL.trim()) {
       try {
         const warm = await fetchImpl(
@@ -362,16 +694,13 @@ export function createPriceWorker(deps = {}) {
         logger.warn?.('kaffini-prices cron: cache warm failed', String(err));
       }
     }
-    if (env?.PRICES_KV?.put) {
+    if (summary.kvBookkeeping && env?.PRICES_KV?.put) {
+      // Final summary (incl. cacheWarmed) overwrites the bookkeeping
+      // copy written above; one extra small KV write, twice a week.
       try {
-        await env.PRICES_KV.put(PRICE_MANIFEST_KV_KEY, JSON.stringify({
-          ...manifest, dataSource: loaded.dataSource,
-        }));
-        summary.kvBookkeeping = true;
         await env.PRICES_KV.put(PRICE_CRON_KV_KEY, JSON.stringify(summary));
       } catch (err) {
-        summary.kvBookkeeping = false;
-        logger.warn?.('kaffini-prices cron: KV bookkeeping failed', String(err));
+        logger.warn?.('kaffini-prices cron: final KV summary failed', String(err));
       }
     }
     logger.log?.('kaffini-prices cron', JSON.stringify(summary));
@@ -382,7 +711,7 @@ export function createPriceWorker(deps = {}) {
 }
 
 // Default export for a bare deploy of this file alone: no bundled data
-// injected, so KV/R2 must be bound or the API honestly serves zero rows
+// injected, so KV must be bound for prices to persist/serve rows, or the API honestly serves zero rows
 // (health counts.total = 0) rather than inventing any. The normal deploy
 // uses worker/entry.mjs, which injects data/extracted-prices.json.
 export default createPriceWorker();

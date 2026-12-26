@@ -298,7 +298,7 @@ export function buildPriceManifest(dataset, opts = {}) {
     sellers: sorted(bySeller),
     ingredients: sorted(byIngredient),
     cache: PRICE_API_CACHE,
-    endpoints: ['/api/health', '/api/prices', '/api/prices/manifest'],
+    endpoints: ['/api/health', '/api/prices', '/api/prices/manifest', 'POST /api/ai'],
     note: 'Extracted snapshots, not live shelf prices. Always show seller + observedAt; '
       + 'stale rows are demoted, never presented as current. No price is invented: '
       + 'where no extracted row exists the app keeps its labelled fictional price.',

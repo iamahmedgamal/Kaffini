@@ -376,3 +376,52 @@ nothing missing. Read the final section first for current heads/blockers.
   start on this VM: "Hatch WebGL domain policy is required").
 - Remains: real screenshots (AR/EN 320/390, light/dark) where a browser
   runs; merge of this batch to main by the deployment lane.
+
+## Worker code lane — AI endpoint + Cloudflare cron refresh (2026-12-27, DRAFT for coordinator integration)
+
+- Base: `main` 8182739, cloned fresh to `~/workspace/kaffini-deploy/code-lane`.
+  NOT pushed, NOT deployed — coordinator integrates, injects the real
+  KV namespace id, and deploys (Ahmed approved VM run + zero-cost deploy).
+- `POST /api/ai` implemented in `worker/index.mjs` on the Workers AI
+  binding `env.AI` (no key anywhere): task allowlist from
+  `src/ai-layer.mjs`, prompt rebuilt server-side (`buildAiRequest`),
+  output strict-validated (`validateAiResult` — canonical ids only,
+  no price claim, no allergy-safety claim), 32 KB payload cap,
+  `AI_ENABLED=0` kill switch, model `AI_MODEL` var default
+  `@cf/meta/llama-3.1-8b-instruct-fp8-fast`. AI off/missing/error/
+  timeout/invalid => HTTP 200 deterministic fallback
+  (`source:"fallback"` + `fallbackReason`); client layer honours
+  that envelope (validates, preserves source/reason, no circuit trip).
+- Cloudflare cron alternative to the GitHub workflow: Mon+Thu
+  04:17 UTC (`17 4 * * 1,4`) `scheduled` handler refreshes structured
+  prices from recorded `sourceUrl`s — sequential ordinary rate,
+  robots respected, stop-on-block per seller/host, only validated
+  structured EGP merged, never invented, unrefreshed rows keep date
+  and stale-demote. Writes merged dataset + `price-refresh-health.json`
+  + manifest + last-cron to `PRICES_KV` when bound (transient KV read
+  failure never clobbers the dataset key). Kill switch
+  `PRICE_REFRESH_ENABLED=0`.
+- Reuse: refresh logic extracted verbatim to
+  `src/price-refresh-core.mjs` (no Node imports — runtime-safe for
+  Workers; the runner's top-level `node:fs/path/url` imports made it
+  unimportable there). `scripts/price-refresh-runner.mjs` is now the
+  Node shell (fs, extractor modules, CLI) re-exporting the core, so
+  both schedulers run identical logic.
+- `worker/wrangler.toml`: `[ai]` binding, `[[kv_namespaces]]`
+  `PRICES_KV` with `REPLACE_WITH_KV_NAMESPACE_ID` placeholder
+  (coordinator creates namespace + injects real id at deploy; that
+  is the only config edit needed), cron trigger, kill-switch/model/
+  rate vars. No secrets.
+- Tests: `npm test` 780/781 (TMPDIR outside repo; the 1 failure is
+  the pre-existing missing `.github/workflows/price-refresh.yml`).
+  +10 new in `test/worker-ai-refresh.test.mjs` (AI success/fallback/
+  kill-switch/cap/allowlist/client end-to-end, cron refresh/block/
+  robots/KV writes/kill-switch/no-clobber, wrangler config).
+  Live Workers AI Arabic quality + live cron/KV behaviour are
+  UNPROVEN until deploy + curl + first cron run are checked.
+- Docs updated: `docs/PRICE-API-DEPLOY.md`, `docs/AI-LAYER.md`,
+  `docs/AUTOMATION.md`, README layout + test count.
+- Next (coordinator/Ahmed): integrate + push, create KV namespace,
+  inject id, `wrangler deploy`, curl `/api/health` + `/api/ai`,
+  spot-check Arabic output, watch first Mon/Thu cron health in KV,
+  decide GitHub workflow vs Cloudflare cron (both running is safe).

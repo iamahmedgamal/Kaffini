@@ -40,7 +40,7 @@ function mutate(dir, rel, fn) {
 }
 
 test('README matches the round-7 state: 369 tests, CSV wired, demo size', () => {
-  assert.match(readme, /\*\*770\/771 pass\*\*/);
+  assert.match(readme, /\*\*780\/781 pass\*\*/);
   assert.match(readme, /CSV export is wired into the UI \(round 6\)/);
   assert.match(readme, /download-plan-CSV \(fictional prices\)/);
   assert.match(readme, /fictional `price_basis` disclaimer on every data row/);

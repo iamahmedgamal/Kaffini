@@ -1,58 +1,77 @@
-# Kaffini price API — Cloudflare Worker, free tier. See docs/PRICE-API-DEPLOY.md.
+# Kaffini worker — price API + POST /api/ai (Workers AI) + price-refresh
+# cron. Cloudflare free tier, $0. See docs/PRICE-API-DEPLOY.md and
+# docs/AI-LAYER.md.
 #
 # Deploy (from the repo root, after `npx wrangler login`):
 #   npx wrangler deploy --config worker/wrangler.toml
-# That is the whole required setup: no KV, no R2, no secrets, $0.
-# The Worker serves the bundled data/extracted-prices.json (inlined by
-# worker/entry.mjs) until an optional KV/R2 override is bound below.
+# KV namespace kaffini-prices created 2026-12-27; its id is injected
+# in [[kv_namespaces]] below. The Worker also runs without KV
+# (bundled prices + AI still
+# work, cron refresh just cannot persist) — delete the
+# [[kv_namespaces]] block only if Ahmed decides against KV.
 
 name = "kaffini-prices"
 main = "entry.mjs"
 compatibility_date = "2026-12-27"
 workers_dev = true
 
-# Optional plain-text vars (not secrets). Uncomment to use:
-# [vars]
-# ALLOWED_ORIGIN = "*"                 # CORS origin; "*" is fine for this public read-only API
-# PRICE_CACHE_TTL_SECONDS = "3600"     # s-maxage override for /api/prices (0..86400)
-# SELF_URL = "https://kaffini-prices.<your-subdomain>.workers.dev"  # cron cache-warm target
+# Plain-text vars (not secrets — there are no secrets in this Worker:
+# Workers AI and KV are bindings, not keys).
+[vars]
+# CORS origin; "*" is fine for these public routes.
+ALLOWED_ORIGIN = "*"
+# PRICE_CACHE_TTL_SECONDS = "3600"  # s-maxage override for /api/prices (0..86400)
+SELF_URL = "https://kaffini-prices.ahmedgamalhq.workers.dev"
 
-# Cron: weekly validation/bookkeeping/cache-warm (Mon 03:17 UTC).
-# The scheduled handler never scrapes sellers and never writes prices;
-# it reloads + validates the dataset, writes manifest/last-cron
-# bookkeeping to KV *if bound*, and warms the edge cache *if SELF_URL
-# is set*. Cron Triggers are included in the Workers free plan.
-# Delete this block if Ahmed prefers no cron at all — the API routes
-# do not depend on it.
+# --- AI: POST /api/ai -------------------------------------------------
+# Kill switch: AI_ENABLED = "0" makes /api/ai answer with the
+# deterministic fallback immediately (no model call, no app release).
+AI_ENABLED = "1"
+# Small current Workers AI model, free tier (10,000 Neurons/day;
+# requests fail past the cap on Workers Free, never a bill). Swap
+# here when Cloudflare retires/renames it — no code change.
+AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+# AI_TIMEOUT_MS = "8000"  # model-call timeout before fallback (100..20000)
+
+# --- Price-refresh cron ----------------------------------------------
+# Kill switch: PRICE_REFRESH_ENABLED = "0" keeps the cron to
+# validation/bookkeeping only (no seller page is fetched).
+PRICE_REFRESH_ENABLED = "1"
+# Ordinary-rate knobs (bounded in code; defaults shown):
+# PRICE_REFRESH_MAX_PAGES_PER_SELLER = "10"  # 1..50
+# PRICE_REFRESH_DELAY_MS = "1500"            # per-host delay, 0..10000
+# PRICE_REFRESH_TIMEOUT_MS = "15000"         # per page, 1000..60000
+# PRICE_REFRESH_RETRIES = "1"                # transient only, 0..2
+
+# Workers AI binding: env.AI.run(model, ...) in worker/index.mjs.
+# No API key exists in this setup.
+[ai]
+binding = "AI"
+
+# Cron: Mon + Thu 04:17 UTC — the Cloudflare alternative to the
+# GitHub price-refresh workflow (docs/AUTOMATION.md), running the
+# same src/price-refresh-core.mjs logic: re-check recorded sourceUrls
+# sequentially, robots respected, stop-on-block per seller/host,
+# merge only validated structured EGP prices, never invent, write
+# dataset + health to KV. Cron Triggers are in the Workers free plan.
 [triggers]
-crons = ["17 3 * * 1"]
+crons = ["17 4 * * 1,4"]
 
-# --- Optional override store (pick at most one; KV wins if both) -----
-# Lets the extraction coordinator publish a fresh extracted-prices.json
-# without redeploying the Worker:
-#   npx wrangler kv namespace create PRICES_KV
-# then uncomment and paste the returned id:
-# [[kv_namespaces]]
-# binding = "PRICES_KV"
-# id = "<namespace-id-from-wrangler>"
-#
-# Publish / refresh prices into KV (coordinator/Ahmed only, no public
-# write endpoint exists):
+# Price dataset + refresh health store (kaffini-prices KV).
+[[kv_namespaces]]
+binding = "PRICES_KV"
+id = "d8c30d79c733413a9d5fd9f0630fadf6"
+
+# Manual publish/rollback (coordinator/Ahmed only; no public write
+# endpoint exists):
 #   npx wrangler kv key put --binding PRICES_KV extracted-prices.json \
 #     --path data/extracted-prices.json --config worker/wrangler.toml
+# Deleting that key reverts serving to the bundled dataset.
 #
-# R2 alternative (free allowance, BUT R2 generally requires a payment
-# method on the account and bills past the allowance — under Ahmed's
-# free-only rule, skip R2 unless he explicitly decides otherwise; KV
-# or bundled-only cover everything):
-#   npx wrangler r2 bucket create kaffini-prices
-# [[r2_buckets]]
-# binding = "PRICES_R2"
-# bucket_name = "kaffini-prices"
-#   npx wrangler r2 object put kaffini-prices/extracted-prices.json \
-#     --file data/extracted-prices.json --config worker/wrangler.toml
+# R2 is deliberately not configured: it generally requires a payment
+# method and bills past its allowance — under Ahmed's free-only rule
+# KV + bundled cover everything. (worker/index.mjs still reads an
+# optional PRICES_R2 binding if that decision ever changes.)
 #
-# Secrets: none required. If a future extraction source ever needs a
-# key, store it server-side only with `npx wrangler secret put NAME`
-# and read it from env in worker/index.mjs. Never put a secret in this
-# file, in the repo, or in the app client (src/price-api-client.mjs).
+# Secrets: none required, none allowed here. Never put a secret in
+# this file, in the repo, or in the app client.

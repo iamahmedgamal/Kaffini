@@ -115,7 +115,10 @@ tests; demo regenerated (359,755 bytes).
     stores, fictional prices/stock/dates.
   - *Expanded original catalog (unpriced):* `data/recipes.json` holds 36
     original bilingual recipe drafts (35 main-meal candidates + 1 light
-    dish explicitly unavailable as a full meal) over 33 ingredients;
+    dish explicitly unavailable as a full meal) over 33 ingredients.
+    By meal, the 35 mains split 14 breakfast / 21 lunch / 35 dinner
+    (a main may serve more than one meal; the light dish is listed for
+    breakfast/dinner but never counts as a full meal);
     `src/catalog-data.mjs` is its generated, test-verified mirror for
     offline use. The user explicitly selects 1–12 eligible main recipes;
     nothing is silently sliced or auto-reduced, a selection that becomes
@@ -251,14 +254,18 @@ node scripts/dom-snapshot.mjs out.txt    # …or to a new file (do not commit it
   dict keys or element ids, CSS/manifest/precache static gates,
   unexpected engine status, missing fictional disclaimer in any single
   share/CSV/scenario variant, CSV BOM/CRLF/filename shape, tracked demo
-  drifted from `web/` + `src/`, non-deterministic solve), so a green exit
+  drifted from `web/` + `src/`, non-deterministic solve, any of the 21
+  synthetic fixture cases no longer matching its expected outcome or
+  losing its fictional/lean/`covers` shape), so a green exit
   is part of the evidence. It prints deterministic **text** evidence:
   static DOM inventory, resolved AR/EN i18n strings with completeness
   checks, a static CSS scan (print/focus/theme rules as source text),
   PWA manifest/precache coverage, computed engine states (within budget,
   over budget, no priced plan, no feasible menu, expanded unpriced
-  catalog), a determinism check, the AR/EN share texts, CSV export
-  summaries, and the standalone-demo drift gate. It is labelled NOT A
+  catalog), a determinism check, all 21 synthetic fixture cases
+  re-solved against their expected outcomes (by status, with `covers`
+  tags), the AR/EN share texts, CSV export summaries, and the
+  standalone-demo drift gate. It is labelled NOT A
   SCREENSHOT throughout: layout, colour, spacing, overflow and tap
   targets are not proven by it. Generated snapshots are report evidence,
   not tracked artifacts — do not commit them unless a tracked-snapshot
@@ -341,7 +348,7 @@ fresh screenshot pass (see *Current state*).
 | `src/budget-scenarios.mjs` | Fictional-labelled what-if budget tiers |
 | `web/` | Wizard + result workspace (`index.html`, `app.mjs`, `style.css`, `manifest.webmanifest`, `sw.js`) |
 | `data/recipes.json` | 36 original unpriced recipe drafts, 33 ingredients |
-| `data/synthetic-fixtures.json` | Synthetic fixture cases used by tests |
+| `data/synthetic-fixtures.json` | 21 fictional synthetic fixture cases (lean: only the ingredients each recipe uses; `covers` tags name what each case exercises) used by tests and re-solved by the DOM snapshot |
 | `scripts/build-demo.mjs` | Regenerates the standalone offline demo (`--check` = drift gate with first-difference report, `--out` = copy elsewhere) |
 | `scripts/dom-snapshot.mjs` | Text evidence with exit-code checks (NOT a screenshot) |
 | `test/*.test.mjs` | Deterministic tests run by `npm test` (count above) |
@@ -444,3 +451,12 @@ included; no unapproved package/domain rename.
   catalog browse. 283/283 tests, demo regenerated (310,569 bytes).
   Screenshots, real-browser CSV download, print preview and SW lifecycle
   still unproven.
+- **Round 7** (`c160ec6`): 9 lanes — engine allergy-token fail-open
+  closed + branch-and-bound split search; catalog 36 total (35 mains +
+  1 light, 33 ingredients); share/CSV hardening; CSS recipe grid; SW v5
+  poisoning guards; scenario per-meal/coverage/break-even detail;
+  planner stale-lot/ineligible-selected guards; build-demo import
+  verification + snapshot CSV/drift gates; fixtures catalog identity
+  sync. 369/369 tests, demo regenerated (359,755 bytes). Screenshots,
+  real-browser CSV download, print preview and SW lifecycle still
+  unproven.

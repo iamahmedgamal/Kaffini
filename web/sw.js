@@ -12,6 +12,11 @@
 // v3 also purges anything v2 runtime-cached outside the shell allowlist.
 // v4: CSV download buttons wired into web/app.mjs (round 6 lane A).
 // v5: round 7 (9 lanes) precached-file changes + worker hardening.
+// v6: round 8 lane H. The precache list and manifest are unchanged, but
+// the worker's caching rules changed (install-time precache validation,
+// activate/fetch/language guards below), so VERSION bumps per the rule
+// above: a v5 cache must never be reused by v6 rules. Pins updated in
+// test/pwa.test.mjs (VERSION literal, seeded kaffini-shell-v5 cache).
 // ROUND 7 (lane E): this file's store guards/offline fallback and the
 // precached manifest formatting changed, so the integrator MUST bump
 // VERSION v4 -> v5 at merge (done): Do not ship round 7 on v4 — the browser would
@@ -34,7 +39,7 @@
 // served (network-first, precached shell offline) but its query string is
 // never stored. src/share-list.mjs / src/share-plan.mjs are shell *code*
 // modules the page imports, not shared content.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -93,15 +98,90 @@ const SAFE_RUNTIME_REQUEST_HEADERS = new Set([
   'upgrade-insecure-requests', 'user-agent',
 ]);
 
+// Shared response guard for install precaching and runtime refresh: a
+// stored copy replaces (runtime) or becomes (install) the offline shell,
+// so only a plain same-origin 200 for exactly this shell path, not marked
+// private/no-store/no-cache, not a download, not varied, not setting
+// cookies or issuing an auth challenge, and not implausibly large may be
+// stored. Returns a problem string, or null when storable. Content-Type
+// strictness differs by caller (see below), so it is checked there.
+function shellResponseProblem(keyPath, response) {
+  if (!response || !response.ok || response.status !== 200 ||
+      response.type !== 'basic' || response.redirected) {
+    return 'not a plain same-origin 200';
+  }
+  let finalPath;
+  try {
+    const finalUrl = new URL(response.url);
+    if (finalUrl.origin !== self.location.origin || finalUrl.search) {
+      return 'final URL is cross-origin or carries a query string';
+    }
+    finalPath = finalUrl.pathname === SCOPE_PATH
+      ? INDEX_PATH : finalUrl.pathname;
+  } catch {
+    return 'final URL is unparseable';
+  }
+  if (finalPath !== keyPath) return 'final URL is a different path';
+  const cacheControl = (response.headers.get('cache-control') || '')
+    .toLowerCase();
+  if (/(^|,)\s*(no-store|no-cache|private)\b/.test(cacheControl) ||
+      response.headers.get('set-cookie') ||
+      response.headers.get('vary') ||
+      response.headers.get('www-authenticate') ||
+      /attachment/i.test(response.headers.get('content-disposition') || '')) {
+    return 'response is private, varied, a download, or sets state';
+  }
+  // A declared body far larger than any shell file is not this shell;
+  // storing it could evict the real shell under storage quota pressure.
+  // Chunked responses declare no length and are left to the guards above.
+  const contentLength = response.headers.get('content-length');
+  if (contentLength !== null &&
+      (!/^\d+$/.test(contentLength.trim()) ||
+       Number(contentLength) > MAX_RUNTIME_SHELL_BYTES)) {
+    return 'declared body size is malformed or implausibly large';
+  }
+  return null;
+}
+
+const responseContentType = response =>
+  (response.headers.get('content-type') || '')
+    .split(';')[0].trim().toLowerCase();
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
     // cache:'reload' bypasses the HTTP cache so a version bump cannot
-    // precache a stale mix. addAll is all-or-nothing: if any shell file
-    // fails, install fails, skipWaiting is never reached, and the previous
-    // worker keeps serving its complete shell.
-    await cache.addAll(PRECACHE.map(entry =>
-      new Request(new URL(entry, self.location.href), {cache: 'reload'})));
+    // precache a stale mix. Every shell file is fetched and validated
+    // BEFORE anything is stored (round 8): cache.addAll alone would
+    // happily precache an SPA-style HTML fallback served with 200 for a
+    // missing .mjs/.css/.webmanifest, installing a shell that can never
+    // boot offline. Any failure rejects install, skipWaiting is never
+    // reached, and the previous worker keeps serving its complete shell.
+    // Install Content-Type strictness is deliberately narrower than the
+    // runtime allowlist: a missing type, or a generic type a static host
+    // assigns to .mjs/.webmanifest (e.g. application/octet-stream), is
+    // tolerated; only the actual poison -- HTML for a non-HTML shell
+    // file, or non-HTML for index.html -- fails the install.
+    const fetched = await Promise.all(PRECACHE.map(async entry => {
+      const url = new URL(entry, self.location.href);
+      const response = await fetch(new Request(url, {cache: 'reload'}));
+      const problem = shellResponseProblem(url.pathname, response);
+      if (problem) throw new Error(`precache ${entry}: ${problem}`);
+      const contentType = responseContentType(response);
+      if (contentType && ((/\.html$/.test(url.pathname) &&
+            contentType !== 'text/html') ||
+          (!/\.html$/.test(url.pathname) && contentType === 'text/html'))) {
+        throw new Error(`precache ${entry}: served as ${contentType}`);
+      }
+      return [url.pathname, response];
+    }));
+    const cache = await caches.open(CACHE);
+    // Sequential puts under canonical keys. A put failure mid-way leaves
+    // a partial NEW cache and rejects install; it is inert because the
+    // still-active old worker only ever matches inside its own CACHE,
+    // and the next install attempt overwrites these entries.
+    for (const [pathname, response] of fetched) {
+      await cache.put(shellKey(pathname), response);
+    }
     // A skipWaiting failure is not an install failure: the precached shell
     // is complete, this worker simply waits for old clients to close,
     // which is the normal update flow.
@@ -111,7 +191,11 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
+    // A caches.keys() failure (storage backend hiccup) must not block
+    // activation or the claim below: unpruned old caches are inert for
+    // the same reason a stuck deletion is (fetch matches only CACHE).
+    let keys = [];
+    try { keys = await caches.keys(); } catch { /* prune next update */ }
     // Prune only our own old caches, never another app's on this origin.
     // allSettled: one stuck deletion must not block activation forever;
     // a leftover old cache is inert because fetch only ever matches
@@ -140,8 +224,13 @@ function preferredOfflineLang(request) {
     if (primary !== 'ar' && primary !== 'en') continue;
     let quality = 1;
     for (const param of params) {
-      const match = param.trim().match(/^q=([0-9]*\.?[0-9]+)$/);
-      if (match) quality = Math.min(1, Math.max(0, Number(match[1])));
+      // Strict weight grammar (0, 0.xxx, 1, 1.000): a present but
+      // malformed q (q=abc, q=1.5, q=) is not a preference signal, so
+      // it scores 0 instead of silently defaulting to full weight.
+      const trimmed = param.trim();
+      if (!/^q=/i.test(trimmed)) continue;
+      const match = trimmed.match(/^q=(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/i);
+      quality = match ? Number(match[1]) : 0;
     }
     scores[primary] = Math.max(scores[primary], quality);
   }
@@ -238,22 +327,7 @@ async function matchShell(pathname) {
 function storeShellCopy(request, url, response) {
   const keyPath = url.pathname === SCOPE_PATH ? INDEX_PATH : url.pathname;
   if (url.search || !SHELL_PATHS.has(keyPath)) return Promise.resolve();
-  if (!response || !response.ok || response.status !== 200 ||
-      response.type !== 'basic' || response.redirected) {
-    return Promise.resolve();
-  }
-  let finalPath;
-  try {
-    const finalUrl = new URL(response.url);
-    if (finalUrl.origin !== self.location.origin || finalUrl.search) {
-      return Promise.resolve();
-    }
-    finalPath = finalUrl.pathname === SCOPE_PATH
-      ? INDEX_PATH : finalUrl.pathname;
-  } catch {
-    return Promise.resolve();
-  }
-  if (finalPath !== keyPath) return Promise.resolve();
+  if (shellResponseProblem(keyPath, response)) return Promise.resolve();
   if (request.headers.get('authorization')) return Promise.resolve();
   // Custom-header requests can produce reflected/personalised variants;
   // only a plain browser shell request may refresh the precached entry.
@@ -263,36 +337,18 @@ function storeShellCopy(request, url, response) {
       return Promise.resolve();
     }
   }
-  const cacheControl = (response.headers.get('cache-control') || '')
-    .toLowerCase();
-  if (/(^|,)\s*(no-store|no-cache|private)\b/.test(cacheControl) ||
-      response.headers.get('set-cookie') ||
-      response.headers.get('vary') ||
-      /attachment/i.test(response.headers.get('content-disposition') || '')) {
-    return Promise.resolve();
-  }
   // A present Content-Type must be the type this shell file actually is:
   // an HTML error/fallback page served with 200 for app.mjs or style.css
   // must not overwrite the precached module/stylesheet. A missing type is
   // tolerated (some static hosts omit it; the browser's own MIME checks
   // still govern whether the page can use the response at all).
-  const contentType = (response.headers.get('content-type') || '')
-    .split(';')[0].trim().toLowerCase();
+  const contentType = responseContentType(response);
   if (contentType) {
     const allowed = SHELL_CONTENT_TYPES.find(([pattern]) =>
       pattern.test(keyPath));
     if (!allowed || !allowed[1].includes(contentType)) {
       return Promise.resolve();
     }
-  }
-  // A declared body far larger than any shell file is not this shell;
-  // storing it could evict the real shell under storage quota pressure.
-  // Chunked responses declare no length and are left to the guards above.
-  const contentLength = response.headers.get('content-length');
-  if (contentLength !== null &&
-      (!/^\d+$/.test(contentLength.trim()) ||
-       Number(contentLength) > MAX_RUNTIME_SHELL_BYTES)) {
-    return Promise.resolve();
   }
   const copy = response.clone();
   return caches.open(CACHE)
@@ -302,12 +358,21 @@ function storeShellCopy(request, url, response) {
 
 self.addEventListener('fetch', event => {
   const {request} = event;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-  // Range and explicit no-store requests (media, exports, one-off fetches)
-  // go straight to the network; the worker neither serves nor stores them.
-  if (request.headers.get('range') || request.cache === 'no-store') return;
+  let url;
+  try {
+    if (request.method !== 'GET') return;
+    url = new URL(request.url);
+    if (url.origin !== self.location.origin) return;
+    // Range and explicit no-store requests (media, exports, one-off
+    // fetches) go straight to the network; the worker neither serves
+    // nor stores them.
+    if (request.headers.get('range') || request.cache === 'no-store') return;
+  } catch {
+    // A request the worker cannot even parse is not intercepted: the
+    // browser's default network handling decides, never a thrown
+    // handler turning a loadable request into a network error.
+    return;
+  }
 
   if (request.mode === 'navigate') {
     // Only the shell page itself is handled. Navigations to any other

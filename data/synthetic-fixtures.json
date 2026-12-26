@@ -4,9 +4,14 @@
   "fictional": true,
   "priceBasis": "invented_round_numbers_for_tests_not_market_prices",
   "storeBasis": "synthetic_only_no_real_retailer",
+  "coverageNote": "covers tags are a test taxonomy only; every price, store, stock level and date in every case is fictional and invented for tests, never a market price or a real retailer.",
   "cases": [
     {
       "name": "unknown price not computable",
+      "covers": [
+        "unknown-price",
+        "not-computable"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -20,17 +25,6 @@
         "dislikes": [],
         "allowTwoStores": false,
         "ingredients": [
-          {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
           {
             "id": "bread",
             "ar": "عيش بلدي",
@@ -53,62 +47,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "oil",
-            "ar": "زيت نباتي (النوع غير محدد)",
-            "en": "Vegetable oil (type not specified)",
-            "unit": "ml",
-            "allergens": null,
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "onion",
-            "ar": "بصل",
-            "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cheese",
             "ar": "جبنة بيضا سادة",
             "en": "Plain white cheese",
@@ -120,81 +58,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "salt",
-            "ar": "ملح",
-            "en": "Salt",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cucumber",
             "ar": "خيار",
             "en": "Cucumber",
@@ -202,143 +65,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -420,6 +146,10 @@
     },
     {
       "name": "whole pack cost",
+      "covers": [
+        "whole-pack",
+        "within-budget"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -433,17 +163,6 @@
         "dislikes": [],
         "allowTwoStores": false,
         "ingredients": [
-          {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
           {
             "id": "bread",
             "ar": "عيش بلدي",
@@ -466,62 +185,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "oil",
-            "ar": "زيت نباتي (النوع غير محدد)",
-            "en": "Vegetable oil (type not specified)",
-            "unit": "ml",
-            "allergens": null,
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "onion",
-            "ar": "بصل",
-            "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cheese",
             "ar": "جبنة بيضا سادة",
             "en": "Plain white cheese",
@@ -533,81 +196,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "salt",
-            "ar": "ملح",
-            "en": "Salt",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cucumber",
             "ar": "خيار",
             "en": "Cucumber",
@@ -615,143 +203,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -878,6 +329,10 @@
     },
     {
       "name": "verified pantry removes cheese cost",
+      "covers": [
+        "pantry",
+        "within-budget"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -891,17 +346,6 @@
         "dislikes": [],
         "allowTwoStores": false,
         "ingredients": [
-          {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
           {
             "id": "bread",
             "ar": "عيش بلدي",
@@ -924,62 +368,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "oil",
-            "ar": "زيت نباتي (النوع غير محدد)",
-            "en": "Vegetable oil (type not specified)",
-            "unit": "ml",
-            "allergens": null,
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "onion",
-            "ar": "بصل",
-            "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cheese",
             "ar": "جبنة بيضا سادة",
             "en": "Plain white cheese",
@@ -991,81 +379,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "salt",
-            "ar": "ملح",
-            "en": "Salt",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cucumber",
             "ar": "خيار",
             "en": "Cucumber",
@@ -1073,143 +386,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -1343,6 +519,10 @@
     },
     {
       "name": "budget gap exact",
+      "covers": [
+        "over-budget",
+        "budget-gap"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -1356,17 +536,6 @@
         "dislikes": [],
         "allowTwoStores": false,
         "ingredients": [
-          {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
           {
             "id": "bread",
             "ar": "عيش بلدي",
@@ -1389,62 +558,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "oil",
-            "ar": "زيت نباتي (النوع غير محدد)",
-            "en": "Vegetable oil (type not specified)",
-            "unit": "ml",
-            "allergens": null,
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "onion",
-            "ar": "بصل",
-            "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cheese",
             "ar": "جبنة بيضا سادة",
             "en": "Plain white cheese",
@@ -1456,81 +569,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "salt",
-            "ar": "ملح",
-            "en": "Salt",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cucumber",
             "ar": "خيار",
             "en": "Cucumber",
@@ -1538,143 +576,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -1801,6 +702,10 @@
     },
     {
       "name": "expired pantry not used",
+      "covers": [
+        "pantry-expired",
+        "within-budget"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -1814,17 +719,6 @@
         "dislikes": [],
         "allowTwoStores": false,
         "ingredients": [
-          {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
           {
             "id": "bread",
             "ar": "عيش بلدي",
@@ -1847,62 +741,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "oil",
-            "ar": "زيت نباتي (النوع غير محدد)",
-            "en": "Vegetable oil (type not specified)",
-            "unit": "ml",
-            "allergens": null,
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "onion",
-            "ar": "بصل",
-            "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cheese",
             "ar": "جبنة بيضا سادة",
             "en": "Plain white cheese",
@@ -1914,81 +752,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "salt",
-            "ar": "ملح",
-            "en": "Salt",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cucumber",
             "ar": "خيار",
             "en": "Cucumber",
@@ -1996,143 +759,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -2266,6 +892,10 @@
     },
     {
       "name": "no auto reuse second day",
+      "covers": [
+        "no-auto-reuse",
+        "multi-slot"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -2279,17 +909,6 @@
         "dislikes": [],
         "allowTwoStores": false,
         "ingredients": [
-          {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
           {
             "id": "bread",
             "ar": "عيش بلدي",
@@ -2312,62 +931,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "oil",
-            "ar": "زيت نباتي (النوع غير محدد)",
-            "en": "Vegetable oil (type not specified)",
-            "unit": "ml",
-            "allergens": null,
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "onion",
-            "ar": "بصل",
-            "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cheese",
             "ar": "جبنة بيضا سادة",
             "en": "Plain white cheese",
@@ -2379,81 +942,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "salt",
-            "ar": "ملح",
-            "en": "Salt",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cucumber",
             "ar": "خيار",
             "en": "Cucumber",
@@ -2461,143 +949,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -2728,6 +1079,10 @@
     },
     {
       "name": "milk filter",
+      "covers": [
+        "allergy-known",
+        "no-feasible-menu"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -2743,17 +1098,6 @@
         "dislikes": [],
         "allowTwoStores": false,
         "ingredients": [
-          {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
           {
             "id": "bread",
             "ar": "عيش بلدي",
@@ -2776,62 +1120,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "oil",
-            "ar": "زيت نباتي (النوع غير محدد)",
-            "en": "Vegetable oil (type not specified)",
-            "unit": "ml",
-            "allergens": null,
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "onion",
-            "ar": "بصل",
-            "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cheese",
             "ar": "جبنة بيضا سادة",
             "en": "Plain white cheese",
@@ -2843,81 +1131,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "salt",
-            "ar": "ملح",
-            "en": "Salt",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cucumber",
             "ar": "خيار",
             "en": "Cucumber",
@@ -2925,143 +1138,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -3187,6 +1263,10 @@
     },
     {
       "name": "fava exclusion",
+      "covers": [
+        "dislike",
+        "no-feasible-menu"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -3244,112 +1324,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "onion",
-            "ar": "بصل",
-            "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cheese",
-            "ar": "جبنة بيضا سادة",
-            "en": "Plain white cheese",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "salt",
             "ar": "ملح",
             "en": "Salt",
@@ -3375,152 +1349,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "cucumber",
-            "ar": "خيار",
-            "en": "Cucumber",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -3623,6 +1451,10 @@
     },
     {
       "name": "unknown oil filter",
+      "covers": [
+        "allergy-unknown-metadata",
+        "no-feasible-menu"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -3638,17 +1470,6 @@
         "dislikes": [],
         "allowTwoStores": false,
         "ingredients": [
-          {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
           {
             "id": "bread",
             "ar": "عيش بلدي",
@@ -3691,95 +1512,9 @@
             "packageLabelRequired": false
           },
           {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
             "id": "onion",
             "ar": "بصل",
             "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cheese",
-            "ar": "جبنة بيضا سادة",
-            "en": "Plain white cheese",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
             "unit": "g",
             "allergens": [],
             "state": "raw_edible",
@@ -3795,33 +1530,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cucumber",
-            "ar": "خيار",
-            "en": "Cucumber",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "pepper",
             "ar": "فلفل رومي",
             "en": "Bell pepper",
@@ -3829,134 +1537,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -4059,6 +1639,10 @@
     },
     {
       "name": "raw chicken requires thermometer",
+      "covers": [
+        "equipment",
+        "no-feasible-menu"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -4073,38 +1657,6 @@
         "allowTwoStores": false,
         "ingredients": [
           {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "bread",
-            "ar": "عيش بلدي",
-            "en": "Baladi bread",
-            "unit": "unit",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tomato",
-            "ar": "طماطم",
-            "en": "Tomatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "oil",
             "ar": "زيت نباتي (النوع غير محدد)",
             "en": "Vegetable oil (type not specified)",
@@ -4114,29 +1666,9 @@
             "packageLabelRequired": true
           },
           {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "rice",
             "ar": "أرز أبيض جاف",
             "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
             "unit": "g",
             "allergens": [],
             "state": "dry_raw",
@@ -4152,68 +1684,9 @@
             "packageLabelRequired": false
           },
           {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cheese",
-            "ar": "جبنة بيضا سادة",
-            "en": "Plain white cheese",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
             "id": "carrot",
             "ar": "جزر",
             "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
             "unit": "g",
             "allergens": [],
             "state": "raw_edible",
@@ -4229,87 +1702,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cucumber",
-            "ar": "خيار",
-            "en": "Cucumber",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
             "id": "chicken",
             "ar": "فراخ نية مخلية بدون جلد",
             "en": "Raw boneless skinless chicken",
@@ -4317,80 +1709,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -4485,6 +1803,10 @@
     },
     {
       "name": "no missing slot silently ignored",
+      "covers": [
+        "meal-slot",
+        "no-feasible-menu"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -4498,17 +1820,6 @@
         "dislikes": [],
         "allowTwoStores": false,
         "ingredients": [
-          {
-            "id": "fava",
-            "ar": "فول مطبوخ ومصفّى",
-            "en": "Cooked drained fava beans",
-            "unit": "g",
-            "allergens": [
-              "fava"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
           {
             "id": "bread",
             "ar": "عيش بلدي",
@@ -4531,62 +1842,6 @@
             "packageLabelRequired": false
           },
           {
-            "id": "oil",
-            "ar": "زيت نباتي (النوع غير محدد)",
-            "en": "Vegetable oil (type not specified)",
-            "unit": "ml",
-            "allergens": null,
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "egg",
-            "ar": "بيض",
-            "en": "Eggs",
-            "unit": "unit",
-            "allergens": [
-              "egg"
-            ],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "rice",
-            "ar": "أرز أبيض جاف",
-            "en": "Dry white rice",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "lentils",
-            "ar": "عدس بني جاف",
-            "en": "Dry brown lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "onion",
-            "ar": "بصل",
-            "en": "Onions",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "potato",
-            "ar": "بطاطس",
-            "en": "Potatoes",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cheese",
             "ar": "جبنة بيضا سادة",
             "en": "Plain white cheese",
@@ -4598,81 +1853,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "red_lentils",
-            "ar": "عدس أصفر جاف",
-            "en": "Dry red lentils",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry_raw",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "pasta",
-            "ar": "مكرونة قمح جافة",
-            "en": "Dry wheat pasta",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chickpeas",
-            "ar": "حمص مطبوخ ومصفّى",
-            "en": "Cooked drained chickpeas",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "carrot",
-            "ar": "جزر",
-            "en": "Carrots",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "garlic",
-            "ar": "ثوم",
-            "en": "Garlic",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "salt",
-            "ar": "ملح",
-            "en": "Salt",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "cumin",
-            "ar": "كمون مطحون سادة",
-            "en": "Plain ground cumin",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "lemon",
-            "ar": "ليمون (وزن الجزء المستخدم)",
-            "en": "Lemon edible portion",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
             "id": "cucumber",
             "ar": "خيار",
             "en": "Cucumber",
@@ -4680,143 +1860,6 @@
             "allergens": [],
             "state": "raw_edible",
             "packageLabelRequired": false
-          },
-          {
-            "id": "pepper",
-            "ar": "فلفل رومي",
-            "en": "Bell pepper",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "eggplant",
-            "ar": "باذنجان",
-            "en": "Eggplant",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "zucchini",
-            "ar": "كوسة",
-            "en": "Zucchini",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "molokhia",
-            "ar": "ملوخية ورق مفرومة سادة",
-            "en": "Plain chopped molokhia",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "okra",
-            "ar": "بامية سادة",
-            "en": "Plain okra",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "white_beans",
-            "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
-            "en": "Cooked drained white beans",
-            "unit": "g",
-            "allergens": [],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "chicken",
-            "ar": "فراخ نية مخلية بدون جلد",
-            "en": "Raw boneless skinless chicken",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "yogurt",
-            "ar": "زبادي سادة",
-            "en": "Plain yogurt",
-            "unit": "g",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "milk",
-            "ar": "لبن مبستر سادة",
-            "en": "Plain pasteurized milk",
-            "unit": "ml",
-            "allergens": [
-              "milk"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "flour",
-            "ar": "دقيق قمح",
-            "en": "Wheat flour",
-            "unit": "g",
-            "allergens": [
-              "wheat",
-              "gluten"
-            ],
-            "state": "dry_raw",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "tahini",
-            "ar": "طحينة سمسم سادة",
-            "en": "Plain sesame tahini",
-            "unit": "g",
-            "allergens": [
-              "sesame"
-            ],
-            "state": "ready_to_use",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "parsley",
-            "ar": "بقدونس",
-            "en": "Parsley",
-            "unit": "g",
-            "allergens": [],
-            "state": "raw_edible",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "sugar",
-            "ar": "سكر",
-            "en": "Sugar",
-            "unit": "g",
-            "allergens": [],
-            "state": "dry",
-            "packageLabelRequired": false
-          },
-          {
-            "id": "tuna",
-            "ar": "تونة مطبوخة معلبة مصفّاة",
-            "en": "Canned cooked drained tuna",
-            "unit": "g",
-            "allergens": [
-              "fish"
-            ],
-            "state": "cooked_drained",
-            "packageLabelRequired": true
           }
         ],
         "recipes": [
@@ -4898,6 +1941,11 @@
     },
     {
       "name": "fictional delivery and minimum exact",
+      "covers": [
+        "delivery",
+        "order-minimum",
+        "within-budget"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -5077,6 +2125,10 @@
     },
     {
       "name": "stale fictional price not computable",
+      "covers": [
+        "stale-price",
+        "not-computable"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -5255,6 +2307,10 @@
     },
     {
       "name": "out of stock fictional offer infeasible",
+      "covers": [
+        "out-of-stock",
+        "infeasible"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -5433,6 +2489,10 @@
     },
     {
       "name": "fictional minimum order blocks checkout",
+      "covers": [
+        "order-minimum",
+        "infeasible"
+      ],
       "model": {
         "asOf": "2026-12-26",
         "maxPriceAgeDays": 3,
@@ -5607,6 +2667,1135 @@
       },
       "expected": {
         "classification": "infeasible"
+      }
+    },
+    {
+      "name": "exact budget boundary fictional",
+      "covers": [
+        "budget-boundary",
+        "within-budget"
+      ],
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 2,
+        "budgetPiasters": 2200,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 0,
+            "minimumPiasters": 0,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": 1000,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "within_budget",
+        "minimumFeasiblePiasters": 2200,
+        "budgetGapPiasters": 0
+      }
+    },
+    {
+      "name": "one piaster below fictional minimum",
+      "covers": [
+        "budget-boundary",
+        "over-budget",
+        "budget-gap"
+      ],
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 2,
+        "budgetPiasters": 2199,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 0,
+            "minimumPiasters": 0,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": 1000,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "over_budget",
+        "minimumFeasiblePiasters": 2200,
+        "budgetGapPiasters": 1
+      }
+    },
+    {
+      "name": "pantry only zero fictional no delivery or minimum",
+      "covers": [
+        "pantry-only",
+        "zero-cost",
+        "within-budget"
+      ],
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 2,
+        "budgetPiasters": 10000,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [
+          {
+            "ingredient": "cheese",
+            "amount": 160,
+            "unit": "g",
+            "expiresOn": "2026-12-26"
+          },
+          {
+            "ingredient": "cucumber",
+            "amount": 200,
+            "unit": "g",
+            "expiresOn": "2026-12-26"
+          },
+          {
+            "ingredient": "tomato",
+            "amount": 140,
+            "unit": "g",
+            "expiresOn": "2026-12-26"
+          },
+          {
+            "ingredient": "bread",
+            "amount": 2,
+            "unit": "unit",
+            "expiresOn": "2026-12-26"
+          }
+        ],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 700,
+            "minimumPiasters": 5000,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": 1000,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "within_budget",
+        "minimumFeasiblePiasters": 0,
+        "budgetGapPiasters": 0
+      }
+    },
+    {
+      "name": "three people ceil batch fictional",
+      "covers": [
+        "batch-ceiling",
+        "within-budget"
+      ],
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 3,
+        "budgetPiasters": 10000,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 0,
+            "minimumPiasters": 0,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": 1000,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "within_budget",
+        "minimumFeasiblePiasters": 3200
+      }
+    },
+    {
+      "name": "expired fictional price not computable",
+      "covers": [
+        "expired-price",
+        "not-computable"
+      ],
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 2,
+        "budgetPiasters": 10000,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 0,
+            "minimumPiasters": 0,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": 1000,
+                "stockPacks": 8,
+                "observedOn": "2026-12-20",
+                "validThrough": "2026-12-25"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-20",
+                "validThrough": "2026-12-25"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-20",
+                "validThrough": "2026-12-25"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-20",
+                "validThrough": "2026-12-25"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "no_priced_plan",
+        "classification": "not_computable"
+      }
+    },
+    {
+      "name": "incomplete fictional offer not computable",
+      "covers": [
+        "incomplete-offer",
+        "unknown-price",
+        "not-computable"
+      ],
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 2,
+        "budgetPiasters": 10000,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 0,
+            "minimumPiasters": 0,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": null,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "no_priced_plan",
+        "classification": "not_computable"
       }
     }
   ]

@@ -59,7 +59,9 @@ test('cost splits match a BigInt half-up oracle across magnitudes', () => {
 test('cost detail: person-day shares, counts, rounding direction, share labels', () => {
   const b = costBreakdownDetail(
     {totalPiasters: 10000, people: 3, meals: 3, days: 3});
-  assert.deepEqual(b.counts, {personMeals: 9, personDays: 9});
+  assert.deepEqual(b.counts, {personMeals: 9, personDays: 9,
+    mealsPerDay: {count: 1, exact: true, remainder: 0},
+    personMealsPerDay: {count: 3, exact: true, remainder: 0}});
   assert.equal(b.shares.perPersonPerDay.sharesPiasters
     .reduce((a, x) => a + x, 0), 10000);
   assert.deepEqual(b.roundingDirection, {
@@ -81,12 +83,14 @@ test('cost detail: person-day shares, counts, rounding direction, share labels',
   assert.match(up.labels.exactSharesPerMeal.en,
     /every exact per-meal share is 100\.01 EGP/);
 
-  // Capped share lists get no exact-share label claiming a list exists.
+  // Capped share lists still get an exact-share *range* label (round8):
+  // the wording states min/max, never a list it cannot show.
   const capped = costBreakdownDetail(
     {totalPiasters: 10000, people: 10001, meals: 1, days: 2});
   assert.equal(capped.shares.perPersonPerDay, null);
-  assert.equal(capped.labels.exactSharesPerPerson, null);
-  assert.equal(capped.labels.exactSharesPerPersonPerDay, null);
+  assert.match(capped.labels.exactSharesPerPerson.en,
+    /exact per-person shares run 0\.00 to 0\.01 EGP/);
+  assert.notEqual(capped.labels.exactSharesPerPersonPerDay, null);
   assert.notEqual(capped.labels.exactSharesPerDay, null);
 });
 

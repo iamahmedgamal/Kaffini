@@ -85,9 +85,12 @@ test('service worker is syntactically valid and version-caches the shell', () =>
   new vm.Script(sw); // syntax only here; behaviour is simulated below
   // v3 (round 5): purges anything v2 runtime-cached outside the allowlist.
   // v4 (round 6 lane A): CSV download buttons changed precached web/app.mjs.
-  assert.match(sw, /const VERSION = 'v5';/);
+  // v6 (round 8 lane H): install-time precache validation + worker guards;
+  // precache list/manifest unchanged, caching rules changed, so bumped.
+  assert.match(sw, /const VERSION = 'v6';/);
   assert.match(sw, /'kaffini-shell-' \+ VERSION/);
-  assert.match(sw, /cache\.addAll\(PRECACHE\.map\(/);
+  assert.match(sw, /Promise\.all\(PRECACHE\.map\(/,
+    'install fetches and validates every shell file before storing any');
   assert.match(sw, /cache: 'reload'/,
     'precache bypasses HTTP cache so versions cannot mix stale files');
   // Activate prunes only our own old caches, never another app's on the origin.
@@ -106,7 +109,7 @@ test('worker lifecycle ordering: precache before skipWaiting, prune before claim
     assert.ok(i >= 0, `present: ${needle}`);
     return i;
   };
-  assert.ok(at('cache.addAll') < at('self.skipWaiting()'),
+  assert.ok(at('cache.put(shellKey(pathname), response)') < at('self.skipWaiting()'),
     'a failed precache must never activate a partial shell');
   assert.ok(at('caches.delete(key)') < at('self.clients.claim()'),
     'old caches are pruned before the new worker takes control');
@@ -192,17 +195,12 @@ function fakeResponse(url, {status = 200, headers = {}, ...rest} = {}) {
 function loadWorker({fetchImpl, seed = {}, failDelete = null} = {}) {
   const stores = new Map(Object.entries(seed).map(([name, entries]) =>
     [name, new Map(Object.entries(entries))]));
-  const calls = {fetch: [], put: [], addAll: [], deleted: [],
+  const calls = {fetch: [], put: [], deleted: [],
                  skipWaiting: 0, claim: 0, globalMatch: 0};
   const cacheFor = name => {
     if (!stores.has(name)) stores.set(name, new Map());
     const store = stores.get(name);
     return {
-      async addAll(requests) {
-        calls.addAll.push(requests);
-        if (loadWorker.failAddAll) throw new Error('precache failed');
-        for (const r of requests) store.set(r.url, fakeResponse(r.url));
-      },
       async put(key, response) { calls.put.push(key); store.set(key, response); },
       async match(key) { return store.get(key); },
     };
@@ -246,34 +244,36 @@ function loadWorker({fetchImpl, seed = {}, failDelete = null} = {}) {
   };
   return {calls, stores, lifecycle, fetchEvent};
 }
-loadWorker.failAddAll = false;
 
 const shellSeed = () => ({
-  'kaffini-shell-v5': {[INDEX]: fakeResponse(INDEX),
+  'kaffini-shell-v6': {[INDEX]: fakeResponse(INDEX),
                        [ORIGIN + '/web/app.mjs']:
                          fakeResponse(ORIGIN + '/web/app.mjs')},
 });
 
 test('simulated install precaches the shell cache-bypassing, then skips waiting', async () => {
-  const w = loadWorker({fetchImpl: async () => { throw new Error('unused'); }});
+  const fetched = [];
+  const w = loadWorker({fetchImpl: async req => {
+    fetched.push(req);
+    return fakeResponse(req.url);
+  }});
   await w.lifecycle('install');
-  assert.equal(w.calls.addAll.length, 1);
-  const requests = w.calls.addAll[0];
-  assert.deepEqual(Array.from(requests, r => new URL(r.url).pathname).sort(),
+  assert.deepEqual(fetched.map(r => new URL(r.url).pathname).sort(),
     precache.map(e => new URL(e, ORIGIN + '/web/sw.js').pathname).sort());
-  assert.ok(requests.every(r => r.cache === 'reload'));
+  assert.ok(fetched.every(r => r.cache === 'reload'),
+    'precache bypasses HTTP cache so versions cannot mix stale files');
+  assert.deepEqual([...w.calls.put].sort(),
+    precache.map(e => new URL(e, ORIGIN + '/web/sw.js').href).sort(),
+    'every validated shell file stored under its canonical key');
   assert.equal(w.calls.skipWaiting, 1);
 });
 
 test('simulated install failure never skips waiting (old shell stays)', async () => {
-  loadWorker.failAddAll = true;
-  try {
-    const w = loadWorker({fetchImpl: async () => { throw new Error('unused'); }});
-    await assert.rejects(w.lifecycle('install'), /precache failed/);
-    assert.equal(w.calls.skipWaiting, 0);
-  } finally {
-    loadWorker.failAddAll = false;
-  }
+  const w = loadWorker({
+    fetchImpl: async () => { throw new Error('precache failed'); }});
+  await assert.rejects(w.lifecycle('install'), /precache failed/);
+  assert.deepEqual(w.calls.put, [], 'nothing stored when a fetch fails');
+  assert.equal(w.calls.skipWaiting, 0);
 });
 
 test('simulated activate prunes only old kaffini caches, then claims', async () => {
@@ -281,13 +281,15 @@ test('simulated activate prunes only old kaffini caches, then claims', async () 
     fetchImpl: async () => { throw new Error('unused'); },
     seed: {'kaffini-shell-v1': {}, 'kaffini-shell-v2': {},
            'kaffini-shell-v3': {}, 'kaffini-shell-v4': {}, 'kaffini-shell-v5': {},
+           'kaffini-shell-v6': {},
            'other-app-cache': {}},
     failDelete: 'kaffini-shell-v1',
   });
   await w.lifecycle('activate'); // stuck v1 deletion must not block claim
   assert.deepEqual(w.calls.deleted.sort(),
-    ['kaffini-shell-v1', 'kaffini-shell-v2', 'kaffini-shell-v3', 'kaffini-shell-v4']);
-  assert.ok(w.stores.has('kaffini-shell-v5'), 'current cache kept');
+    ['kaffini-shell-v1', 'kaffini-shell-v2', 'kaffini-shell-v3',
+     'kaffini-shell-v4', 'kaffini-shell-v5']);
+  assert.ok(w.stores.has('kaffini-shell-v6'), 'current cache kept');
   assert.ok(w.stores.has('other-app-cache'), "another app's cache kept");
   assert.equal(w.calls.claim, 1);
 });

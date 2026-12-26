@@ -23,22 +23,49 @@ const listValidAmount = (n, allowZero = false) =>
   && (allowZero ? n >= 0 : n > 0);
 // Accept BCP-47-ish Arabic tags ('ar-EG', 'AR'), not only bare 'ar', so
 // the disclaimer never silently switches language on a locale tag.
-const listIsAr = lang => typeof lang === 'string' && /^ar(?:[-_]|$)/i.test(lang.trim());
+// Hostile-input boundary (round 8): options, carts/lines/slots and
+// callback results are snapshotted through getters that may throw,
+// Symbols and objects whose toString throws. Builders must degrade to
+// the fictional-labelled empty/partial output, never crash a share.
+function listSafeString(value) {
+  if (value === null || value === undefined) return '';
+  try { return typeof value === 'symbol' ? '' : String(value); } catch { return ''; }
+}
+function listGet(obj, key) { try { return obj?.[key]; } catch { return undefined; } }
+function listOpts(options) {
+  return options && (typeof options === 'object' || typeof options === 'function') ? options : {};
+}
+function* listIter(value) {
+  let arr; try { arr = Array.isArray(value) ? value : []; } catch { arr = []; }
+  const len = listGet(arr, 'length');
+  const n = Number.isSafeInteger(len) && len > 0 ? len : 0;
+  for (let i = 0; i < n; i++) yield listGet(arr, i);
+}
+const listIsAr = lang => /^(?:ar|ara|arb)(?:[-_]|$)/i.test(listSafeString(lang).trim());
 
 function listClean(value, max = 80) {
   // Bound the work before sanitizing: a hostile label must not make the
   // cleaner scan megabytes only to keep 80 characters. Invisible and
   // tag/variation characters are stripped alongside bidi controls, and
   // lone surrogates (including one created by the bound) never survive.
-  const raw = String(value ?? '');
+  const raw = listSafeString(value);
   const text = (raw.length > 4096 ? raw.slice(0, 4096) : raw)
-    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0F\uFEFF\uFFF9-\uFFFB\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu, ' ')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u2800\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFFB\uFFFC\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}\u{1BCA0}-\u{1BCAF}\u{1D173}-\u{1D17A}]/gu, ' ')
     .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, (m, pair) => pair ?? ' ')
     .replace(/[*_~`]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  const chars = Array.from(text);
-  return chars.length > max ? chars.slice(0, max - 1).join('').trimEnd() + '…' : text;
+  const chars = Array.from(text.replace(/^\p{M}+/u, ''));
+  if (chars.length <= max) return chars.join('');
+  // Never end a truncated label on an orphan combining mark, emoji
+  // modifier, or half a flag (odd trailing regional indicators).
+  let kept = chars.slice(0, max - 1);
+  while (kept.length && (/^\p{M}$/u.test(kept[kept.length - 1])
+      || /^[\u{1F3FB}-\u{1F3FF}]$/u.test(kept[kept.length - 1]))) kept.pop();
+  let ri = 0;
+  while (ri < kept.length && /^[\u{1F1E6}-\u{1F1FF}]$/u.test(kept[kept.length - 1 - ri])) ri++;
+  if (ri % 2 === 1) kept.pop();
+  return kept.join('').trimEnd() + '…';
 }
 
 // A display callback may return undefined or throw on an unknown id; fall
@@ -115,7 +142,8 @@ function listStoreMismatch(cart) {
 function listArCount(n, one, two, few, many) {
   if (n === 1) return one;
   if (n === 2) return two;
-  return n + ' ' + (n >= 3 && n <= 10 ? few : many);
+  const r = n % 100;
+  return n + ' ' + (r >= 3 && r <= 10 ? few : many);
 }
 
 // body is a prefix of the full body (built lazily, see below) and
@@ -153,9 +181,45 @@ function listFit(head, body, tail, ar, bodyNonEmptyTotal = null) {
   return [...head, note(Math.max(omittedAt(0), 1)), ...tail].join('\n').trimEnd();
 }
 
-export function buildShoppingListText({carts = [], totalPiasters = null, asOf = '', lang = 'ar', nameOf, unitOf, moneyOf, picked = new Set()} = {}) {
+// Snapshot carts/lines into plain objects once: a throwing or
+// value-changing getter then cannot crash the builder or make the
+// numeric pass and the body disagree about the same cart.
+function listSnapshotCarts(carts) {
+  const out = [];
+  for (const cart of listIter(carts)) {
+    if (!cart || typeof cart !== 'object') continue;
+    const lines = [];
+    for (const line of listIter(listGet(cart, 'lines'))) {
+      if (!line || typeof line !== 'object') continue;
+      lines.push({ingredient: listGet(line, 'ingredient'), packs: listGet(line, 'packs'),
+        packAmount: listGet(line, 'packAmount'), unit: listGet(line, 'unit'),
+        costPiasters: listGet(line, 'costPiasters'), unused: listGet(line, 'unused')});
+    }
+    out.push({store: listGet(cart, 'store'), lines,
+      subtotalPiasters: listGet(cart, 'subtotalPiasters'),
+      deliveryPiasters: listGet(cart, 'deliveryPiasters'),
+      totalPiasters: listGet(cart, 'totalPiasters')});
+  }
+  return out;
+}
+function listPickedHas(pickedSet, cart, line) {
+  try {
+    return pickedSet.has(listSafeString(cart.store) + ':' + listSafeString(line.ingredient));
+  } catch { return false; }
+}
+function listOptions(options) {
+  const o = listOpts(options);
+  const lang = listGet(o, 'lang');
+  return {carts: listGet(o, 'carts') ?? [], totalPiasters: listGet(o, 'totalPiasters') ?? null,
+    asOf: listGet(o, 'asOf') ?? '', lang: lang === undefined ? 'ar' : lang,
+    nameOf: listGet(o, 'nameOf'), unitOf: listGet(o, 'unitOf'),
+    moneyOf: listGet(o, 'moneyOf'), picked: listGet(o, 'picked') ?? new Set()};
+}
+
+export function buildShoppingListText(options) {
+  const {carts, totalPiasters, asOf, lang, nameOf, unitOf, moneyOf, picked} = listOptions(options);
   const ar = listIsAr(lang);
-  const safeCarts = (Array.isArray(carts) ? carts : []).filter(c => c && typeof c === 'object');
+  const safeCarts = listSnapshotCarts(carts);
   let pickedSet;
   try { pickedSet = picked instanceof Set ? picked : new Set(picked ?? []); }
   catch { pickedSet = new Set(); }
@@ -187,7 +251,7 @@ export function buildShoppingListText({carts = [], totalPiasters = null, asOf = 
     for (const line of lines) {
       if (!line || typeof line !== 'object') continue;
       lineCount++;
-      if (pickedSet.has(cart.store + ':' + line.ingredient)) ticked++;
+      if (listPickedHas(pickedSet, cart, line)) ticked++;
     }
     itemCount += lineCount;
     bodyNonEmptyTotal += 1 + lineCount
@@ -231,7 +295,7 @@ export function buildShoppingListText({carts = [], totalPiasters = null, asOf = 
     for (const line of (Array.isArray(cart.lines) ? cart.lines : [])) {
       if (stopped) break;
       if (!line || typeof line !== 'object') continue;
-      const mark = pickedSet.has(cart.store + ':' + line.ingredient) ? '☑' : '☐';
+      const mark = listPickedHas(pickedSet, cart, line) ? '☑' : '☐';
       let text = mark + ' ' + listLabel(nameOf, line.ingredient);
       if (listValidCount(line.packs) && listValidAmount(line.packAmount)) {
         text += ' — ' + (ar ? 'هتشتري ' : 'buy ') + line.packs + ' × ' + listAmount(line.packAmount)
@@ -309,6 +373,14 @@ export function buildShoppingListText({carts = [], totalPiasters = null, asOf = 
   return listFit(head, body, tail, ar, bodyNonEmptyTotal);
 }
 
+// Print/plain-text variant: identical fictional labelling and caps,
+// without WhatsApp *bold* markers (asterisks on paper). Safe as a
+// strip because every interpolated value already had '*' removed by
+// listClean, so each remaining '*' is one of our own bold markers.
+export function buildShoppingListPrintText(options) {
+  return buildShoppingListText(options).replace(/\*/g, '');
+}
+
 // ---- CSV export (round 5 lane E) ----
 // Same fictional-price rule, stronger: the disclaimer is a price_basis
 // column repeated on EVERY data row, so even a single copied row can never
@@ -335,14 +407,23 @@ export const SHARE_LIST_CSV_MAX_ROWS = 500;
 export const SHARE_LIST_CSV_MAX_CHARS = 40000;
 
 function listCsvClean(value, max = 80) {
-  const raw = String(value ?? '');
+  const raw = listSafeString(value);
   const text = (raw.length > 4096 ? raw.slice(0, 4096) : raw)
-    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0F\uFEFF\uFFF9-\uFFFB\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu, ' ')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u2800\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFFB\uFFFC\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}\u{1BCA0}-\u{1BCAF}\u{1D173}-\u{1D17A}]/gu, ' ')
     .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, (m, pair) => pair ?? ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  const chars = Array.from(text);
-  return chars.length > max ? chars.slice(0, max - 1).join('').trimEnd() + '…' : text;
+  const chars = Array.from(text.replace(/^\p{M}+/u, ''));
+  if (chars.length <= max) return chars.join('');
+  // Never end a truncated label on an orphan combining mark, emoji
+  // modifier, or half a flag (odd trailing regional indicators).
+  let kept = chars.slice(0, max - 1);
+  while (kept.length && (/^\p{M}$/u.test(kept[kept.length - 1])
+      || /^[\u{1F3FB}-\u{1F3FF}]$/u.test(kept[kept.length - 1]))) kept.pop();
+  let ri = 0;
+  while (ri < kept.length && /^[\u{1F1E6}-\u{1F1FF}]$/u.test(kept[kept.length - 1 - ri])) ri++;
+  if (ri % 2 === 1) kept.pop();
+  return kept.join('').trimEnd() + '…';
 }
 
 function listCsvLabel(fn, id, max) {
@@ -402,9 +483,10 @@ export function shoppingListCsvFilename(asOf = '') {
   return 'kaffini-shopping-list-fictional' + iso + '.csv';
 }
 
-export function buildShoppingListCsv({carts = [], totalPiasters = null, asOf = '', lang = 'ar', nameOf, unitOf, moneyOf, picked = new Set()} = {}) {
+export function buildShoppingListCsv(options) {
+  const {carts, totalPiasters, asOf, lang, nameOf, unitOf, moneyOf, picked} = listOptions(options);
   const ar = listIsAr(lang);
-  const safeCarts = (Array.isArray(carts) ? carts : []).filter(c => c && typeof c === 'object');
+  const safeCarts = listSnapshotCarts(carts);
   let pickedSet;
   try { pickedSet = picked instanceof Set ? picked : new Set(picked ?? []); }
   catch { pickedSet = new Set(); }
@@ -449,7 +531,7 @@ export function buildShoppingListCsv({carts = [], totalPiasters = null, asOf = '
       const packsOk = listValidCount(line.packs);
       const amountOk = listValidAmount(line.packAmount);
       push(() => ['item', store, listCsvLabel(nameOf, line.ingredient),
-        pickedSet.has(cart.store + ':' + line.ingredient) ? (ar ? 'نعم' : 'yes') : (ar ? 'لا' : 'no'),
+        listPickedHas(pickedSet, cart, line) ? (ar ? 'نعم' : 'yes') : (ar ? 'لا' : 'no'),
         packsOk ? line.packs : '', amountOk ? listAmount(line.packAmount) : '',
         packsOk && amountOk ? listCsvLabel(unitOf, line.unit, 24) : '',
         listValidAmount(line.unused, true) ? listAmount(line.unused) : '',

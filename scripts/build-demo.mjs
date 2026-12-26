@@ -29,6 +29,17 @@
 // Sources are read BOM/CRLF-normalized so the generated file is identical
 // on every platform; --check compares line-ending-normalized text and,
 // on drift, reports sizes, hashes and the first differing line.
+//
+// Round 8 hardening (lane H): the served PWA surface is gated here too,
+// even though the standalone file strips it -- a manifest that stopped
+// parsing, invented an icon, lost its fictional labelling, or pointed
+// start_url/scope outside the shell, and a service-worker precache that
+// no longer covers every bundled module, fail this build instead of
+// shipping behind a green demo. Resource-loading references that used
+// to slip the scan (srcset, formaction, poster, meta refresh, inline
+// style url()) are errors, an --out value that looks like a flag is a
+// usage error (never a file named "--check"), and --out refuses any
+// existing repo directory entry, including a broken symlink.
 import fs from 'node:fs/promises';
 import {createHash, randomUUID} from 'node:crypto';
 import path from 'node:path';
@@ -55,7 +66,11 @@ for (let i = 0; i < args.length; i++) {
       + '\n  --out <path>   write the standalone file to <path> instead');
     process.exit(0);
   } else if (args[i] === '--check' && !checkOnly && !outPath) checkOnly = true;
-  else if (args[i] === '--out' && args[i + 1] && !checkOnly && !outPath) outPath = args[++i];
+  // An --out value starting with '-' is a mistyped flag, not a filename:
+  // writing a file literally named "--check" would hide the mistake.
+  // (A real dash-named file can still be spelled ./-name.)
+  else if (args[i] === '--out' && args[i + 1] && !args[i + 1].startsWith('-')
+      && !checkOnly && !outPath) outPath = args[++i];
   else { console.error(USAGE); process.exit(2); }
 }
 
@@ -235,6 +250,80 @@ async function main() {
       throw new Error(`web/style.css references url(${m[2].trim()}); only data: `
         + 'URIs are self-contained in the standalone file');
 
+  // Served-PWA gate (round 8): the standalone file strips the manifest
+  // link and worker registration, but this build is the release gate for
+  // the whole shell, so a broken manifest or a precache that drifted
+  // from the bundle must fail here, not behind a green demo. Identity
+  // values are pinned exactly as test/pwa.test.mjs pins them; changing
+  // one is a deliberate change to manifest + build + tests together.
+  // Icons stay []: no logo is invented in this lane, and an icon entry
+  // appearing without Ahmed-approved artwork (and precache entries for
+  // it) is an error, not a silent installability claim.
+  const manifestRaw = await read('web/manifest.webmanifest');
+  let manifest;
+  try { manifest = JSON.parse(manifestRaw); }
+  catch (e) {
+    throw new Error('web/manifest.webmanifest is not valid JSON: ' + e.message);
+  }
+  const manifestKeys = Object.keys(manifest).sort().join(',');
+  if (manifestKeys !== 'background_color,description,dir,display,icons,id,'
+      + 'lang,name,scope,short_name,start_url,theme_color')
+    throw new Error('web/manifest.webmanifest keys drifted from the '
+      + `allowlist (found: ${manifestKeys}); a share_target/shortcuts/`
+      + 'file_handlers surface must be a deliberate, reviewed addition');
+  if (!Array.isArray(manifest.icons) || manifest.icons.length !== 0)
+    throw new Error('web/manifest.webmanifest icons must stay [] until '
+      + 'Ahmed approves 192px + 512px artwork; no icon is invented here');
+  if (manifest.lang !== 'ar' || manifest.dir !== 'rtl'
+      || manifest.display !== 'standalone'
+      || manifest.start_url !== './index.html' || manifest.scope !== './'
+      || manifest.id !== './index.html' || manifest.short_name !== 'كفّيني')
+    throw new Error('web/manifest.webmanifest identity drifted: expected '
+      + 'lang=ar dir=rtl display=standalone start_url/id=./index.html '
+      + 'scope=./ short_name=كفّيني');
+  if (!/كفّيني/.test(manifest.name ?? '')
+      || !/(?:خيالي|افتراضي)/.test(manifest.name ?? '')
+      || !/(?:خيالي|افتراضي)/.test(manifest.description ?? '')
+      || !/fictional/i.test(manifest.description ?? ''))
+    throw new Error('web/manifest.webmanifest lost its fictional-data '
+      + 'labelling (Arabic in name/description, English in description)');
+  if (/https?:\/\//.test(manifestRaw))
+    throw new Error('web/manifest.webmanifest references an external URL');
+  // Colours come from the existing identity in web/style.css, not new ones.
+  if (manifest.theme_color !== css.match(/--green:(#[0-9A-Fa-f]{6})/)?.[1]
+      || manifest.background_color !== css.match(/--cream:(#[0-9A-Fa-f]{6})/)?.[1])
+    throw new Error('web/manifest.webmanifest theme/background colours '
+      + 'drifted from --green/--cream in web/style.css');
+
+  const sw = await read('web/sw.js');
+  if (!/const VERSION = 'v\d+';/.test(sw))
+    throw new Error("web/sw.js VERSION is not a 'v<number>' cache version");
+  const precacheBlock = sw.match(/const PRECACHE = \[([\s\S]*?)\];/)?.[1];
+  if (precacheBlock === undefined)
+    throw new Error('web/sw.js PRECACHE list not found; keep it a plain '
+      + 'array literal so build/snapshot/tests can cross-check it');
+  const precache = [...precacheBlock.matchAll(/'([^']+)'/g)].map(m => m[1]);
+  if (new Set(precache).size !== precache.length)
+    throw new Error('web/sw.js PRECACHE contains duplicate entries');
+  for (const entry of precache) {
+    if (!/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest)|\.\.\/src\/[a-z-]+\.mjs)$/
+        .test(entry))
+      throw new Error(`web/sw.js PRECACHE entry is not a shell file: ${entry} `
+        + '(no query/fragment, no data/export files, not the worker itself)');
+    const onDisk = path.normalize(path.join(root, 'web', entry));
+    if (!await fs.stat(onDisk).catch(() => null))
+      throw new Error(`web/sw.js PRECACHE entry does not exist: ${entry}`);
+  }
+  const precacheRequired = ['./index.html', './style.css', './app.mjs',
+    './manifest.webmanifest',
+    ...modules.map(mod => mod.startsWith('src/') ? '../' + mod : './app.mjs')];
+  const precacheMissing = [...new Set(precacheRequired)]
+    .filter(entry => !precache.includes(entry));
+  if (precacheMissing.length)
+    throw new Error('web/sw.js PRECACHE does not cover the shell/bundle: '
+      + precacheMissing.join(', ')
+      + '; precache it (and bump VERSION) or drop it from the bundle');
+
   // Each placeholder must occur exactly once, so a markup change fails here
   // with a clear message instead of silently shipping a half-inlined file.
   function assertOnce(source, needle, label) {
@@ -268,8 +357,19 @@ async function main() {
   // inside catalog citation strings are text, not loads, and stay allowed;
   // src=/data=/action= attributes and external link hrefs are loads.
   if (/\bsrc\s*=\s*['"]?(?:https?:)?\/\//i.test(standalone)
-    || /<(?:img|iframe|source|video|audio|embed|track|object|form|base)\b[^>]*(?:\bsrc|\bdata|\baction|\bhref)\s*=/i.test(standalone)
-    || /<link\b[^>]*\bhref\s*=/i.test(standalone))
+    || /<(?:img|iframe|source|video|audio|embed|track|object|form|base|input)\b[^>]*(?:\bsrc|\bdata|\baction|\bhref)\s*=/i.test(standalone)
+    || /<link\b[^>]*\bhref\s*=/i.test(standalone)
+    // Round 8: loads that used to slip this scan. srcset/formaction/
+    // poster fetch or submit to another resource, a meta refresh
+    // navigates away from the standalone file, and an inline style
+    // url() outside web/style.css (already scanned above) is a load
+    // unless it is a data: URI.
+    || /\b(?:srcset|formaction|poster)\s*=/i.test(standalone)
+    || /<meta\b[^>]*http-equiv\s*=\s*['"]?refresh/i.test(standalone)
+    // Lowercase only: the JS URL constructor (new URL(...)) is not a
+    // CSS load, and web/style.css itself is scanned case-insensitively.
+    || [...standalone.matchAll(/\burl\(\s*(['"]?)([^'")]+)\1\s*\)/g)]
+      .some(m => !/^data:/i.test(m[2].trim())))
     throw new Error('standalone demo contains a resource-loading external reference');
   const scriptTags = (standalone.match(/<script\b/g) ?? []).length;
   const styleTags = (standalone.match(/<style\b/g) ?? []).length;
@@ -324,7 +424,10 @@ async function main() {
   // --out is for evidence copies, never for overwriting source or docs.
   const demoTarget = path.join(root, 'meal-budget-demo.html');
   if (target !== demoTarget && target.startsWith(root + path.sep)) {
-    const existing = await fs.stat(target).catch(() => null);
+    // lstat, not stat: an existing symlink (even a broken one, or one
+    // pointing at a repo source file) is an existing repo directory
+    // entry and is refused, never silently replaced by the rename.
+    const existing = await fs.lstat(target).catch(() => null);
     if (existing)
       throw new Error(`refusing to overwrite existing repo file ${path.relative(root, target)}; `
         + 'choose a new path or a path outside the repo');

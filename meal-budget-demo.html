@@ -810,13 +810,14 @@ function dense(values,code,max){
 }
 // One token form for allergies/equipment/dislikes/meals/allergens, so a
 // declaration cannot miss its match through case, fullwidth letters, combining
-// marks (incl. Arabic tashkeel/tatweel), zero-width/bidi/soft-hyphen
-// characters, or separator spelling ('tree nuts', 'tree__nuts', 'tree.nuts',
+// marks (incl. Arabic tashkeel/tatweel), zero-width/bidi/soft-hyphen,
+// variation-selector, tag and Arabic-letter-mark characters (all default
+// ignorables with no token meaning), or separator spelling ('tree nuts', 'tree__nuts', 'tree.nuts',
 // '_milk_', 'ｍｉｌｋ', 'milk\u200b' all mean the catalog token). A token with
 // any other punctuation (e.g. 'milk/egg') is malformed in strSet below,
 // never a declaration that silently matches nothing.
 const token=value=>value.normalize('NFKD')
- .replace(/[\u0300-\u036f\u00ad\u0640\u064b-\u065f\u0670\u06d6-\u06ed\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'')
+ .replace(/[\u0300-\u036f\u00ad\u061c\u0640\u064b-\u065f\u0670\u06d6-\u06ed\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufe00-\ufe0f\ufeff\u{e0001}\u{e0020}-\u{e007f}\u{e0100}-\u{e01ef}]/gu,'')
  .trim().toLowerCase().replace(/[\s\-_.]+/g,'_').replace(/^_+|_+$/g,'');
 // Locale-independent ordering: compare Unicode code points, never localeCompare (host/ICU dependent).
 const compareCodePoints=(a,b)=>{const x=[...a],y=[...b];for(let i=0;i<Math.min(x.length,y.length);i++){const d=x[i].codePointAt(0)-y[i].codePointAt(0);if(d)return d}return x.length-y.length};
@@ -918,11 +919,14 @@ function validModel(rawInput){
  pantry.sort((a,b)=>a.expires-b.expires||compareCodePoints(a.ingredient,b.ingredient)||a.amount-b.amount);
  exclusions.sort((a,b)=>compareCodePoints(a.recipe,b.recipe));
  unavailable.sort((a,b)=>compareCodePoints(a.store,b.store)||compareCodePoints(a.ingredient,b.ingredient)||compareCodePoints(a.reason,b.reason));
- return {asOf,asOfText:input.asOf,maxAge,people,budget,ingredients,eligible,slots,pantry,catalog,stores:[...catalog.values()].sort((a,b)=>compareCodePoints(a.id,b.id)),exclusions,unavailable,equipment,allowTwoStores:input.allowTwoStores===true};
+ return {asOf,asOfText:input.asOf,maxAge,people,budget,ingredients,sortedIngredientIds:[...ingredients.keys()].sort(compareCodePoints),eligible,slots,pantry,catalog,stores:[...catalog.values()].sort((a,b)=>compareCodePoints(a.id,b.id)),exclusions,unavailable,equipment,allowTwoStores:input.allowTwoStores===true};
 }
 const add=(m,k,n)=>m.set(k,(m.get(k)||0)+n);
 function prepareNeed(model,choices){
- const lots=new Map();for(const x of model.pantry){const lot={...x};if(lots.has(lot.ingredient))lots.get(lot.ingredient).push(lot);else lots.set(lot.ingredient,[lot])}const leftovers=[],shopping=new Map(),pantryUsed=new Map(),plan=[];
+ // Pantry lots arrive expiry-sorted and slots are chronological, so a lot
+ // that is expired or exhausted at one slot stays unusable: a per-ingredient
+ // cursor skips it forever instead of rescanning every lot at every slot.
+ const lots=new Map();for(const x of model.pantry){const lot={...x};if(lots.has(lot.ingredient))lots.get(lot.ingredient).list.push(lot);else lots.set(lot.ingredient,{list:[lot],index:0})}const leftovers=[],shopping=new Map(),pantryUsed=new Map(),plan=[];
  for(let n=0;n<choices.length;n++){
   const r=choices[n],slot=model.slots[n];
   // Only previously cooked portions explicitly reusable in this synthetic model.
@@ -937,9 +941,12 @@ function prepareNeed(model,choices){
    if(surplus&&r.leftoverDays>0&&model.equipment.has('fridge'))leftovers.push({recipe:r.id,servings:surplus,expires:slot.ts+r.leftoverDays*DAY});
    for(const [ingredient,perBatch] of r.items){
     let amount=perBatch*batches;
-    for(const lot of lots.get(ingredient)??[]){
-     if(lot.expires<slot.ts||lot.amount<=0)continue;
-     const used=Math.min(amount,lot.amount);lot.amount-=used;amount-=used;add(pantryUsed,ingredient,used);if(amount===0)break;
+    const entry=lots.get(ingredient);
+    while(entry&&amount>0&&entry.index<entry.list.length){
+     const lot=entry.list[entry.index];
+     if(lot.expires<slot.ts||lot.amount<=0){entry.index++;continue}
+     const used=Math.min(amount,lot.amount);lot.amount-=used;amount-=used;add(pantryUsed,ingredient,used);
+     if(lot.amount===0)entry.index++;
     }
     if(amount)add(shopping,ingredient,amount);
    }
@@ -952,38 +959,63 @@ const sum=arr=>arr.reduce((a,b)=>a+b,0);
 function offerLine(store,ingredient,need){
  const item=store.offers.get(ingredient);if(!item)return null;
  const packs=Math.ceil(need/item.packAmount);if(packs>item.stockPacks)return null;
+ // Exactness invariant: packs<=stockPacks<=100_000 and price<=100_000_000,
+ // so a line costs <=1e13 piasters and <=40 lines (the ingredient cap)
+ // sum to <=4e14, far inside the safe-integer range; cart/suffix sums and
+ // rank differences are therefore exact, never rounded floats.
  const cost=packs*item.pricePiasters;if(!Number.isSafeInteger(cost))return null;
  return {...item,need,packs,bought:packs*item.packAmount,unused:packs*item.packAmount-need,costPiasters:cost};
 }
 function cart(store,lines,subtotal=sum(lines.map(x=>x.costPiasters))){
- if(!lines.length||subtotal<store.minimumPiasters)return null;
+ if(!lines.length||subtotal<store.minimumPiasters||!Number.isSafeInteger(subtotal)||!Number.isSafeInteger(subtotal+store.deliveryPiasters))return null;
  return {store:store.id,lines,subtotalPiasters:subtotal,deliveryPiasters:store.deliveryPiasters,minimumPiasters:store.minimumPiasters,totalPiasters:subtotal+store.deliveryPiasters};
 }
 function optimizeCarts(model,shopping,counter){
- const items=[...shopping].sort(([a],[b])=>compareCodePoints(a,b)),stores=model.stores;
+ // Shopping keys in the model's pre-sorted ingredient order: no per-menu sort.
+ const items=[];for(const id of model.sortedIngredientIds)if(shopping.has(id))items.push([id,shopping.get(id)]);
+ const stores=model.stores;
  if(!items.length)return {single:{totalPiasters:0,carts:[]},split:null};
+ // Price every store/item pair once per menu; the single-store pass and
+ // every two-store pair reuse this matrix instead of repricing each pair.
+ // Line objects are shared internally and copied only when a candidate is
+ // published (see snapshot in evaluate), so sharing cannot leak mutation.
+ const matrix=stores.map(store=>items.map(([id,q])=>offerLine(store,id,q)));
  let single=null,split=null;
  const lower=(a,b)=>!a||b.totalPiasters<a.totalPiasters?b:a;
- for(const store of stores){const lines=items.map(([id,q])=>offerLine(store,id,q));if(lines.some(x=>!x))continue;const c=cart(store,lines);if(c)single=lower(single,{totalPiasters:c.totalPiasters,carts:[c]});}
+ for(let s=0;s<stores.length;s++){const lines=matrix[s];if(lines.some(x=>!x))continue;const c=cart(stores[s],lines);if(c)single=lower(single,{totalPiasters:c.totalPiasters,carts:[c]});}
  if(model.allowTwoStores){
   for(let a=0;a<stores.length;a++)for(let b=a+1;b<stores.length;b++){
-   const A=stores[a],B=stores[b],options=items.map(([id,q])=>[offerLine(A,id,q),offerLine(B,id,q)]);
+   const A=stores[a],B=stores[b],options=items.map((_,i)=>[matrix[a][i],matrix[b][i]]);
    if(options.some(x=>!x[0]&&!x[1]))continue;
    // Branch and bound: suffix[i] is the cheapest possible cost of the
    // remaining items, and a valid split always pays both deliveries, so
    // partial+suffix+deliveries lower-bounds every completion. Pruning at
    // >= the best split found keeps the first-found minimum (ties included)
-   // while collapsing the 2^items walk on lopsided prices.
+   // while collapsing the 2^items walk. Children are visited cheaper-store
+   // first (the earlier store on a price tie), so the first leaf is the
+   // per-item-cheapest assignment and a strong incumbent prunes the rest;
+   // the published tie assignment is therefore the first optimum in that
+   // deterministic order, independent of input ordering.
    const suffix=new Array(options.length+1).fill(0);
    for(let i=options.length-1;i>=0;i--)suffix[i]=suffix[i+1]+Math.min(options[i][0]?.costPiasters??Infinity,options[i][1]?.costPiasters??Infinity);
-   function walk(i,left,right,leftCost,rightCost){
-    if(++counter.nodes>250_000){counter.limited=true;return}
+   const left=[],right=[];
+   function walk(i,leftCost,rightCost){
     if(counter.limited)return;
+    if(++counter.nodes>250_000){counter.limited=true;return}
     if(split&&leftCost+rightCost+suffix[i]+A.deliveryPiasters+B.deliveryPiasters>=split.totalPiasters)return;
-    if(i===options.length){const c=cart(A,left,leftCost),d=cart(B,right,rightCost);if(c&&d)split=lower(split,{totalPiasters:c.totalPiasters+d.totalPiasters,carts:[c,d]});return}
-    const [x,y]=options[i];if(x)walk(i+1,[...left,x],right,leftCost+x.costPiasters,rightCost);if(y)walk(i+1,left,[...right,y],leftCost,rightCost+y.costPiasters);
+    if(i===options.length){const c=cart(A,[...left],leftCost),d=cart(B,[...right],rightCost);if(c&&d)split=lower(split,{totalPiasters:c.totalPiasters+d.totalPiasters,carts:[c,d]});return}
+    const [x,y]=options[i];
+    // Cheaper side first, spelled out: this is the hot loop and must not
+    // allocate an order array or closures per node.
+    if(!y||(x&&x.costPiasters<=y.costPiasters)){
+     if(x){left.push(x);walk(i+1,leftCost+x.costPiasters,rightCost);left.pop()}
+     if(y&&!counter.limited){right.push(y);walk(i+1,leftCost,rightCost+y.costPiasters);right.pop()}
+    }else{
+     right.push(y);walk(i+1,leftCost,rightCost+y.costPiasters);right.pop();
+     if(x&&!counter.limited){left.push(x);walk(i+1,leftCost+x.costPiasters,rightCost);left.pop()}
+    }
    }
-   walk(0,[],[],0,0);if(counter.limited)return {single,split};
+   walk(0,0,0);if(counter.limited)return {single,split};
   }
  }
  return {single,split};
@@ -1003,26 +1035,30 @@ function solveMealBudget(input){
  const counter={nodes:0,limited:false},top=[];let bestSingle=null,bestSplit=null;
  const missingIngredients=new Set();let missingInputs=false;
  const unknownOfferReasons=new Set(['incomplete_offer','future_price','expired_price','stale_price','unknown_stock']);
- const missingInputByIngredient=new Map([...m.ingredients.keys()].map(id=>[id,!m.catalog.size||m.stores.some(s=>!s.seen.has(id))||m.unavailable.some(x=>x.ingredient===id&&unknownOfferReasons.has(x.reason))]));
+ const unknownOfferIds=new Set(m.unavailable.filter(x=>unknownOfferReasons.has(x.reason)).map(x=>x.ingredient));
+ const missingInputByIngredient=new Map([...m.ingredients.keys()].map(id=>[id,!m.catalog.size||m.stores.some(s=>!s.seen.has(id))||unknownOfferIds.has(id)]));
  function evaluate(choices){
   if(diagnostics.evaluatedMenus>=20_000){counter.limited=true;return}
   diagnostics.evaluatedMenus++;
   const p=prepareNeed(m,choices);const priced=optimizeCarts(m,p.shopping,counter);
-  const byIngredient=map=>[...map].sort(([a],[b])=>compareCodePoints(a,b)).map(([ingredient,amount])=>({ingredient,amount,unit:m.ingredients.get(ingredient).unit}));
-  const details={plan:p.plan,pantryUsed:byIngredient(p.pantryUsed),shoppingNeeds:byIngredient(p.shopping),leftoverServings:p.leftoverServings};
+  // Rank on a light view first and deep-copy only a candidate that will
+  // actually be published; most evaluated menus never reach the top list.
+  const light=pricedPart=>({totalPiasters:pricedPart.totalPiasters,plan:choices.map(r=>({recipe:r.id})),carts:pricedPart.carts});
+  const byIngredient=map=>m.sortedIngredientIds.filter(id=>map.has(id)).map(id=>({ingredient:id,amount:map.get(id),unit:m.ingredients.get(id).unit}));
+  let details=null;
   // Each published candidate owns its nested objects: mutating best must not corrupt
   // bestSingle/bestSplit/alternatives that happen to describe the same menu.
-  const snapshot=(pricedPart,extra={})=>({plan:details.plan.map(x=>({...x})),pantryUsed:details.pantryUsed.map(x=>({...x})),shoppingNeeds:details.shoppingNeeds.map(x=>({...x})),leftoverServings:details.leftoverServings,totalPiasters:pricedPart.totalPiasters,carts:pricedPart.carts.map(c=>({...c,lines:c.lines.map(l=>({...l}))})),...extra});
-  if(priced.single){const c=snapshot(priced.single);if(!bestSingle||rank(c,bestSingle)<0)bestSingle=c}
-  if(priced.split){const c=snapshot(priced.split);if(!bestSplit||rank(c,bestSplit)<0)bestSplit=c}
+  const snapshot=(pricedPart,extra={})=>{details??={plan:p.plan,pantryUsed:byIngredient(p.pantryUsed),shoppingNeeds:byIngredient(p.shopping),leftoverServings:p.leftoverServings};return {plan:details.plan.map(x=>({...x})),pantryUsed:details.pantryUsed.map(x=>({...x})),shoppingNeeds:details.shoppingNeeds.map(x=>({...x})),leftoverServings:details.leftoverServings,totalPiasters:pricedPart.totalPiasters,carts:pricedPart.carts.map(c=>({...c,lines:c.lines.map(l=>({...l}))})),...extra}};
+  if(priced.single&&(!bestSingle||rank(light(priced.single),bestSingle)<0))bestSingle=snapshot(priced.single);
+  if(priced.split&&(!bestSplit||rank(light(priced.split),bestSplit)<0))bestSplit=snapshot(priced.split);
   const best=priced.single&&priced.split?(priced.single.totalPiasters<=priced.split.totalPiasters?priced.single:priced.split):priced.single||priced.split;
-  if(best)recordTop(top,snapshot(best,{comparison:{singlePiasters:priced.single?.totalPiasters??null,twoStorePiasters:priced.split?.totalPiasters??null}}));
+  if(best&&(top.length<3||rank(light(best),top[top.length-1])<0))recordTop(top,snapshot(best,{comparison:{singlePiasters:priced.single?.totalPiasters??null,twoStorePiasters:priced.split?.totalPiasters??null}}));
   else for(const [id,q] of p.shopping){
    if(![...m.catalog.values()].some(s=>offerLine(s,id,q)))missingIngredients.add(id);
    if(missingInputByIngredient.get(id))missingInputs=true;
   }
  }
- function menus(i,choices){if(counter.limited)return;if(i===bySlot.length){evaluate(choices);return}for(const r of bySlot[i]){menus(i+1,[...choices,r]);if(counter.limited)break}}
+ function menus(i,choices){if(counter.limited)return;if(i===bySlot.length){evaluate(choices);return}for(const r of bySlot[i]){choices.push(r);menus(i+1,choices);choices.pop();if(counter.limited)break}}
  menus(0,[]);
  diagnostics.splitNodes=counter.nodes;diagnostics.searchComplete=!counter.limited;diagnostics.missingIngredients=[...missingIngredients].sort(compareCodePoints);diagnostics.missingInputs=missingInputs;
  const best=top[0]??null,alternatives=top.slice(1),minimumFeasiblePiasters=counter.limited?null:best?.totalPiasters??null;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// DOM-snapshot evidence for Kaffini (round 7, lane H; extends round 5 lane G
-// and round 4 lane H).
+// DOM-snapshot evidence for Kaffini (round 8 lanes H+I; round 7 lane H,
+// extends round 5 lane G and round 4 lane H).
 //
 // NOT A SCREENSHOT. The VM has no renderer/browser, so this script cannot
 // show pixels, layout, colour, spacing, overflow or tap targets, and must
@@ -19,7 +19,10 @@
 //   (e) the AR/EN CSV exports wired into the UI in round 6 (BOM, CRLF,
 //       fictional price_basis on every data row, fictional filenames,
 //       download buttons present in web/app.mjs as source text);
-//   (f) drift gates: the tracked standalone demo is in sync with
+//   (f) every synthetic fixture case in data/synthetic-fixtures.json
+//       re-solved against its expected outcome, with its covers-tag
+//       coverage, fictional labelling and lean-ingredient shape checked;
+//   (g) drift gates: the tracked standalone demo is in sync with
 //       web/ + src/ (via scripts/build-demo.mjs --check) and still
 //       carries its fictional labels, and the service-worker precache
 //       covers every module the page imports and the demo bundles.
@@ -37,11 +40,12 @@
 // no duplicate ids, CSS/manifest/precache static gates, expected engine
 // statuses, fictional disclaimers present in every share/CSV/scenario
 // variant, deterministic solve, PWA icons gate as documented, tracked
-// demo not drifted). A failing check prints a CHECKS FAILED line and
+// demo not drifted, every synthetic fixture case matching its expected
+// outcome). A failing check prints a CHECKS FAILED line and
 // exits 1; never quote a snapshot from a non-zero run as green evidence.
 // An output path may not overwrite an existing repo file: snapshots are
 // report evidence, and clobbering source/docs with one is a footgun.
-import {existsSync, readFileSync, renameSync, rmSync, statSync,
+import {existsSync, lstatSync, readFileSync, renameSync, rmSync, statSync,
         writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash, randomUUID} from 'node:crypto';
@@ -81,7 +85,11 @@ if (outputTarget) {
     console.error('dom-snapshot: ' + message);
     process.exit(2);
   };
-  if (outputTarget.startsWith(root) && existsSync(outputTarget))
+  // lstat, not existsSync: a broken symlink inside the repo is still an
+  // existing repo directory entry and is refused, never replaced.
+  let outputEntry = null;
+  try { outputEntry = lstatSync(outputTarget); } catch { /* new path */ }
+  if (outputTarget.startsWith(root) && outputEntry)
     failWrite(`refusing to overwrite existing repo file `
       + `${path.relative(root, outputTarget)}; choose a new path`);
   const parent = path.dirname(outputTarget);
@@ -177,19 +185,25 @@ const lines = [];
 const push = (...xs) => lines.push(...xs);
 const failures = [];
 const check = (label, ok) => { if (!ok) failures.push(label); return ok; };
+// Provenance hashes; the PWA scan below checks this list still covers
+// every precached/bundled file, so a new shell module cannot silently
+// drop out of the evidence header.
+const hashedSources = [
+  'web/index.html', 'web/app.mjs', 'web/style.css',
+  'web/manifest.webmanifest', 'web/sw.js',
+  'src/engine.mjs', 'src/fixtures.mjs', 'src/catalog-data.mjs',
+  'src/catalog-adapter.mjs', 'src/share-list.mjs', 'src/share-plan.mjs',
+  'src/cost-breakdown.mjs', 'src/budget-scenarios.mjs',
+  'data/recipes.json', 'data/synthetic-fixtures.json',
+  'meal-budget-demo.html',
+  'scripts/build-demo.mjs', 'scripts/dom-snapshot.mjs',
+];
 push('KAFFINI DOM SNAPSHOT — TEXT EVIDENCE ONLY, NOT A SCREENSHOT',
   'No renderer exists on this VM: layout, colour, spacing, overflow and',
   'tap targets are NOT proven by this output. Prices are fictional fixtures.',
   `method: ${inv.method}`,
-  'sources (sha256, first 16 hex): ' + [
-    'web/index.html', 'web/app.mjs', 'web/style.css',
-    'web/manifest.webmanifest', 'web/sw.js',
-    'src/engine.mjs', 'src/fixtures.mjs', 'src/catalog-data.mjs',
-    'src/catalog-adapter.mjs', 'src/share-list.mjs', 'src/share-plan.mjs',
-    'src/cost-breakdown.mjs', 'src/budget-scenarios.mjs',
-    'data/recipes.json', 'meal-budget-demo.html',
-    'scripts/build-demo.mjs', 'scripts/dom-snapshot.mjs',
-  ].map(rel => `${rel}:${sha(read(rel))}`).join(' · '),
+  'sources (sha256, first 16 hex): ' + hashedSources
+    .map(rel => `${rel}:${sha(read(rel))}`).join(' · '),
   `runtime: node ${process.version} (provenance only; output has no timestamp,`
     + ' so identical sources give identical evidence)',
   '',
@@ -281,17 +295,40 @@ check('CSS references no external resource (standalone-safe)',
 
 // PWA shell as source text only: manifest + service worker precache. The
 // icons gate is evidence, not a defect to hide: with "icons": [] no install
-// prompt is claimed until Ahmed approves 192/512px artwork.
-const manifest = JSON.parse(read('web/manifest.webmanifest'));
+// prompt is claimed until Ahmed approves 192/512px artwork. Round 8: a
+// manifest that stops parsing is a recorded check failure with the rest
+// of the evidence still produced, not an uncaught stack trace; the
+// bundle list is parsed from build-demo's modules array itself (not
+// every 'src/...' string in that file, which error messages could
+// pollute); manifest keys/colours, precache entry shape, registration
+// updateViaCache, and hashed-source completeness are gated here as
+// they are in scripts/build-demo.mjs and test/pwa.test.mjs.
+const manifestRaw = read('web/manifest.webmanifest');
+let manifest = {};
+let manifestParseError = null;
+try { manifest = JSON.parse(manifestRaw); }
+catch (e) { manifestParseError = e.message; }
 const sw = read('web/sw.js');
 // Parse the PRECACHE list itself, not every quoted string in the worker.
-const precacheBlock = sw.match(/const PRECACHE = \[([\s\S]*?)\];/)?.[1] ?? '';
-const precache = [...precacheBlock.matchAll(/'([^']+)'/g)].map(m => m[1]);
+const precacheBlock = sw.match(/const PRECACHE = \[([\s\S]*?)\];/)?.[1] ?? null;
+const precache = precacheBlock === null ? []
+  : [...precacheBlock.matchAll(/'([^']+)'/g)].map(m => m[1]);
 const precacheMissing = precache
   .filter(entry => !existsSync(path.normalize(path.join(root, 'web', entry))));
-const appImports = [...app.matchAll(/from\s+'(\.\.\/src\/[^']+)'/g)].map(m => m[1]);
-const bundledModules = [...read('scripts/build-demo.mjs')
-  .matchAll(/'(src\/[^']+|web\/app\.mjs)'/g)].map(m => m[1]);
+const precacheShapeBad = precache.filter(entry =>
+  !/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest)|\.\.\/src\/[a-z-]+\.mjs)$/
+    .test(entry));
+const appImports = [...app.matchAll(/from\s+(['"])(\.\.\/src\/[^'"]+)\1/g)]
+  .map(m => m[2]);
+const bundleBlock = read('scripts/build-demo.mjs')
+  .match(/const modules = \[([\s\S]*?)\];/)?.[1] ?? null;
+const bundledModules = bundleBlock === null ? []
+  : [...bundleBlock.matchAll(/'([^']+)'/g)].map(m => m[1]);
+const hashedGaps = [...new Set([
+  ...precache.map(entry => path.posix.normalize(
+    path.posix.join('web', entry))),
+  ...bundledModules,
+])].filter(rel => !hashedSources.includes(rel));
 const precacheGaps = [
   './index.html', './style.css', './app.mjs', './manifest.webmanifest',
   ...appImports,
@@ -309,24 +346,51 @@ push('',
     + ` · shell/import/bundle entries not precached: ${precacheGaps.length}`
     + (precacheGaps.length ? ` (${[...new Set(precacheGaps)].join(' ')})` : ''),
   `  registration protocol-guarded in index.html: `
-    + `${html.includes("serviceWorker.register") && html.includes('https?:')}`);
+    + `${html.includes("serviceWorker.register") && html.includes('https?:')}`
+    + ` · updateViaCache none: ${html.includes("updateViaCache:'none'")}`,
+  `  manifest parses: ${manifestParseError === null}`
+    + (manifestParseError ? ` (${manifestParseError})` : '')
+    + ` · keys: ${Object.keys(manifest).sort().join(' ')}`
+    + ` · theme=${manifest.theme_color} background=${manifest.background_color}`,
+  `  precache entries not shell-shaped: ${precacheShapeBad.length}`
+    + (precacheShapeBad.length ? ` (${precacheShapeBad.join(' ')})` : '')
+    + ` · precached/bundled files missing from hashed sources: `
+    + `${hashedGaps.length}`
+    + (hashedGaps.length ? ` (${hashedGaps.join(' ')})` : ''));
+check('manifest parses as JSON', manifestParseError === null);
 check('PWA icons gate documented (manifest icons empty or 192+512 present)',
   Array.isArray(manifest.icons)
   && (manifest.icons.length === 0
-    || ['192x192', '512x512'].every(size =>
-      manifest.icons.some(icon => (icon.sizes ?? '').includes(size)))));
+    || (['192x192', '512x512'].every(size =>
+        manifest.icons.some(icon => (icon.sizes ?? '').includes(size)))
+      && manifest.icons.every(icon => typeof icon.src === 'string'
+        && !/[?#]/.test(icon.src) && precache.includes(icon.src)
+        && existsSync(path.normalize(path.join(root, 'web', icon.src)))))));
 check('manifest is Arabic-first, fictional-labelled, same-origin scoped',
   manifest.lang === 'ar' && manifest.dir === 'rtl'
   && manifest.display === 'standalone'
   && /(?:خيالي|افتراضي)/.test(manifest.name ?? '')
+  && /(?:خيالي|افتراضي)/.test(manifest.description ?? '')
   && /fictional/i.test(manifest.description ?? '')
   && [manifest.start_url, manifest.scope, manifest.id]
     .every(value => typeof value === 'string' && value.startsWith('./')
       && !/[?#]/.test(value)));
+check('manifest keys, identity and colours match the pinned shell',
+  Object.keys(manifest).sort().join(',') === 'background_color,description,'
+    + 'dir,display,icons,id,lang,name,scope,short_name,start_url,theme_color'
+  && manifest.short_name === 'كفّيني'
+  && manifest.start_url === './index.html' && manifest.scope === './'
+  && manifest.id === './index.html'
+  && manifest.theme_color === css.match(/--green:(#[0-9A-Fa-f]{6})/)?.[1]
+  && manifest.background_color === css.match(/--cream:(#[0-9A-Fa-f]{6})/)?.[1]
+  && !/https?:\/\//.test(manifestRaw));
 check('precache has no duplicates, all entries exist, shell fully covered',
-  precache.length > 0 && new Set(precache).size === precache.length
+  precacheBlock !== null && bundleBlock !== null && bundledModules.length > 0
+  && precache.length > 0 && new Set(precache).size === precache.length
   && precacheMissing.length === 0 && precacheGaps.length === 0
-  && /const VERSION = '[^']+'/.test(sw));
+  && precacheShapeBad.length === 0 && hashedGaps.length === 0
+  && /const VERSION = 'v\d+';/.test(sw)
+  && html.includes("updateViaCache:'none'"));
 
 // Engine states. Each is a pure solve over fictional fixtures; totals are
 // labelled fictional and unknown prices stay unknown (never zero-filled).
@@ -389,6 +453,59 @@ stateLine('expanded-catalog/unpriced', catalogResult);
 check('catalog validates and stays unpriced (no borrowed fixture prices)',
   validateCatalog(CATALOG) === true && scoped.model.stores.length === 0
   && catalogResult.status === 'no_priced_plan');
+
+// Synthetic fixture cases: each JSON case is re-solved and compared with
+// its own expected outcome, so the evidence cannot quote a case the
+// solver no longer produces. Cases must stay fictional-labelled, lean
+// (only ingredients their recipes use) and covers-tagged; a case that
+// loses any of those fails the snapshot instead of silently rotting.
+const fixtureFile = JSON.parse(read('data/synthetic-fixtures.json'));
+const fixtureResults = fixtureFile.cases.map(fixtureCase => {
+  const solved = solveMealBudget(fixtureCase.model);
+  const used = new Set(fixtureCase.model.recipes
+    .flatMap(recipe => recipe.items.map(item => item.ingredient)));
+  return {fixtureCase, solved,
+    matches: Object.entries(fixtureCase.expected)
+      .every(([key, value]) => JSON.stringify(solved[key])
+        === JSON.stringify(value)),
+    lean: fixtureCase.model.ingredients.length === used.size
+      && fixtureCase.model.ingredients.every(i => used.has(i.id))};
+});
+const fixtureByStatus = {};
+for (const {solved} of fixtureResults)
+  fixtureByStatus[solved.status] = (fixtureByStatus[solved.status] ?? 0) + 1;
+const fixtureCovers = [...new Set(fixtureFile.cases
+  .flatMap(fixtureCase => fixtureCase.covers ?? []))].sort();
+push('',
+  'synthetic fixture cases (fictional, NOT A SCREENSHOT):',
+  `  cases=${fixtureFile.cases.length}`
+    + ` byStatus=${Object.entries(fixtureByStatus).sort()
+        .map(([status, count]) => `${status}:${count}`).join(' ')}`
+    + ` covers(${fixtureCovers.length}): ${fixtureCovers.join(' ')}`,
+  `  fictional=${fixtureFile.fictional} dataMode=${fixtureFile.dataMode}`
+    + ` priceBasis=${fixtureFile.priceBasis}`
+    + ` storeBasis=${fixtureFile.storeBasis}`);
+for (const {fixtureCase, solved, matches, lean} of fixtureResults)
+  push(`  case ${JSON.stringify(fixtureCase.name)}: status=${solved.status}`
+    + ` classification=${solved.classification}`
+    + ` minimumFeasible=${money(solved.minimumFeasiblePiasters)}`
+    + ` expectedMatches=${matches} lean=${lean}`
+    + ` covers=[${(fixtureCase.covers ?? []).join(' ')}]`);
+check('every synthetic fixture case matches its expected outcome',
+  fixtureResults.length > 0 && fixtureResults.every(r => r.matches));
+check('fixture cases stay fictional-labelled, lean and covers-tagged',
+  fixtureFile.fictional === true
+  && fixtureFile.dataMode === 'synthetic_only_no_market_prices'
+  && /not_market_prices/.test(fixtureFile.priceBasis ?? '')
+  && /no_real_retailer/.test(fixtureFile.storeBasis ?? '')
+  && /fictional/.test(fixtureFile.coverageNote ?? '')
+  && new Set(fixtureFile.cases.map(c => c.name)).size
+    === fixtureFile.cases.length
+  && fixtureResults.every(r => r.lean
+    && Array.isArray(r.fixtureCase.covers)
+    && r.fixtureCase.covers.length > 0)
+  && fixtureFile.cases.every(c => c.model.stores
+    .every(store => store.id === 'synthetic_only')));
 
 // Default-plan detail: slots in both languages, single vs split, derived
 // per-person/per-meal splits (presentational; total never changes), and a
@@ -555,7 +672,7 @@ push('',
   failures.length
     ? `CHECKS FAILED (${failures.length}): ${failures.join(' · ')}`
     : 'CHECKS PASSED: i18n, ids, CSS/PWA/precache gates, engine statuses,'
-      + ' share/CSV disclaimers, determinism, demo drift',
+      + ' share/CSV disclaimers, determinism, demo drift, fixture cases',
   'END OF DOM SNAPSHOT — NOT A SCREENSHOT; visual proof still owed from a real device/browser.');
 
 const out = lines.join('\n') + '\n';

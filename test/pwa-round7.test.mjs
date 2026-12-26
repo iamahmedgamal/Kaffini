@@ -306,7 +306,10 @@ test('runtime store rejects an oversized or malformed declared body', async () =
 });
 
 test('skipWaiting refusal does not fail install; claim refusal does not fail activate', async () => {
-  const installing = loadWorker({fetchImpl: offline, failSkipWaiting: true});
+  // Round 8: install fetches+validates the precache itself (no addAll),
+  // so the install leg needs a working fetch; activation stays offline.
+  const installing = loadWorker({
+    fetchImpl: async req => fakeResponse(req.url), failSkipWaiting: true});
   await installing.lifecycle('install'); // must resolve, not reject
   assert.equal(installing.calls.skipWaiting, 1);
   const precached = installing.stores.get(currentCache());

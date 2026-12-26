@@ -11,7 +11,10 @@
 // the budget covers at the plan's average daily rate,
 // an exact-sum daily allocation of the total and the budget, and — when the
 // caller supplies savingsTargetPiasters — whether the plan still leaves that
-// much unspent. Every returned label that mentions the plan total calls it
+// much unspent. It also summarises the candidate budgets (cheapest covering,
+// closest short), the single adjustment that lands exactly on the total,
+// and what is left after the full covered days. Every returned label that
+// mentions the plan total calls it
 // fictional in Arabic and English, and the disclaimer travels in the result
 // so a coordinator cannot render these numbers without it being at hand.
 //
@@ -140,12 +143,12 @@ function bsCheckedPiasters(value, code) {
   if (!Number.isSafeInteger(value) || value < 0 || value > bsMaxPiasters) {
     bsFail(code);
   }
-  return value;
+  return value + 0; // normalise -0 so results never carry a signed zero
 }
 
 function bsCheckedCount(value, code, min, max) {
   if (!Number.isSafeInteger(value) || value < min || value > max) bsFail(code);
-  return value;
+  return value + 0; // normalise -0 (a -0% delta is a plain 0% delta)
 }
 
 // Arabic day counts: 1 يوم, 2 يومين, 3-10 أيام, otherwise يومًا.
@@ -218,6 +221,17 @@ function bsCompare(totalPiasters, budgetPiasters, days) {
   };
 }
 
+// Per-meal splits for one candidate budget, or null when the caller did
+// not supply a meal count (never an invented one).
+function bsCandidatePerMeal(compared, meals) {
+  if (meals === null) return null;
+  return {
+    budget: bsSplit(compared.budgetPiasters, meals),
+    remaining: bsSplit(compared.remainingPiasters, meals),
+    gap: bsSplit(compared.gapPiasters, meals),
+  };
+}
+
 export function budgetScenarios(input = {}) {
   if (!bsIsRecord(input)) bsFail('invalid_budget_scenario_input');
   const totalPiasters = bsCheckedPiasters(input.totalPiasters, 'invalid_plan_total');
@@ -244,9 +258,10 @@ export function budgetScenarios(input = {}) {
   if (!Array.isArray(deltasInput) || deltasInput.length > bsMaxScenarios) {
     bsFail('invalid_budget_delta');
   }
-  for (const delta of deltasInput) {
+  for (let index = 0; index < deltasInput.length; index += 1) {
     // -100% is a zero budget; beyond that a budget would go negative.
-    bsCheckedCount(delta, 'invalid_budget_delta', -100, 200);
+    // Indexed access, so a sparse-array hole fails instead of slipping by.
+    bsCheckedCount(deltasInput[index], 'invalid_budget_delta', -100, 200);
   }
   // Deterministic order regardless of caller order; duplicates collapse.
   const deltasPercent = [...new Set(deltasInput)].sort((a, b) => a - b);
@@ -269,8 +284,11 @@ export function budgetScenarios(input = {}) {
         || input.tiersPiasters.length > bsMaxTiers) {
       bsFail('invalid_budget_tier');
     }
-    tierBudgets = input.tiersPiasters.map(
-      (tier) => bsCheckedPiasters(tier, 'invalid_budget_tier'));
+    // Indexed access, not .map: map skips sparse-array holes, and a hole
+    // used to flow through as an undefined budget producing NaN tiers.
+    tierBudgets = Array.from({length: input.tiersPiasters.length},
+      (_, index) => bsCheckedPiasters(
+        input.tiersPiasters[index], 'invalid_budget_tier'));
   }
 
   const current = bsCompare(totalPiasters, budgetPiasters, days);
@@ -312,6 +330,7 @@ export function budgetScenarios(input = {}) {
       budgetPerDay: compared.budgetPerDay,
       remainingPerDay: compared.remainingPerDay,
       gapPerDay: compared.gapPerDay,
+      perMeal: bsCandidatePerMeal(compared, meals),
       ...bsSavingsVerdict(compared.differencePiasters, savingsTargetPiasters),
       labels: {
         ar: 'سيناريو ميزانية ' + deltaAr + ': ' + bsMoney(scenarioBudget)
@@ -367,6 +386,7 @@ export function budgetScenarios(input = {}) {
         budgetPerDay: compared.budgetPerDay,
         remainingPerDay: compared.remainingPerDay,
         gapPerDay: compared.gapPerDay,
+        perMeal: bsCandidatePerMeal(compared, meals),
         ...bsSavingsVerdict(compared.differencePiasters, savingsTargetPiasters),
         labels: {
           ar: 'مستوى ميزانية ' + bsMoney(tierBudget) + ' ج.م (' + relationAr
@@ -519,6 +539,7 @@ export function budgetScenarios(input = {}) {
       budgetPerDay: compared.budgetPerDay,
       remainingPerDay: compared.remainingPerDay,
       gapPerDay: compared.gapPerDay,
+      perMeal: bsCandidatePerMeal(compared, meals),
       ...bsSavingsVerdict(compared.differencePiasters, savingsTargetPiasters),
       labels: {
         ar: 'ميزانية حدّية ' + bsMoney(edgeBudgetPiasters) + ' ج.م ('
@@ -648,6 +669,177 @@ export function budgetScenarios(input = {}) {
   const planPerPerson = bsSplit(totalPiasters, people);
   const planPerMeal = meals === null ? null : bsSplit(totalPiasters, meals);
 
+  // The single adjustment that lands exactly on the fictional total:
+  // add the gap when over, or trim the remaining headroom when within.
+  // The daily allocation is exact-sum, so following it day by day never
+  // drifts a piaster from the amount that closes the difference.
+  const adjustmentAmountPiasters = current.status === 'over_budget'
+    ? current.gapPiasters : current.remainingPiasters;
+  const adjustmentDirection = current.status === 'over_budget'
+    ? 'increase_budget'
+    : current.status === 'within_budget' ? 'decrease_budget' : 'no_change';
+  const adjustmentPerDay = bsSplit(adjustmentAmountPiasters, days);
+  const adjustmentLabels = adjustmentDirection === 'increase_budget'
+    ? {
+      ar: 'محتاج تزود الميزانية ' + bsMoney(adjustmentAmountPiasters)
+        + ' ج.م عشان توصل لإجمالي الخطة الافتراضي ('
+        + bsPerDayAr(adjustmentPerDay, days) + ')',
+      en: 'Add ' + bsMoney(adjustmentAmountPiasters)
+        + ' EGP to the budget to reach the fictional plan total ('
+        + bsPerDayEn(adjustmentPerDay, days) + ')',
+    }
+    : adjustmentDirection === 'decrease_budget'
+      ? {
+        ar: 'الميزانية ممكن تقل ' + bsMoney(adjustmentAmountPiasters)
+          + ' ج.م ولسه تغطي إجمالي الخطة الافتراضي بالضبط ('
+          + bsPerDayAr(adjustmentPerDay, days) + ')',
+        en: 'Budget could drop by ' + bsMoney(adjustmentAmountPiasters)
+          + ' EGP and still exactly cover the fictional plan total ('
+          + bsPerDayEn(adjustmentPerDay, days) + ')',
+      }
+      : {
+        ar: 'الميزانية قد إجمالي الخطة الافتراضي بالضبط؛ مش محتاجة تعديل',
+        en: 'Budget already equals the fictional plan total; no adjustment needed',
+      };
+  const adjustment = {
+    direction: adjustmentDirection,
+    amountPiasters: adjustmentAmountPiasters,
+    perDay: adjustmentPerDay,
+    perPerson: bsSplit(adjustmentAmountPiasters, people),
+    perPersonPerDay: bsSplit(adjustmentAmountPiasters, days * people),
+    perMeal: meals === null
+      ? null : bsSplit(adjustmentAmountPiasters, meals),
+    perPersonMeal: meals === null
+      ? null : bsSplit(adjustmentAmountPiasters, people * meals),
+    dailyAllocation: bsAllocate(adjustmentAmountPiasters, days),
+    labels: adjustmentLabels,
+  };
+
+  // What remains after the full covered days, and what one more day at
+  // the average rate would need. Both are exact rationals over `days`
+  // (numerator/days piasters), rounded presentationally and flagged.
+  const bsRationalPiasters = (numerator) => ({
+    piasters: Math.round(numerator / days),
+    exact: numerator % days === 0,
+  });
+  let coverageDaysDetail;
+  if (totalPiasters === 0) {
+    coverageDaysDetail = {
+      fullDaysCovered: null,
+      exact: null,
+      daysBeyondPlan: null,
+      daysShortOfPlan: null,
+      leftoverAfterFullDays: null,
+      shortfallForNextDay: null,
+      labels: coverageDaysLabels,
+    };
+  } else {
+    const fullDays = coverageDays.fullDaysCovered;
+    const leftover = bsRationalPiasters(
+      budgetPiasters * days - fullDays * totalPiasters);
+    const nextDayShortfall = bsRationalPiasters(
+      (fullDays + 1) * totalPiasters - budgetPiasters * days);
+    coverageDaysDetail = {
+      fullDaysCovered: fullDays,
+      exact: coverageDays.exact,
+      daysBeyondPlan: Math.max(0, fullDays - days),
+      daysShortOfPlan: Math.max(0, days - fullDays),
+      leftoverAfterFullDays: leftover,
+      shortfallForNextDay: nextDayShortfall,
+      labels: {
+        ar: 'بعد ' + fullDays + ' يوم كامل بمعدل إجمالي الخطة الافتراضي '
+          + 'اليومي المتوسط، يتبقى ' + (leftover.exact ? '' : 'تقريبًا ')
+          + bsMoney(leftover.piasters) + ' ج.م؛ واليوم اللي بعده محتاج '
+          + (nextDayShortfall.exact ? '' : 'تقريبًا ')
+          + bsMoney(nextDayShortfall.piasters) + ' ج.م زيادة',
+        en: 'After ' + fullDays + ' full '
+          + (fullDays === 1 ? 'day' : 'days')
+          + " at the fictional plan total's average daily rate, "
+          + (leftover.exact ? '' : 'approx. ')
+          + bsMoney(leftover.piasters)
+          + ' EGP remains; one more day would need '
+          + (nextDayShortfall.exact ? '' : 'approx. ')
+          + bsMoney(nextDayShortfall.piasters) + ' EGP more',
+      },
+    };
+  }
+
+  // Decision summary over every candidate the caller asked to see
+  // (scenarios + tiers): the cheapest one that covers and the closest
+  // one that still falls short. Ties on budget prefer the scenario,
+  // whose delta is the actionable knob. Empty candidate lists yield
+  // nulls and zero counts, never an invented recommendation.
+  const bsCandidate = (kind, entry) => ({
+    kind,
+    budgetPiasters: entry.budgetPiasters,
+    deltaPercent: kind === 'scenario' ? entry.deltaPercent : null,
+    relation: kind === 'tier' ? entry.relation : null,
+    status: entry.status,
+    coversPlan: entry.coversPlan,
+    remainingPiasters: entry.remainingPiasters,
+    gapPiasters: entry.gapPiasters,
+    differenceFromCurrentPiasters: entry.differenceFromCurrentPiasters,
+  });
+  const candidates = [
+    ...scenarios.map((entry) => bsCandidate('scenario', entry)),
+    ...tiers.map((entry) => bsCandidate('tier', entry)),
+  ];
+  const bsKindOrder = (candidate) => (candidate.kind === 'scenario' ? 0 : 1);
+  const cheapestCovering = candidates
+    .filter((candidate) => candidate.coversPlan)
+    .sort((a, b) => a.budgetPiasters - b.budgetPiasters
+      || bsKindOrder(a) - bsKindOrder(b))[0] ?? null;
+  const closestShort = candidates
+    .filter((candidate) => !candidate.coversPlan)
+    .sort((a, b) => b.budgetPiasters - a.budgetPiasters
+      || bsKindOrder(a) - bsKindOrder(b))[0] ?? null;
+  const bsKindAr = (candidate) =>
+    (candidate.kind === 'scenario' ? 'سيناريو' : 'مستوى ميزانية');
+  const bsKindEn = (candidate) =>
+    (candidate.kind === 'scenario' ? 'scenario' : 'budget tier');
+  let candidateLabels;
+  if (candidates.length === 0) {
+    candidateLabels = {
+      ar: 'مفيش سيناريوهات أو مستويات ميزانية للمقارنة بإجمالي الخطة الافتراضي',
+      en: 'No budget scenarios or tiers to compare against the fictional plan total',
+    };
+  } else {
+    const arParts = [];
+    const enParts = [];
+    if (cheapestCovering !== null) {
+      arParts.push('أرخص مرشح يغطي إجمالي الخطة الافتراضي هو '
+        + bsMoney(cheapestCovering.budgetPiasters) + ' ج.م ('
+        + bsKindAr(cheapestCovering) + ') ويتبقى '
+        + bsMoney(cheapestCovering.remainingPiasters) + ' ج.م');
+      enParts.push('Cheapest candidate covering the fictional plan total is '
+        + bsMoney(cheapestCovering.budgetPiasters) + ' EGP ('
+        + bsKindEn(cheapestCovering) + '), leaving '
+        + bsMoney(cheapestCovering.remainingPiasters) + ' EGP');
+    } else {
+      arParts.push('مفيش مرشح يغطي إجمالي الخطة الافتراضي');
+      enParts.push('No candidate covers the fictional plan total');
+    }
+    if (closestShort !== null) {
+      arParts.push('أقرب مرشح مش مغطي ميزانيته '
+        + bsMoney(closestShort.budgetPiasters) + ' ج.م ('
+        + bsKindAr(closestShort) + ') وناقصه '
+        + bsMoney(closestShort.gapPiasters) + ' ج.م');
+      enParts.push('closest short candidate is '
+        + bsMoney(closestShort.budgetPiasters) + ' EGP ('
+        + bsKindEn(closestShort) + '), short by '
+        + bsMoney(closestShort.gapPiasters) + ' EGP');
+    }
+    candidateLabels = {ar: arParts.join('؛ '), en: enParts.join('; ')};
+  }
+  const candidateSummary = {
+    candidateCount: candidates.length,
+    coveringCount: candidates.filter((c) => c.coversPlan).length,
+    shortCount: candidates.filter((c) => !c.coversPlan).length,
+    cheapestCovering,
+    closestShort,
+    labels: candidateLabels,
+  };
+
   return {
     syntheticOnly: true,
     fictionalPrices: true,
@@ -712,6 +904,9 @@ export function budgetScenarios(input = {}) {
       budgetPerPersonMeal: bsSplit(budgetPiasters, people * meals),
     },
     coverageDays,
+    coverageDaysDetail,
+    adjustment,
+    candidateSummary,
     headroom,
     edges,
     savingsTarget,
@@ -766,6 +961,9 @@ export function budgetScenarios(input = {}) {
           + (meals === 1 ? ' meal' : ' meals') + ')',
       },
       coverageDays: coverageDaysLabels,
+      coverageDaysDetail: coverageDaysDetail.labels,
+      adjustment: adjustmentLabels,
+      candidateSummary: candidateLabels,
       savingsTarget: savingsTarget === null ? null : savingsTarget.labels,
     },
   };

@@ -6,7 +6,11 @@
 // piasters. Each split also carries its remainder and the signed drift of
 // the rounded figure, and `shares` gives an exact-sum allocation (shares
 // differ by at most one piaster and always add back up to the total) for
-// callers that need figures which reconcile to the piaster.
+// callers that need figures which reconcile to the piaster. `shareSummary`
+// carries the same allocation as a range (min/max share and how many of
+// each) without listing shares, so it stays available when the share list
+// itself is capped; when `days` is supplied the meal-slot density per day
+// is reported alongside the person-day counts.
 //
 // Invalid input returns null instead of invented numbers, as before. Every
 // label calls the total fictional in Arabic and English and the disclaimer
@@ -90,16 +94,44 @@ function cbAllocate(totalPiasters, parts) {
   };
 }
 
+// Exact-share range without the list: `higherShareCount` shares carry one
+// extra piaster over `minPiasters`. Uncapped (no array), integer-exact at
+// any safe magnitude, so a capped `shares` list still reconciles.
+function cbShareSummary(totalPiasters, parts) {
+  const remainderShares = totalPiasters % parts;
+  const basePiasters = (totalPiasters - remainderShares) / parts;
+  return {
+    parts,
+    basePiasters,
+    minPiasters: basePiasters,
+    maxPiasters: basePiasters + (remainderShares > 0 ? 1 : 0),
+    remainderShares,
+    lowerShareCount: parts - remainderShares,
+    higherShareCount: remainderShares,
+    uniform: remainderShares === 0,
+  };
+}
+
+// Presentational count rate (meal slots per day), rounded half up with
+// integer arithmetic and flagged when it rounded, like the money splits.
+function cbCountRate(numerator, denominator) {
+  const remainder = numerator % denominator;
+  const base = (numerator - remainder) / denominator;
+  const roundsUp = remainder !== 0 && remainder >= denominator - remainder;
+  return {count: base + (roundsUp ? 1 : 0), exact: remainder === 0, remainder};
+}
+
 const cbApproxAr = (split) => (split.exact ? '' : 'تقريبًا ');
 const cbApproxEn = (split) => (split.exact ? '' : 'approx. ');
 
-// Exact-share label for one allocation, or null when the share list was
-// capped/absent so the UI never claims a list it cannot show. Shares are
-// exact, so no approximate wording; the total is still named fictional.
+// Exact-share label for one allocation summary, or null only when that
+// split does not exist (no days supplied). The wording states a range,
+// never a list, so it stays honest when the share list itself is capped.
+// Shares are exact, so no approximate wording; total still fictional.
 function cbShareLabel(alloc, totalAr, totalEn, unitAr, unitEn) {
   if (alloc === null) return null;
-  const maxPiasters = alloc.basePiasters + (alloc.remainderShares > 0 ? 1 : 0);
-  if (alloc.remainderShares === 0) {
+  const maxPiasters = alloc.maxPiasters;
+  if (alloc.uniform) {
     return {
       ar: totalAr + ': كل الأسهم الدقيقة ' + unitAr + ' '
         + cbMoney(alloc.basePiasters) + ' ج.م وبتجمع للإجمالي الافتراضي بالضبط',
@@ -122,8 +154,9 @@ function cbCompute(input) {
   if (input === null || typeof input !== 'object' || Array.isArray(input)) {
     return null;
   }
-  const {totalPiasters = null, people = null, meals = null, days = null} = input;
+  let {totalPiasters = null, people = null, meals = null, days = null} = input;
   if (!Number.isSafeInteger(totalPiasters) || totalPiasters < 0) return null;
+  totalPiasters += 0; // normalise -0 so splits never carry a signed zero
   if (!Number.isSafeInteger(people) || people < 1) return null;
   if (!Number.isSafeInteger(meals) || meals < 1) return null;
   if (!Number.isSafeInteger(people * meals)) return null;
@@ -154,6 +187,18 @@ function cbCompute(input) {
       ? null : cbAllocate(totalPiasters, people * days),
   };
 
+  const shareSummary = {
+    perPerson: cbShareSummary(totalPiasters, people),
+    perMeal: cbShareSummary(totalPiasters, meals),
+    perPersonMeal: cbShareSummary(totalPiasters, people * meals),
+    perDay: days === null ? null : cbShareSummary(totalPiasters, days),
+    perPersonPerDay: days === null
+      ? null : cbShareSummary(totalPiasters, people * days),
+  };
+  const mealsPerDay = days === null ? null : cbCountRate(meals, days);
+  const personMealsPerDay = days === null
+    ? null : cbCountRate(people * meals, days);
+
   return {
     syntheticOnly: true,
     fictionalPrices: true,
@@ -169,7 +214,10 @@ function cbCompute(input) {
     counts: {
       personMeals: people * meals,
       personDays: days === null ? null : people * days,
+      mealsPerDay,
+      personMealsPerDay,
     },
+    shareSummary,
     // Which way each rounded split moved from the exact share.
     roundingDirection: {
       perPerson: cbDirection(perPerson),
@@ -234,15 +282,30 @@ function cbCompute(input) {
             + cbMoney(perDay.piasters) + ' EGP/day over ' + cbDaysEn(days))
           + '.',
       },
+      mealsPerDay: mealsPerDay === null ? null : {
+        ar: totalAr + ': ' + (mealsPerDay.exact ? '' : 'تقريبًا ')
+          + mealsPerDay.count + ' وجبة في اليوم على ' + cbDaysAr(days)
+          + ' (عدد الوجبات ' + meals + '؛ '
+          + (personMealsPerDay.exact ? '' : 'تقريبًا ')
+          + personMealsPerDay.count + ' وجبة للأفراد في اليوم)',
+        en: totalEn + ': ' + (mealsPerDay.exact ? '' : 'approx. ')
+          + mealsPerDay.count + (mealsPerDay.count === 1 ? ' meal' : ' meals')
+          + '/day over ' + cbDaysEn(days) + ' (' + meals
+          + (meals === 1 ? ' meal' : ' meals') + '; '
+          + (personMealsPerDay.exact ? '' : 'approx. ')
+          + personMealsPerDay.count
+          + (personMealsPerDay.count === 1
+            ? ' person-meal' : ' person-meals') + '/day)',
+      },
       exactSharesPerPerson: cbShareLabel(
-        shares.perPerson, totalAr, totalEn, 'للفرد', 'per-person'),
+        shareSummary.perPerson, totalAr, totalEn, 'للفرد', 'per-person'),
       exactSharesPerMeal: cbShareLabel(
-        shares.perMeal, totalAr, totalEn, 'للوجبة', 'per-meal'),
-      exactSharesPerPersonMeal: cbShareLabel(shares.perPersonMeal,
+        shareSummary.perMeal, totalAr, totalEn, 'للوجبة', 'per-meal'),
+      exactSharesPerPersonMeal: cbShareLabel(shareSummary.perPersonMeal,
         totalAr, totalEn, 'للفرد في الوجبة', 'per-person-per-meal'),
       exactSharesPerDay: cbShareLabel(
-        shares.perDay, totalAr, totalEn, 'لليوم', 'per-day'),
-      exactSharesPerPersonPerDay: cbShareLabel(shares.perPersonPerDay,
+        shareSummary.perDay, totalAr, totalEn, 'لليوم', 'per-day'),
+      exactSharesPerPersonPerDay: cbShareLabel(shareSummary.perPersonPerDay,
         totalAr, totalEn, 'للفرد في اليوم', 'per-person-per-day'),
     },
   };

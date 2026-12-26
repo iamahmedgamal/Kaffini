@@ -386,7 +386,7 @@
           "قدّم مع الطماطم والليمون والزيت والعيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
-          "Heat the cooked beans with water and cumin until hot throughout.",
+          "Heat the cooked fava beans with water and cumin until hot throughout.",
           "Mash a small portion and leave the remaining beans whole.",
           "Serve with tomato, lemon, oil and bread. Season with salt before serving."
         ]
@@ -469,9 +469,9 @@
           "اخلطها بالفول وقدّم مع الطماطم والعيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
-          "Heat the beans thoroughly and mash lightly with cumin.",
+          "Heat the fava beans thoroughly and mash lightly with cumin.",
           "Whisk tahini with lemon and a little water until smooth.",
-          "Mix into the beans and serve with tomatoes and bread. Season with salt before serving."
+          "Mix into the fava beans and serve with tomatoes and bread. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -693,12 +693,12 @@
       ],
       "steps": {
         "ar": [
-          "اغسل الخضار وقطّعه.",
-          "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+          "اغسل الخيار والطماطم وقطّعهم.",
+          "وزّع الجبنة البيضا على طبقين وقدّم مع الخيار والطماطم والعيش فورًا."
         ],
         "en": [
-          "Wash and slice the vegetables.",
-          "Divide cheese between two plates and serve immediately with vegetables and bread."
+          "Wash and slice the cucumber and tomatoes.",
+          "Divide the white cheese between two plates and serve immediately with cucumber, tomatoes and bread."
         ]
       },
       "recipeRole": "main",
@@ -1036,13 +1036,13 @@
       ],
       "steps": {
         "ar": [
-          "اشطف العدس وقطّع الخضار.",
-          "حطهم في حلة مع الميه والثوم وسيبهم يستووا لحد ما يطروا.",
+          "اشطف العدس الأصفر وقطّع الجزر والبصل والطماطم والبطاطس.",
+          "حط العدس والخضار في حلة مع الميه والثوم وسيبهم يستووا لحد ما يطروا.",
           "اهرِس بالمعلقة أو هراسة، ضيف الكمون والملح والزيت وقدّم مع العيش."
         ],
         "en": [
-          "Rinse lentils and chop vegetables.",
-          "Simmer vegetables and lentils with water and garlic until tender.",
+          "Rinse the red lentils and chop the carrot, onion, tomatoes and potato.",
+          "Simmer the lentils and vegetables with water and garlic until tender.",
           "Mash by hand, season with cumin, salt and oil, and serve with bread."
         ]
       },
@@ -1366,12 +1366,12 @@
       ],
       "steps": {
         "ar": [
-          "قطّع الخضار شرائح وقلّبه بالزيت والملح.",
-          "رصّه في صينية مع الميه وغطّي أول جزء من السوا.",
+          "قطّع البطاطس والبصل والفلفل والطماطم شرائح وقلّبهم بالزيت والملح.",
+          "رصّهم في صينية مع الميه وغطّي أول جزء من السوا.",
           "اخبز عند 200°C لحد البطاطس تطرى، واكشف الصينية للتحمير وقدّم بالعيش."
         ],
         "en": [
-          "Slice the vegetables and toss with oil and salt.",
+          "Slice the potatoes, onion, peppers and tomatoes and toss with oil and salt.",
           "Arrange in a tray with water and cover initially.",
           "Bake at 200°C until potatoes are tender, uncover to brown, and serve with bread."
         ]
@@ -1846,12 +1846,12 @@
       "steps": {
         "ar": [
           "خلّي الفراخ النية بعيدة عن الخضار الجاهز واغسل الأدوات بعد التعامل معاها.",
-          "رصّ الخضار والفراخ في صينية مع الزيت والميه.",
+          "رصّ البطاطس والبصل والطماطم والفراخ في صينية مع الزيت والميه.",
           "اخبز عند 200°C لحد البطاطس تطرى والفراخ توصل 74°C من الداخل بترمومتر الطعام. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Keep raw chicken separate from ready-to-eat food and clean tools afterwards.",
-          "Arrange vegetables and chicken in a tray with oil and water.",
+          "Arrange the potatoes, onion, tomatoes and chicken in a tray with oil and water.",
           "Bake at 200°C until potatoes are tender and chicken reaches 74°C internally, measured with a food thermometer. Season with salt before serving."
         ]
       },
@@ -3284,6 +3284,359 @@
       "unknownAllergenIngredientIds": [
         "oil"
       ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "pasta_milk_cheese_sauce",
+      "ar": "مكرونة بصوص اللبن والجبنة البيضا",
+      "en": "Pasta in milk and white-cheese sauce",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 30,
+      "waterMl": 1100,
+      "items": [
+        {
+          "ingredient": "pasta",
+          "amount": 330,
+          "unit": "g"
+        },
+        {
+          "ingredient": "milk",
+          "amount": 450,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "flour",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cheese",
+          "amount": 90,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 8,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق المكرونة في الميه لحد قرب السوا وصفّيها.",
+          "قلّب الدقيق في اللبن المبستر وهو بارد، وبعدين سخّنه على نار هادية مع التقليب لحد ما يغلي ويتقل.",
+          "ضيف الجبنة البيضا والثوم والملح، وقلّب المكرونة في الصوص وقدّمها فورًا مع البقدونس."
+        ],
+        "en": [
+          "Boil the pasta in water until almost tender, then drain it.",
+          "Whisk the flour into the cold pasteurized milk, then heat gently, stirring, until it simmers and thickens.",
+          "Add the white cheese, garlic and salt, fold the pasta through the sauce and serve immediately with parsley."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chickpea_yogurt_cucumber_bread",
+      "ar": "حمص بالزبادي والخيار وعيش",
+      "en": "Chickpeas with yogurt and cucumber, with bread",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "fridge"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 35,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "chickpeas",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "yogurt",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 5,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "صفّي الحمص المطبوخ واغسل الخيار والبقدونس وقطّعهم.",
+          "قلّب الزبادي مع الليمون والثوم والملح، وبعدين ضيف الحمص والخيار والبقدونس.",
+          "غطّي الطبق وحطّه في التلاجة 30 دقيقة، وقدّمه على طول من التلاجة مع العيش من غير ما يفضل برّه."
+        ],
+        "en": [
+          "Drain the cooked chickpeas, and wash and chop the cucumber and parsley.",
+          "Stir the yogurt with lemon, garlic and salt, then fold in the chickpeas, cucumber and parsley.",
+          "Cover and chill in the fridge for 30 minutes, then serve straight from the fridge with bread; do not leave it sitting out."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "oven_zucchini_eggplant_peppers",
+      "ar": "صينية كوسة وباذنجان وفلفل في الفرن",
+      "en": "Oven zucchini, eggplant and peppers",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "oven"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 45,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "zucchini",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "eggplant",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 350,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "سخّن الفرن على 200°C وقطّع الكوسة والباذنجان والفلفل والبصل والطماطم قطع كبيرة.",
+          "قلّب الخضار مع الثوم والزيت والملح ورصّه في صينية، واخبزه لحد ما يطرى ويتحمّر خفيف وقلّبه مرة في النص.",
+          "قدّمه سخن مع العيش."
+        ],
+        "en": [
+          "Heat the oven to 200°C and cut the zucchini, eggplant, peppers, onion and tomatoes into large pieces.",
+          "Toss the vegetables with garlic, oil and salt, spread them in a tray and bake until tender and lightly browned, turning once halfway.",
+          "Serve hot with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "brown_lentil_tahini_rice",
+      "ar": "رز بعدس بني وطحينة وليمون",
+      "en": "Rice with brown lentils, tahini and lemon",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 850,
+      "items": [
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lentils",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "carrot",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 8,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tahini",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 20,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اشطف الأرز والعدس البني وقطّع البصل والجزر.",
+          "اطبخ الأرز والعدس مع البصل والجزر والثوم والكمون والميه في حلة متغطية لحد السوا.",
+          "قلّب الطحينة مع الليمون والملح ومعلقة من ميه السوا لحد ما تخف، وحطّها على الرز مع البقدونس وقدّم."
+        ],
+        "en": [
+          "Rinse the rice and brown lentils, and chop the onion and carrot.",
+          "Cook the rice and lentils with onion, carrot, garlic, cumin and water in a covered pot until tender.",
+          "Whisk the tahini with lemon, salt and a spoonful of the cooking water until pourable, then spoon it over the rice with parsley and serve."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "sesame"
+      ],
+      "unknownAllergenIngredientIds": [],
       "checkActualLabels": true,
       "crossContactUnknown": true,
       "containsFava": false,

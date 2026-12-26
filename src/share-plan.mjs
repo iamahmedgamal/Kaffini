@@ -20,22 +20,49 @@ const planValidMoney = p => Number.isSafeInteger(p) && p >= 0;
 const planValidCount = n => Number.isSafeInteger(n) && n > 0;
 // Accept BCP-47-ish Arabic tags ('ar-EG', 'AR'), not only bare 'ar', so
 // the disclaimer never silently switches language on a locale tag.
-const planIsAr = lang => typeof lang === 'string' && /^ar(?:[-_]|$)/i.test(lang.trim());
+// Hostile-input boundary (round 8): options, slots and
+// callback results are snapshotted through getters that may throw,
+// Symbols and objects whose toString throws. Builders must degrade to
+// the fictional-labelled empty/partial output, never crash a share.
+function planSafeString(value) {
+  if (value === null || value === undefined) return '';
+  try { return typeof value === 'symbol' ? '' : String(value); } catch { return ''; }
+}
+function planGet(obj, key) { try { return obj?.[key]; } catch { return undefined; } }
+function planOpts(options) {
+  return options && (typeof options === 'object' || typeof options === 'function') ? options : {};
+}
+function* planIter(value) {
+  let arr; try { arr = Array.isArray(value) ? value : []; } catch { arr = []; }
+  const len = planGet(arr, 'length');
+  const n = Number.isSafeInteger(len) && len > 0 ? len : 0;
+  for (let i = 0; i < n; i++) yield planGet(arr, i);
+}
+const planIsAr = lang => /^(?:ar|ara|arb)(?:[-_]|$)/i.test(planSafeString(lang).trim());
 
 function planClean(value, max = 80) {
   // Bound the work before sanitizing: a hostile label must not make the
   // cleaner scan megabytes only to keep 80 characters. Invisible and
   // tag/variation characters are stripped alongside bidi controls, and
   // lone surrogates (including one created by the bound) never survive.
-  const raw = String(value ?? '');
+  const raw = planSafeString(value);
   const text = (raw.length > 4096 ? raw.slice(0, 4096) : raw)
-    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0F\uFEFF\uFFF9-\uFFFB\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu, ' ')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u2800\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFFB\uFFFC\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}\u{1BCA0}-\u{1BCAF}\u{1D173}-\u{1D17A}]/gu, ' ')
     .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, (m, pair) => pair ?? ' ')
     .replace(/[*_~`]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  const chars = Array.from(text);
-  return chars.length > max ? chars.slice(0, max - 1).join('').trimEnd() + '…' : text;
+  const chars = Array.from(text.replace(/^\p{M}+/u, ''));
+  if (chars.length <= max) return chars.join('');
+  // Never end a truncated label on an orphan combining mark, emoji
+  // modifier, or half a flag (odd trailing regional indicators).
+  let kept = chars.slice(0, max - 1);
+  while (kept.length && (/^\p{M}$/u.test(kept[kept.length - 1])
+      || /^[\u{1F3FB}-\u{1F3FF}]$/u.test(kept[kept.length - 1]))) kept.pop();
+  let ri = 0;
+  while (ri < kept.length && /^[\u{1F1E6}-\u{1F1FF}]$/u.test(kept[kept.length - 1 - ri])) ri++;
+  if (ri % 2 === 1) kept.pop();
+  return kept.join('').trimEnd() + '…';
 }
 
 // A display callback may return undefined or throw on an unknown id; fall
@@ -68,7 +95,8 @@ function planValidIsoDate(date) {
 function planArCount(n, one, two, few, many) {
   if (n === 1) return one;
   if (n === 2) return two;
-  return n + ' ' + (n >= 3 && n <= 10 ? few : many);
+  const r = n % 100;
+  return n + ' ' + (r >= 3 && r <= 10 ? few : many);
 }
 
 // body is a prefix of the full body (built lazily, see below) and
@@ -106,9 +134,33 @@ function planFit(head, body, tail, ar, bodyNonEmptyTotal = null) {
   return [...head, note(Math.max(omittedAt(0), 1)), ...tail].join('\n').trimEnd();
 }
 
-export function buildMealPlanText({plan = [], totalPiasters = null, budgetPiasters = null, people = null, asOf = '', lang = 'ar', nameOf, mealOf, dayOf, moneyOf} = {}) {
+// Snapshot slots into plain objects once: a throwing or
+// value-changing getter then cannot crash the builder or make the
+// header pass and the body disagree about the same slot.
+function planSnapshotSlots(plan) {
+  const out = [];
+  for (const slot of planIter(plan)) {
+    if (!slot || typeof slot !== 'object') continue;
+    out.push({date: planGet(slot, 'date'), meal: planGet(slot, 'meal'),
+      recipe: planGet(slot, 'recipe'), servings: planGet(slot, 'servings'),
+      reusedServings: planGet(slot, 'reusedServings')});
+  }
+  return out;
+}
+function planOptions(options) {
+  const o = planOpts(options);
+  const lang = planGet(o, 'lang');
+  return {plan: planGet(o, 'plan') ?? [], totalPiasters: planGet(o, 'totalPiasters') ?? null,
+    budgetPiasters: planGet(o, 'budgetPiasters') ?? null,
+    people: planGet(o, 'people') ?? null, asOf: planGet(o, 'asOf') ?? '',
+    lang: lang === undefined ? 'ar' : lang, nameOf: planGet(o, 'nameOf'),
+    mealOf: planGet(o, 'mealOf'), dayOf: planGet(o, 'dayOf'), moneyOf: planGet(o, 'moneyOf')};
+}
+
+export function buildMealPlanText(options) {
+  const {plan, totalPiasters, budgetPiasters, people, asOf, lang, nameOf, mealOf, dayOf, moneyOf} = planOptions(options);
   const ar = planIsAr(lang);
-  const slots = (Array.isArray(plan) ? plan : []).filter(s => s && typeof s === 'object');
+  const slots = planSnapshotSlots(plan);
 
   const head = [
     ar ? '*خطة وجبات كفّيني*' : '*Kaffini meal plan*',
@@ -221,6 +273,14 @@ export function buildMealPlanText({plan = [], totalPiasters = null, budgetPiaste
   return planFit(head, body, tail, ar, bodyNonEmptyTotal);
 }
 
+// Print/plain-text variant: identical fictional labelling and caps,
+// without WhatsApp *bold* markers (asterisks on paper). Safe as a
+// strip because every interpolated value already had '*' removed by
+// planClean, so each remaining '*' is one of our own bold markers.
+export function buildMealPlanPrintText(options) {
+  return buildMealPlanText(options).replace(/\*/g, '');
+}
+
 // ---- CSV export (round 5 lane E) ----
 // Same fictional-price rule as the shopping-list CSV, plus the nutrition
 // disclaimer: price_basis is repeated on EVERY data row, so even a single
@@ -249,14 +309,23 @@ export const SHARE_PLAN_CSV_MAX_ROWS = 500;
 export const SHARE_PLAN_CSV_MAX_CHARS = 40000;
 
 function planCsvClean(value, max = 80) {
-  const raw = String(value ?? '');
+  const raw = planSafeString(value);
   const text = (raw.length > 4096 ? raw.slice(0, 4096) : raw)
-    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0F\uFEFF\uFFF9-\uFFFB\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu, ' ')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u2800\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFFB\uFFFC\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}\u{1BCA0}-\u{1BCAF}\u{1D173}-\u{1D17A}]/gu, ' ')
     .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, (m, pair) => pair ?? ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  const chars = Array.from(text);
-  return chars.length > max ? chars.slice(0, max - 1).join('').trimEnd() + '…' : text;
+  const chars = Array.from(text.replace(/^\p{M}+/u, ''));
+  if (chars.length <= max) return chars.join('');
+  // Never end a truncated label on an orphan combining mark, emoji
+  // modifier, or half a flag (odd trailing regional indicators).
+  let kept = chars.slice(0, max - 1);
+  while (kept.length && (/^\p{M}$/u.test(kept[kept.length - 1])
+      || /^[\u{1F3FB}-\u{1F3FF}]$/u.test(kept[kept.length - 1]))) kept.pop();
+  let ri = 0;
+  while (ri < kept.length && /^[\u{1F1E6}-\u{1F1FF}]$/u.test(kept[kept.length - 1 - ri])) ri++;
+  if (ri % 2 === 1) kept.pop();
+  return kept.join('').trimEnd() + '…';
 }
 
 function planCsvLabel(fn, id, max) {
@@ -306,9 +375,10 @@ export function mealPlanCsvFilename(asOf = '') {
   return 'kaffini-meal-plan-fictional' + iso + '.csv';
 }
 
-export function buildMealPlanCsv({plan = [], totalPiasters = null, budgetPiasters = null, people = null, asOf = '', lang = 'ar', nameOf, mealOf, dayOf, moneyOf} = {}) {
+export function buildMealPlanCsv(options) {
+  const {plan, totalPiasters, budgetPiasters, people, asOf, lang, nameOf, mealOf, dayOf, moneyOf} = planOptions(options);
   const ar = planIsAr(lang);
-  const slots = (Array.isArray(plan) ? plan : []).filter(s => s && typeof s === 'object');
+  const slots = planSnapshotSlots(plan);
   const fixtureDate = planCsvClean(asOf, 40);
   const basis = (ar
     ? 'أسعار افتراضية — مش أسعار سوق حقيقية، ومش خطة غذائية'

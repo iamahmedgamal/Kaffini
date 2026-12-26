@@ -23,7 +23,7 @@ deployed or launched. Current status and handoff notes live in
 
 ## Current state (round 7 complete on `muse/working`)
 
-- `npm test`: **572/572 pass** (369 at round 7 + 203 round-8 lane/coordinator tests) (deterministic Node unit/invariant suite,
+- `npm test`: **761/761 pass** (572 round-8 + live-price/automation/AI/nutrition lanes; see HANDOFF for pass count) (deterministic Node unit/invariant suite,
   no dependencies, no network).
 - Default fictional example: 180.00 EGP budget → **158.00 EGP fictional
   minimum**, 4/4 requested meals; a 1.00 EGP budget returns the same 4/4
@@ -351,6 +351,17 @@ fresh screenshot pass (see *Current state*).
 | `src/cheaper-swap.mjs` | Cheaper same-family swap for an over-budget recipe (allergy/equipment-safe, fictional diff) |
 | `src/core-flow.mjs` | Core flow: budget + duration presets (incl. one week) + people + meals/day + kitchen tools (tools-only) + dislikes by category/specific dish → plan for the whole duration + shopping basket with every ingredient, within budget or honest no-feasible; prices fictional-labelled, seller sources planned-not-integrated |
 | `src/price-book.mjs` | Pure price provenance schema: extracted (primary) / flyer / manual (secondary) / fictional-only-where-no-real, stale auto-demote, source+date AR/EN labels, delivery/minimum kept separate; no scraping/API in-module |
+| `src/price-extract.mjs` | Extracted-price freshness/stale demotion |
+| `src/price-catalog.mjs` | Canonical ingredient→seller products, unit prices, basket split vs single |
+| `src/price-sources.mjs` / `scripts/extract-prices.mjs` | Seller registry, cadence/TTL, stop-on-block extraction framework |
+| `src/price-refresh.mjs` | Manifest-on-open cache TTL/SWR/offline last-known |
+| `src/price-api-core.mjs` / `src/price-api-client.mjs` / `worker/` | Price API core, app client (only network module, own API), Cloudflare Worker |
+| `src/ingredient-taxonomy.mjs` / `data/ingredient-taxonomy.json` | 178 canonical ingredients scaling taxonomy |
+| `src/ai-layer.mjs` | Provider-agnostic in-app AI abstraction, deterministic fallback, no client key |
+| `src/nutrition.mjs` / `data/nutrition-sources.json` | Sourced kcal/100g, meal/day totals, USDA/OFF automation design |
+| `src/photo-calories.mjs` | Photo-calorie consent/privacy/range logic, manual fallback |
+| `scripts/price-refresh-runner.mjs` / `.github/workflows/price-refresh.yml` | Self-running scheduled extraction automation |
+| `data/extracted-prices.json` / `data/live-probe-c.json` / `data/live-probe-d.json` / `data/live-probe-e.json` | Extracted/live-probe seller prices with source+date |
 | `web/` | Wizard + result workspace (`index.html`, `app.mjs`, `style.css`, `manifest.webmanifest`, `sw.js`) |
 | `data/recipes.json` | 40 original unpriced recipe drafts, 33 ingredients |
 | `data/synthetic-fixtures.json` | 21 fictional synthetic fixture cases (lean: only the ingredients each recipe uses; `covers` tags name what each case exercises) used by tests and re-solved by the DOM snapshot |

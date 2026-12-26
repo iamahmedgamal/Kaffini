@@ -70,7 +70,7 @@ test('privacy story matches source: two storage keys, no network calls', () => {
   for (const key of keys) assert.ok(readme.includes(key), `README missing ${key}`);
   const sources = ['web/app.mjs', 'web/index.html', 'web/style.css',
     ...readdirSync(path.join(root, 'src')).map(f => 'src/' + f)];
-  for (const rel of sources) {
+  for (const rel of sources.filter(r=>r!=='src/price-api-client.mjs')) { // price-api-client is the one own-API network module
     const code = read(rel);
     assert.doesNotMatch(code, /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/,
       `${rel} must not make network calls`);

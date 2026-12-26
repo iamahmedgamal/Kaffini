@@ -778,3 +778,28 @@ header,main,footer{
   .budget-ledger progress::-moz-progress-bar{background:var(--green)}
   button,.recipe-choice,label.check,label.pickup{box-shadow:none!important}
 }
+
+/* Extracted seller prices in the shopping list. Identity only: olive
+   (--green/--soft) for a fresh extracted price, tomato (--accent/--warm)
+   for a stale demoted one, plain outline for the fictional fallback.
+   No new colours; dark theme rides the same variables. */
+.extracted-price{margin-block-start:8px;padding:10px 12px;background:var(--soft);border-inline-start:3px solid var(--green);border-radius:6px;min-width:0;overflow-wrap:anywhere}
+.extracted-price.stale{background:var(--warm);border-inline-start-color:var(--accent)}
+.price-badge{display:inline-block;background:var(--action-bg);color:var(--action-ink);font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;margin-block-end:6px}
+.price-badge.stale{background:var(--accent);color:var(--cream)}
+.price-badge.fictional{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.extracted-price small{color:var(--soft-ink)}
+.extracted-price.stale small{color:var(--warn)}
+.extracted-seller{font-weight:650}
+.extracted-delta{font-weight:700}
+.extracted-delta.cheaper{color:var(--green)}
+.extracted-delta.pricier{color:var(--warn)} /* warn/soft 7.0:1 light, 8.3:1 dark; accent/soft was 4.4:1 */
+.extracted-alternatives{border:0;padding:0;margin-block:6px 0}
+.extracted-alternatives summary{min-height:44px;padding-block:8px;font-size:.85rem;color:var(--green)}
+.extracted-ledger{padding:18px 0;border-block-start:1px solid var(--line);background:transparent}
+.extracted-ledger .metric-row bdi{color:var(--green)}
+@media print{
+  .extracted-price{background:var(--paper);border-inline-start-color:var(--green)}
+  .extracted-price.stale{border-inline-start-color:var(--accent)}
+  .price-badge{border:1px solid currentColor}
+}

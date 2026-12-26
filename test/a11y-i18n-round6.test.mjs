@@ -145,10 +145,11 @@ test('accent (invalid outline) is >= 3:1 on paper and cream, both themes', () =>
     }
 });
 
-test('offline fallback is a titled document with lang/dir per language', () => {
+test('offline fallback is a titled one-language one-line document', () => {
   assert.match(sw, /<html lang="ar" dir="rtl">/);
   assert.match(sw, /<title>[^<]*[\u0600-\u06ff][^<]*<\/title>/);
-  assert.match(sw, /<p lang="en" dir="ltr">Kaffini is offline/);
+  assert.match(sw, /Kaffini is offline\. Try again/);
+  assert.doesNotMatch(sw, /<p lang="en" dir="ltr">Kaffini is offline/);
   assert.match(sw, /'Content-Type': 'text\/html; charset=utf-8'/);
   assert.match(sw, /status: 503/);
 });

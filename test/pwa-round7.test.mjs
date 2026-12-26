@@ -121,7 +121,7 @@ const shellSeed = () => ({
 });
 const offline = async () => { throw new Error('offline'); };
 
-test('offline navigation defaults to Arabic-first with English tagged', async () => {
+test('offline navigation defaults to Arabic, one language one line', async () => {
   for (const acceptLanguage of [undefined, 'ar-EG,ar;q=0.9,en;q=0.8',
                                 'fr-FR,fr;q=0.9', 'en;q=0,ar;q=0.5',
                                 'en;q=0.8,ar;q=0.8']) {
@@ -136,7 +136,8 @@ test('offline navigation defaults to Arabic-first with English tagged', async ()
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     assert.match(body, /<html lang="ar" dir="rtl">/, acceptLanguage);
     assert.match(body, /<title>[^<]*[\u0600-\u06ff][^<]*<\/title>/);
-    assert.match(body, /<p lang="en" dir="ltr">Kaffini is offline/);
+    assert.match(body, /كفّيني مش متاح من غير اتصال/);
+    assert.doesNotMatch(body, /Kaffini is offline/, 'one language only');
     assert.match(body, /<main>/);
     // Retry reloads the exact URL, so a shared link's query survives.
     assert.match(body, /<button type="button" onclick="location\.reload\(\)">/);
@@ -157,14 +158,14 @@ test('offline navigation leads with English only when the browser prefers it', a
   assert.equal(response.status, 503);
   assert.match(body, /<html lang="en" dir="ltr">/);
   assert.match(body, /<title>Kaffini · Offline<\/title>/);
-  assert.match(body, /<p lang="ar" dir="rtl">[^<]*[\u0600-\u06ff]/,
-    'Arabic still present and tagged');
+  assert.match(body, /Kaffini is offline\. Try again/);
+  assert.doesNotMatch(body, /[\u0600-\u06ff]/, 'one language only');
   assert.doesNotMatch(body, /secret-plan/,
     'shared query is never echoed into the fallback document');
   assert.deepEqual(w.calls.put, [], 'fallback/shared query never stored');
 });
 
-test('offline shell-asset miss is plain bilingual text, not an HTML document', async () => {
+test('offline shell-asset miss is plain one-line text, not an HTML document', async () => {
   const w = loadWorker({fetchImpl: offline, seed: {}});
   const event = w.fetchEvent(ORIGIN + '/web/style.css');
   const response = await event.response;
@@ -173,7 +174,7 @@ test('offline shell-asset miss is plain bilingual text, not an HTML document', a
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const body = await response.text();
   assert.match(body, /[\u0600-\u06ff]/, 'Arabic line present');
-  assert.match(body, /Kaffini: this shell file is not saved/);
+  assert.equal(body.trim().split('\n').length, 1, 'one line');
   assert.doesNotMatch(body, /<html/);
 });
 

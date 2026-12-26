@@ -63,9 +63,10 @@ test('validation errors name the field, range and an example, in AR and EN', () 
   assert.match(app, /markInvalid\('invalidBudget',\[\$\('budget'\)\]\)/);
   assert.match(app, /people<1\|\|people>12/);
   assert.match(app, /budget>1000000/);
-  // Help text states the same ranges before the user can fail them.
-  assert.match(app, /householdHelp:\['[^']*1 إلى 12[^']*1,000,000/);
-  assert.match(app, /People 1–12; budget 0–1,000,000 EGP/);
+  // Help is one line; the ranges live in the error messages themselves.
+  assert.match(app, /householdHelp:\['الإجمالي شامل العبوات والتوصيل التجريبيين\.'/);
+  assert.match(app, /invalidPeople:\['[^']*1 إلى 12/);
+  assert.match(app, /People must be a whole number from 1 to 12/);
 });
 
 test('Enter advances the wizard or adds the lot, never silently nothing', () => {
@@ -112,9 +113,10 @@ test('pantry add/remove/clear announce via a live status; remove keeps focus pla
 });
 
 test('zero requested meals warn inline before the Next-step error', () => {
-  assert.match(app, /\$\('meal-count'\)\.className='hint'\+/);
-  assert.match(app, /select at least one meal to continue/);
-  assert.match(app, /اختار وجبة واحدة على الأقل علشان تكمل/);
+  // Plain-text counter, not a hint box.
+  assert.match(html, /<p id="meal-count" class="counter muted" role="status">/);
+  assert.match(app, /pick at least one meal/);
+  assert.match(app, /اختار وجبة واحدة على الأقل/);
 });
 
 test('no-feasible / no-priced states always offer a real exit', () => {
@@ -130,10 +132,10 @@ test('no-feasible / no-priced states always offer a real exit', () => {
 
 test('review warns about unsupported city; expanded catalog hides city meaning', () => {
   assert.match(app, /sel\.dataset!=='expanded'&&sel\.city!=='cairo'/);
-  assert.match(app, /Cairo fixtures will not be substituted/);
-  assert.match(app, /مش هنستخدم مثال القاهرة مكانها/);
-  assert.ok((app.match(/Not applicable to the expanded catalog/g) || []).length >= 2,
-    'review and settings both mark city not-applicable in expanded mode');
-  assert.match(app, /selection\.dataset==='expanded'\?t\('expandedMode'\):t\(cityLabels\[selection\.city\]\)/,
-    'result hero does not imply a city priced the expanded catalog');
+  assert.match(app, /No store data for this city here/);
+  assert.match(app, /المدينة دي مفيش لها بيانات متاجر هنا/);
+  // City/store rows only appear when they change the decision (non-default,
+  // priced mode); the hero carries no city/store line at all.
+  assert.match(app, /sel\.dataset!=='expanded'&&sel\.city!=='cairo'/);
+  assert.doesNotMatch(app, /t\(cityLabels\[selection\.city\]\)/);
 });

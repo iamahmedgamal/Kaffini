@@ -23,7 +23,7 @@ deployed or launched. Current status and handoff notes live in
 
 ## Current state (round 7 complete on `muse/working`)
 
-- `npm test`: **761/761 pass** (572 round-8 + live-price/automation/AI/nutrition lanes; see HANDOFF for pass count) (deterministic Node unit/invariant suite,
+- `npm test`: **770/771 pass** (572 round-8 + live-price/automation/AI/nutrition lanes; see HANDOFF for pass count) (deterministic Node unit/invariant suite,
   no dependencies, no network).
 - Default fictional example: 180.00 EGP budget → **158.00 EGP fictional
   minimum**, 4/4 requested meals; a 1.00 EGP budget returns the same 4/4

@@ -103,7 +103,6 @@ body:has(main[data-state="result"]) .brand-name{font-size:1.4rem;margin-bottom:3
 .budget-ledger{padding:20px 22px;border-radius:12px;background:var(--ledger-bg);color:var(--ledger-ink)}
 .budget-ledger.over,.budget-ledger.unavailable{background:var(--warm);color:var(--warn);border:0;border-inline-start:3px solid var(--accent)}
 .ledger-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}
-.ledger-kicker{font-size:.9rem;font-weight:650}.ledger-label{border:1px solid currentColor;padding:2px 8px;border-radius:4px;font-size:.75rem}
 .budget-ledger h2{font-size:1.15rem;line-height:1.4;margin:0}
 .budget-ledger .cost{font-size:clamp(2.25rem,5vw,3.25rem);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0 12px;overflow-wrap:anywhere}
 .ledger-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-block:1px solid currentColor;padding-block:10px;margin:8px 0 12px}
@@ -129,7 +128,6 @@ body:has(main[data-state="result"]) .brand-name{font-size:1.4rem;margin-bottom:3
 .recipe-detail[open]{padding-bottom:12px}
 .alternatives-ledger{background:var(--paper);border:0;border-inline-start:3px solid var(--green);border-radius:0;padding:12px 16px;margin-bottom:18px}
 .shopping-head{border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:12px}
-.shopping-total{font-size:2.4rem;font-weight:700;color:var(--green)}
 .basket-receipt{border:1px solid var(--line);background:var(--paper);padding:18px}
 .basket-receipt .cart-title{border-block-start:1px dashed var(--line);padding-top:15px}
 .basket-receipt .cart-title bdi{font-weight:700;color:var(--green)}
@@ -785,9 +783,6 @@ header,main,footer{
    No new colours; dark theme rides the same variables. */
 .extracted-price{margin-block-start:8px;padding:10px 12px;background:var(--soft);border-inline-start:3px solid var(--green);border-radius:6px;min-width:0;overflow-wrap:anywhere}
 .extracted-price.stale{background:var(--warm);border-inline-start-color:var(--accent)}
-.price-badge{display:inline-block;background:var(--action-bg);color:var(--action-ink);font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;margin-block-end:6px}
-.price-badge.stale{background:var(--accent);color:var(--cream)}
-.price-badge.fictional{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .extracted-price small{color:var(--soft-ink)}
 .extracted-price.stale small{color:var(--warn)}
 .extracted-seller{font-weight:650}
@@ -801,5 +796,35 @@ header,main,footer{
 @media print{
   .extracted-price{background:var(--paper);border-inline-start-color:var(--green)}
   .extracted-price.stale{border-inline-start-color:var(--accent)}
-  .price-badge{border:1px solid currentColor}
 }
+
+/* Humanized premium pass (2026-12-27): one radius system — 8px controls,
+   12px cards, pill chips — quieter header, budget first, plain counters,
+   folded share/purchase details. Identity unchanged (olive/cream/tomato). Targets stay >=48px. */
+header{padding-block:18px 14px}
+.brand-name{font-size:1.55rem;margin-block-end:2px}
+header h1{font-size:clamp(1.12rem,3vw,1.45rem);font-weight:650;margin:0 0 4px}
+.lab-tag{font-size:.72rem;font-weight:650}
+.header-actions button,.header-actions select{font-size:.85rem;padding-inline:10px;min-height:48px}
+.budget-fields{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:end}
+button,input:not([type=checkbox]),select{border-radius:8px}
+form,.panel,.basket-receipt,.budget-ledger,.recipe-choice,.catalog-tools,.catalog-empty,.print-header,details{border-radius:12px}
+.badge,.catalog-chips button,progress{border-radius:999px}
+.wizard-progress button,.result-nav button{border-radius:0}
+.counter{margin-block:8px 0}
+.purchase-details{margin-block-start:14px}
+.suggest-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.suggest-box #suggest-status{flex:1 1 100%;margin:0}
+.share-menu{border:0;padding:0;margin:0}
+.share-menu summary{display:inline-flex;align-items:center;min-height:48px;padding-inline:14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--green);font-weight:650;cursor:pointer}
+.share-menu button{display:block;margin-block-start:8px;min-height:48px}
+.extracted-price{background:transparent;border:0;padding:0;margin-block-start:4px}
+.extracted-price.stale{background:transparent}
+.extracted-price small{color:var(--muted)}
+.extracted-price.stale small{color:var(--warn)}
+.compare-line{margin-block:10px}
+.reuse-note{color:var(--muted)}
+.result-nav{display:flex}
+.result-nav button{flex:1 1 0}
+footer{font-size:.8rem;padding-block-end:18px}
+@media print{.share-menu,.suggest-box{display:none!important}}

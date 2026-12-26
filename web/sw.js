@@ -220,7 +220,7 @@ self.addEventListener('activate', event => {
 // language choice (localStorage is page-side), so the navigation's
 // Accept-Language is the only honest signal. Arabic (the app default)
 // wins ties and every no-signal case; English leads only when the
-// browser actually prefers it. Both languages are always present.
+// browser actually prefers it. One language, one line.
 function preferredOfflineLang(request) {
   const header = (request && request.headers &&
     request.headers.get('accept-language')) || '';
@@ -277,12 +277,8 @@ function offlineResponse(request) {
       '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F2E3">' +
       '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141A14">' +
       '<title>Kaffini · Offline</title>' + OFFLINE_STYLE + '</head>' +
-      '<body><main><h1>Kaffini is offline and no saved shell is available yet</h1>' +
-      '<p>Try again when the connection returns.</p>' +
-      '<p lang="ar" dir="rtl">كفّيني مش متاح من غير اتصال دلوقتي، والنسخة ' +
-      'المحفوظة مش موجودة على الجهاز ده لسه. جرّب تاني لما الاتصال يرجع.</p>' +
-      '<p><button type="button" onclick="location.reload()">Try again · ' +
-      '<span lang="ar" dir="rtl">حاول تاني</span></button></p>' +
+      '<body><main><h1>Kaffini is offline. Try again when the connection returns.</h1>' +
+      '<p><button type="button" onclick="location.reload()">Try again</button></p>' +
       '</main></body></html>\n',
       {status: 503, headers});
   }
@@ -293,12 +289,8 @@ function offlineResponse(request) {
     '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F2E3">' +
     '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141A14">' +
     '<title>كفّيني · مش متاح من غير اتصال</title>' + OFFLINE_STYLE + '</head>' +
-    '<body><main><h1>كفّيني مش متاح من غير اتصال دلوقتي</h1>' +
-    '<p>النسخة المحفوظة مش موجودة على الجهاز ده لسه. جرّب تاني لما الاتصال يرجع.</p>' +
-    '<p lang="en" dir="ltr">Kaffini is offline and no saved shell is available yet. ' +
-    'Try again when the connection returns.</p>' +
-    '<p><button type="button" onclick="location.reload()">حاول تاني · ' +
-    '<span lang="en" dir="ltr">Try again</span></button></p>' +
+    '<body><main><h1>كفّيني مش متاح من غير اتصال. جرّب تاني لما الاتصال يرجع.</h1>' +
+    '<p><button type="button" onclick="location.reload()">حاول تاني</button></p>' +
     '</main></body></html>\n',
     {status: 503, headers});
 }
@@ -308,9 +300,7 @@ function offlineAssetResponse() {
   // fallback for a script/style request only adds a MIME error on top of
   // the real failure. Plain bilingual text, explicit 503, never stored.
   return new Response(
-    'كفّيني: الملف ده مش محفوظ على الجهاز ومفيش اتصال دلوقتي.\n' +
-    'Kaffini: this shell file is not saved on this device and the ' +
-    'connection is offline.\n',
+    'كفّيني مش متاح من غير اتصال دلوقتي.\n',
     {status: 503,
      headers: {'Content-Type': 'text/plain; charset=utf-8',
                'Cache-Control': 'no-store',

@@ -332,3 +332,47 @@ nothing missing. Read the final section first for current heads/blockers.
    heads, blockers verbatim, next steps, files, proof level; nothing
    local-only. Muse work continues on `muse/working`, merged to `main`
    only on Ahmed's authorization.
+## Humanized premium pass (2026-12-27, Ahmed: not AI-looking, no filler)
+- Heads: started at muse/working 0317cd9 / main 43bfd3f; during the pass
+  main moved to 63d3790 and muse/working to c503aaa (HANDOFF sync), so
+  this batch was rebased onto c503aaa. It needs a new merge to main by
+  the deployment lane. Identity kept: olive #324B32, cream
+  #F9F2E3, tomato #B94135.
+- Before → after: header brand + one line «خطة أكل على قد ميزانيتك»,
+  trial tag once small, subtitle and side start panel deleted, footer
+  one line, appearance/language smaller (48px targets kept). Budget is
+  the hero field (first, wider); help one line, ranges only in errors;
+  city/store folded under «تفاصيل الشراء»; coverage hint and the
+  test-data options deleted from the UI entirely.
+- Meals: plain-text counter, one-word equipment, one-line allergy and
+  catalog-safety warnings, human recipe-scope labels, no per-recipe
+  unpriced repeat. «اقترحلي» is its own action outside the catalog,
+  result in place, «غيّر الاقتراح» re-rolls excluding the previous
+  recipes (honest empty when none); suggested recipe names now render
+  (previously blank). Calories/photo are NOT in the web UI and are not
+  presented as features.
+- Review shows only decision-changing rows; reviewHelp/localMemory off
+  screen; clear-inputs appears only when a pantry draft exists.
+- Result: one hero (total + budget state), max 3 facts, kicker/trial
+  repeat/city-store line deleted, recipe warning once atop the plan,
+  reuse as small text, plan CSV folded under share. Per-person/per-meal
+  moved inside the folded budget-scenarios details.
+- Shopping: total once (receipt), share + print visible, copy/CSV/
+  remaining-only/clear-ticks in «خيارات تانية»; extracted price one line
+  (cheapest seller · pack · price · date), alternatives folded, long
+  explanation cut to 2 lines + folded «اتحسبت إزاي؟», checked-note
+  deleted, store comparison merged to one line. Print warning kept once.
+- Settings merged to one «عدّل الخطة»; pantry tab only when a deduction
+  actually happened. Offline fallback: one language, one line.
+  بنفسك/بإيدك repetition removed (0 left in web/app.mjs).
+- CSS: radius unified 8px controls / 12px cards / pill chips; dead
+  kicker/label, shopping-total and price-badge rules removed; contrast
+  variables and 48px targets unchanged.
+- Proof: `npm test` 770/771 (TMPDIR outside repo; the 1 failure is the
+  pre-existing missing .github/workflows/price-refresh.yml, same as
+  baseline 760/761 before this pass; +10 new humanized-ui tests).
+  Demo regenerated 583673 bytes, in sync. dom-snapshot CHECKS PASSED
+  (text evidence only, NOT a screenshot; Chromium still refuses to
+  start on this VM: "Hatch WebGL domain policy is required").
+- Remains: real screenshots (AR/EN 320/390, light/dark) where a browser
+  runs; merge of this batch to main by the deployment lane.

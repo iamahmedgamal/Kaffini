@@ -24,10 +24,13 @@ export function buildShoppingListText({carts=[],totalPiasters=null,asOf='',lang=
         +' · '+moneyOf(line.costPiasters)
         +(line.unused>0?(ar?' · هيتبقى ':' · surplus ')+line.unused+' '+unitOf(line.unit):''));
     }
-    lines.push((ar?'قيمة المشتريات: ':'Basket subtotal: ')+moneyOf(cart.subtotalPiasters)
-      +' · '+(ar?'توصيل: ':'Delivery: ')+moneyOf(cart.deliveryPiasters));
+    lines.push((ar?'قيمة المشتريات الافتراضية: ':'Fictional basket subtotal: ')+moneyOf(cart.subtotalPiasters)
+      +' · '+(ar?'توصيل افتراضي: ':'Fictional delivery: ')+moneyOf(cart.deliveryPiasters));
     lines.push('');
   }
-  if(totalPiasters!=null)lines.push((ar?'الإجمالي: ':'Total: ')+moneyOf(totalPiasters));
+  // Same fictional label as the shared plan total; never print a total that
+  // is not an exact non-negative integer number of piasters.
+  if(Number.isInteger(totalPiasters)&&totalPiasters>=0)
+    lines.push((ar?'إجمالي الشراء الافتراضي: ':'Fictional checkout total: ')+moneyOf(totalPiasters));
   return lines.join('\n').trimEnd();
 }

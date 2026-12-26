@@ -24,7 +24,9 @@ export function buildMealPlanText({plan=[],totalPiasters=null,budgetPiasters=nul
   }
   if(!plan.length)lines.push(ar?'مفيش خطة وجبات قابلة للحساب.':'No computable meal plan.');
   lines.push('');
-  if(totalPiasters!=null)lines.push((ar?'إجمالي الشراء الافتراضي: ':'Fictional checkout total: ')+moneyOf(totalPiasters));
-  if(budgetPiasters!=null)lines.push((ar?'الميزانية: ':'Budget: ')+moneyOf(budgetPiasters));
+  // Never print a total/budget that is not an exact non-negative integer
+  // number of piasters (no NaN, no negative invented figures).
+  if(Number.isInteger(totalPiasters)&&totalPiasters>=0)lines.push((ar?'إجمالي الشراء الافتراضي: ':'Fictional checkout total: ')+moneyOf(totalPiasters));
+  if(Number.isInteger(budgetPiasters)&&budgetPiasters>=0)lines.push((ar?'الميزانية: ':'Budget: ')+moneyOf(budgetPiasters));
   return lines.join('\n').trimEnd();
 }

@@ -26,5 +26,10 @@ test('invalid inputs return null instead of invented numbers',()=>{
   assert.equal(costBreakdown({totalPiasters:100,people:2,meals:0}),null);
   assert.equal(costBreakdown({totalPiasters:-5,people:2,meals:4}),null);
   assert.equal(costBreakdown({totalPiasters:10.5,people:2,meals:4}),null);
+  assert.equal(costBreakdown({totalPiasters:NaN,people:2,meals:4}),null);
+  assert.equal(costBreakdown({totalPiasters:100,people:2.5,meals:4}),null);
+  // Unsafe magnitudes would make the exact/approximate flag meaningless.
+  assert.equal(costBreakdown({totalPiasters:Number.MAX_SAFE_INTEGER+1,people:2,meals:4}),null);
+  assert.equal(costBreakdown({totalPiasters:100,people:Number.MAX_SAFE_INTEGER,meals:2}),null);
   assert.equal(costBreakdown(),null);
 });

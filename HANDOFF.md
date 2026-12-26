@@ -62,6 +62,17 @@ to keep this branch always up to date on GitHub with a clear status note.
   `test/premium-browser.mjs` where Chromium+Playwright exist before calling
   the visuals verified.
 
+7. Round 3 (Ahmed approved running/editing/testing Kaffini on Muse's cloud
+   VM despite the execution-risk scan, and ordered incremental pushes so
+   nothing lives only locally; 6 parallel lanes: engine, catalog, web
+   a11y/print, visual/CSS, share, coverage/evidence). Landed so far:
+   share lane — shopping total/subtotal/delivery labelled fictional in
+   AR/EN shared text, non-integer/negative totals never printed, test
+   fixture arithmetic fixed (lines=subtotal, +delivery=total), disclaimer
+   locked by tests in empty/pantry-only states, cost-breakdown safe-integer
+   guards. `npm test` 56/56 after this lane; demo regenerated. Other lanes
+   still in flight; this note updates with every push.
+
 ## Remains / next steps (in order)
 1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new
    shopping actions + pending two-column layout; fix anything it shows.

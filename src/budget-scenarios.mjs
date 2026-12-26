@@ -4,7 +4,11 @@
 // exact fictional checkout total it is given against the user's budget,
 // hypothetical +/- percent budgets, and budget tiers, and derives a per-day
 // allowance. It also reports the edge budgets around the fictional minimum
-// (zero, one piaster under, exact, one piaster over), headroom percentages,
+// (zero, one piaster under, exact, one piaster over), headroom percentages
+// (including the smallest whole-percent scenario that covers, since scenario
+// deltas are whole percents), whole-period per-person splits, optional
+// per-meal splits when the caller supplies `meals`, and how many full days
+// the budget covers at the plan's average daily rate,
 // an exact-sum daily allocation of the total and the budget, and — when the
 // caller supplies savingsTargetPiasters — whether the plan still leaves that
 // much unspent. Every returned label that mentions the plan total calls it
@@ -31,11 +35,13 @@ export const BUDGET_SCENARIO_ERRORS = Object.freeze([
   'invalid_budget_delta',
   'invalid_budget_tier',
   'invalid_savings_target',
+  'invalid_meals',
 ]);
 
 const bsMaxPiasters = 100_000_000; // same money cap as the engine
 const bsMaxScenarios = 12;
 const bsMaxTiers = 12;
+const bsMaxMeals = 10_000;
 
 const bsFail = (code) => {
   const error = new TypeError(code);
@@ -44,7 +50,15 @@ const bsFail = (code) => {
 };
 const bsIsRecord = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
-const bsMoney = (piasters) => (piasters / 100).toFixed(2);
+// Integer-exact EGP formatting: no float division, so cents stay exact
+// for derived amounts above the input cap (scenario/required budgets)
+// and negatives keep their sign.
+const bsMoney = (piasters) => {
+  const sign = piasters < 0 ? '-' : '';
+  const abs = Math.abs(piasters);
+  const cents = abs % 100;
+  return sign + (abs - cents) / 100 + '.' + String(cents).padStart(2, '0');
+};
 const bsSplit = (piasters, divisor) => ({
   piasters: Math.round(piasters / divisor),
   exact: piasters % divisor === 0,
@@ -93,16 +107,32 @@ function bsBasisPoints(numeratorPiasters, denominatorPiasters) {
   };
 }
 
+// Plan total as a share of one candidate budget, in basis points; a zero
+// budget has no meaningful percentage (nulls, never Infinity/NaN).
+function bsUtilization(totalPiasters, budgetPiasters) {
+  if (budgetPiasters === 0) return {basisPoints: null, exact: null};
+  const scaled = totalPiasters * 10_000;
+  return {
+    basisPoints: Math.round(scaled / budgetPiasters),
+    exact: scaled % budgetPiasters === 0,
+  };
+}
+
 // Savings-target verdict for one candidate budget. The signed difference is
 // what truly remains, so an over-budget plan misses even a zero target by
 // exactly its gap instead of falsely "meeting" it with 0 left.
 function bsSavingsVerdict(differencePiasters, targetPiasters) {
   if (targetPiasters === null) {
-    return {meetsSavingsTarget: null, savingsShortfallPiasters: null};
+    return {
+      meetsSavingsTarget: null,
+      savingsShortfallPiasters: null,
+      savingsSurplusPiasters: null,
+    };
   }
   return {
     meetsSavingsTarget: differencePiasters >= targetPiasters,
     savingsShortfallPiasters: Math.max(0, targetPiasters - differencePiasters),
+    savingsSurplusPiasters: Math.max(0, differencePiasters - targetPiasters),
   };
 }
 
@@ -196,6 +226,11 @@ export function budgetScenarios(input = {}) {
     input.days === undefined ? 1 : input.days, 'invalid_days', 1, 366);
   const people = bsCheckedCount(
     input.people === undefined ? 1 : input.people, 'invalid_people', 1, 12);
+  // Optional: requested meal slots, for per-meal splits. Absent means no
+  // per-meal figures (null), never an invented meal count.
+  const meals = input.meals === undefined
+    ? null
+    : bsCheckedCount(input.meals, 'invalid_meals', 1, bsMaxMeals);
   // Optional: how much of the budget the user wants left unspent after the
   // fictional plan. Absent means no target is analysed (null in the result),
   // never an invented default; an explicit null is invalid like days: null.
@@ -244,12 +279,9 @@ export function budgetScenarios(input = {}) {
 
   // Utilization in basis points (10000 = 100.00%) stays integer-exact.
   // A zero budget has no meaningful percentage: null, never Infinity/NaN.
-  const utilizationBasisPoints = budgetPiasters > 0
-    ? Math.round((totalPiasters * 10_000) / budgetPiasters)
-    : null;
-  const utilizationExact = budgetPiasters > 0
-    ? (totalPiasters * 10_000) % budgetPiasters === 0
-    : null;
+  const utilization = bsUtilization(totalPiasters, budgetPiasters);
+  const utilizationBasisPoints = utilization.basisPoints;
+  const utilizationExact = utilization.exact;
 
   const scenarios = deltasPercent.map((deltaPercent) => {
     const numerator = budgetPiasters * (100 + deltaPercent);
@@ -274,6 +306,9 @@ export function budgetScenarios(input = {}) {
       gapPiasters: compared.gapPiasters,
       differencePiasters: compared.differencePiasters,
       differenceFromCurrentPiasters: scenarioBudget - budgetPiasters,
+      utilizationBasisPoints:
+        bsUtilization(totalPiasters, scenarioBudget).basisPoints,
+      utilizationExact: bsUtilization(totalPiasters, scenarioBudget).exact,
       budgetPerDay: compared.budgetPerDay,
       remainingPerDay: compared.remainingPerDay,
       gapPerDay: compared.gapPerDay,
@@ -326,6 +361,9 @@ export function budgetScenarios(input = {}) {
         gapPiasters: compared.gapPiasters,
         differencePiasters: compared.differencePiasters,
         differenceFromCurrentPiasters: tierBudget - budgetPiasters,
+        utilizationBasisPoints:
+          bsUtilization(totalPiasters, tierBudget).basisPoints,
+        utilizationExact: bsUtilization(totalPiasters, tierBudget).exact,
         budgetPerDay: compared.budgetPerDay,
         remainingPerDay: compared.remainingPerDay,
         gapPerDay: compared.gapPerDay,
@@ -380,6 +418,21 @@ export function budgetScenarios(input = {}) {
   const maxCutExact = budgetPiasters > 0
     ? (current.remainingPiasters * 10_000) % budgetPiasters === 0
     : null;
+  // Whole-percent break-even, matching the scenario engine exactly:
+  // scenario budgets round to the nearest piaster (halves up), so a delta
+  // p covers iff budget*(100+p) >= 100*total - 50. This is the smallest
+  // integer rise / largest integer cut whose *scenario* still covers;
+  // the basis-point figures above remain the exact-arithmetic version.
+  // A zero budget cannot be scaled to cover a priced plan: null.
+  const bsCoveringDeltaFloor = budgetPiasters > 0
+    ? Math.ceil((totalPiasters * 100 - 50) / budgetPiasters) - 100
+    : null;
+  const increaseNeededPercent = current.status !== 'over_budget'
+    ? 0
+    : bsCoveringDeltaFloor;
+  const maxCutPercent = budgetPiasters > 0
+    ? Math.max(0, Math.min(100, -bsCoveringDeltaFloor))
+    : null;
   let headroomLabels;
   if (current.status === 'over_budget' && budgetPiasters === 0) {
     headroomLabels = {
@@ -393,11 +446,18 @@ export function budgetScenarios(input = {}) {
       ar: 'الميزانية محتاجة تزيد على الأقل '
         + (increaseNeededExact ? '' : 'تقريبًا ')
         + bsPercent(increaseNeededBasisPoints)
-        + '٪ عشان تغطي إجمالي الخطة الافتراضي',
+        + '٪ عشان تغطي إجمالي الخطة الافتراضي'
+        + '؛ وأصغر سيناريو ميزانية بنسبة صحيحة يغطي هو +'
+        + increaseNeededPercent + '٪'
+        + (increaseNeededPercent <= 200 ? '' : ' (بره نطاق سيناريوهات +200٪)'),
       en: 'Budget must rise by at least '
         + (increaseNeededExact ? '' : 'approx. ')
         + bsPercent(increaseNeededBasisPoints)
-        + '% to cover the fictional plan total',
+        + '% to cover the fictional plan total'
+        + '; the smallest whole-percent budget scenario that covers is +'
+        + increaseNeededPercent + '%'
+        + (increaseNeededPercent <= 200
+          ? '' : ' (beyond the +200% scenario range)'),
     };
   } else if (budgetPiasters === 0) {
     headroomLabels = {
@@ -409,11 +469,15 @@ export function budgetScenarios(input = {}) {
       ar: 'الميزانية ممكن تقل لحد '
         + (maxCutExact ? '' : 'تقريبًا ')
         + bsPercent(maxCutBasisPoints)
-        + '٪ ولسه تغطي إجمالي الخطة الافتراضي',
+        + '٪ ولسه تغطي إجمالي الخطة الافتراضي'
+        + '؛ وأكبر سيناريو خفض بنسبة صحيحة يفضل مغطي هو '
+        + (maxCutPercent === 0 ? '0٪' : '-' + maxCutPercent + '٪'),
       en: 'Budget could fall by up to '
         + (maxCutExact ? '' : 'approx. ')
         + bsPercent(maxCutBasisPoints)
-        + '% and still cover the fictional plan total',
+        + '% and still cover the fictional plan total'
+        + '; the largest whole-percent cut scenario that still covers is '
+        + (maxCutPercent === 0 ? '0%' : '-' + maxCutPercent + '%'),
     };
   }
   const headroom = {
@@ -427,6 +491,12 @@ export function budgetScenarios(input = {}) {
     increaseNeededExact,
     maxCutBasisPoints,
     maxCutExact,
+    increaseNeededPercent,
+    // Scenario deltas are capped at +200%; a larger break-even rise is
+    // reported honestly instead of pretending a scenario can show it.
+    increaseNeededPercentWithinDeltaRange: increaseNeededPercent === null
+      ? null : increaseNeededPercent <= 200,
+    maxCutPercent,
     labels: headroomLabels,
   };
 
@@ -442,9 +512,14 @@ export function budgetScenarios(input = {}) {
       remainingPiasters: compared.remainingPiasters,
       gapPiasters: compared.gapPiasters,
       differencePiasters: compared.differencePiasters,
+      utilizationBasisPoints:
+        bsUtilization(totalPiasters, edgeBudgetPiasters).basisPoints,
+      utilizationExact:
+        bsUtilization(totalPiasters, edgeBudgetPiasters).exact,
       budgetPerDay: compared.budgetPerDay,
       remainingPerDay: compared.remainingPerDay,
       gapPerDay: compared.gapPerDay,
+      ...bsSavingsVerdict(compared.differencePiasters, savingsTargetPiasters),
       labels: {
         ar: 'ميزانية حدّية ' + bsMoney(edgeBudgetPiasters) + ' ج.م ('
           + descriptorAr + ') — ' + compared.coverage.ar
@@ -546,6 +621,33 @@ export function budgetScenarios(input = {}) {
         + ', ' + bsMoney(planSchedule.basePiasters) + ' EGP on the rest',
     };
 
+  // Full days the budget covers at the plan's average daily rate
+  // (total/days as an exact rational): floor(budget*days/total). A zero
+  // total has no daily rate, so the count is null, never Infinity.
+  const coverageDays = totalPiasters === 0
+    ? {fullDaysCovered: null, exact: null}
+    : {
+      fullDaysCovered: Math.floor((budgetPiasters * days) / totalPiasters),
+      exact: (budgetPiasters * days) % totalPiasters === 0,
+    };
+  const coverageDaysLabels = totalPiasters === 0
+    ? {
+      ar: 'إجمالي الخطة الافتراضي صفر؛ مفيش معدل يومي يتحسب منه أيام تغطية',
+      en: 'Fictional plan total is zero; there is no daily rate to count covered days from',
+    }
+    : {
+      ar: 'بمعدل إجمالي الخطة الافتراضي اليومي المتوسط، الميزانية تغطي '
+        + coverageDays.fullDaysCovered + ' يوم كامل (الخطة على '
+        + bsDaysAr(days) + ')',
+      en: "At the fictional plan total's average daily rate, the budget covers "
+        + coverageDays.fullDaysCovered + ' full '
+        + (coverageDays.fullDaysCovered === 1 ? 'day' : 'days')
+        + ' (plan spans ' + bsDaysEn(days) + ')',
+    };
+
+  const planPerPerson = bsSplit(totalPiasters, people);
+  const planPerMeal = meals === null ? null : bsSplit(totalPiasters, meals);
+
   return {
     syntheticOnly: true,
     fictionalPrices: true,
@@ -553,7 +655,9 @@ export function budgetScenarios(input = {}) {
     budgetPiasters,
     days,
     people,
+    meals,
     status: current.status,
+    coversPlan: current.status !== 'over_budget',
     remainingPiasters: current.remainingPiasters,
     gapPiasters: current.gapPiasters,
     differencePiasters: current.differencePiasters,
@@ -591,6 +695,23 @@ export function budgetScenarios(input = {}) {
         budget: bsRate(budgetPiasters, 30, days),
       },
     },
+    // Whole-period per-person splits (perDay.planTotalPerPerson is the
+    // per-person-per-day figure despite its legacy name).
+    perPerson: {
+      planTotal: planPerPerson,
+      budget: bsSplit(budgetPiasters, people),
+      remaining: bsSplit(current.remainingPiasters, people),
+      gap: bsSplit(current.gapPiasters, people),
+    },
+    perMeal: meals === null ? null : {
+      planTotal: planPerMeal,
+      budget: bsSplit(budgetPiasters, meals),
+      remaining: bsSplit(current.remainingPiasters, meals),
+      gap: bsSplit(current.gapPiasters, meals),
+      planTotalPerPersonMeal: bsSplit(totalPiasters, people * meals),
+      budgetPerPersonMeal: bsSplit(budgetPiasters, people * meals),
+    },
+    coverageDays,
     headroom,
     edges,
     savingsTarget,
@@ -625,6 +746,26 @@ export function budgetScenarios(input = {}) {
           + bsMoney(planPerPersonPerDay.piasters) + ' EGP.',
       },
       schedule: scheduleLabels,
+      perPerson: {
+        ar: 'إجمالي الخطة الافتراضي للفرد '
+          + (planPerPerson.exact ? '' : 'تقريبًا ')
+          + bsMoney(planPerPerson.piasters) + ' ج.م على كل الخطة (عدد الأفراد '
+          + people + ')',
+        en: 'Fictional plan total per person '
+          + (planPerPerson.exact ? '' : 'approx. ')
+          + bsMoney(planPerPerson.piasters) + ' EGP for the whole plan ('
+          + people + (people === 1 ? ' person' : ' people') + ')',
+      },
+      perMeal: meals === null ? null : {
+        ar: 'إجمالي الخطة الافتراضي للوجبة '
+          + (planPerMeal.exact ? '' : 'تقريبًا ')
+          + bsMoney(planPerMeal.piasters) + ' ج.م (عدد الوجبات ' + meals + ')',
+        en: 'Fictional plan total per meal '
+          + (planPerMeal.exact ? '' : 'approx. ')
+          + bsMoney(planPerMeal.piasters) + ' EGP (' + meals
+          + (meals === 1 ? ' meal' : ' meals') + ')',
+      },
+      coverageDays: coverageDaysLabels,
       savingsTarget: savingsTarget === null ? null : savingsTarget.labels,
     },
   };

@@ -161,6 +161,41 @@ to keep this branch always up to date on GitHub with a clear status note.
     download/Excel rendering, print preview, SW lifecycle (no
     browser/renderer on this VM).
 
+11. Round 7 (Ahmed: max workers, own improvements, push incrementally;
+    9 parallel lanes A–I integrated by coordinator, cross-reviewed):
+    A engine allergy-token fail-open closed (separator/tashkeel/soft-hyphen
+    variants, punctuation compounds reject stable codes), dislike-vs-hyphen
+    id, deterministic exclusion priority, -0/round-to-zero guards,
+    branch-and-bound two-store split (30-ingredient model now proves
+    minimum under node cap); B catalog 36 total (35 mains/1 light, +4
+    drafts existing ingredients only, one no-equipment/no-unknown-allergen
+    main), closed-vocabulary allergy/equipment preferences, chicken 74°C /
+    oven-temp step gates; C share/CSV 3500-cap with many stores, safe-integer
+    arithmetic (no false equations), store-mismatch notes, sanitization of
+    invisible/tag chars, real calendar dates, BCP-47 Arabic tags; D CSS
+    recipe 2-col grid ≥44em, hover/active (fine-pointer only), progress
+    identity, reduced-motion guard, safe-area insets (+viewport-fit=cover
+    wired), contrasts measured AA; E SW v5 runtime-store poisoning guards
+    (content-type/header/size), force-cache/only-if-cached, Accept-Language
+    offline fallback AR/EN, skipWaiting/claim resilience, manifest icons
+    still []; F scenarios per-meal (wired requestedSlots), per-person,
+    break-even %, coverage days, utilization; cost splits integer-exact
+    (float mis-rounding at safe-integer magnitudes fixed); G planner
+    stale-pantry-lot block with exits, selected-but-ineligible count,
+    Enter-on-checkbox/select guard, dataset-switch name refresh, choices
+    still never persisted; H build-demo import verification + --check
+    drift report, dom-snapshot CSV/phrase/precache/drift gates; I fixtures
+    catalog identity sync — declared allergy now really excludes in priced
+    demo (any allergy → no_feasible_menu there, matching unknown-allergen
+    policy; expanded catalog keeps eligible mains), varied fictional
+    stores, load-time validation, JSON cases 11→15 fictional-labelled.
+    Coordinator wiring: counts 32→36/31→35 everywhere, SW v4→v5 + pins,
+    catalog-adapter token/dislike mirror of engine, perMeal label shown.
+    Demo regenerated 359,755 bytes. `npm test` **369/369** (note: /tmp
+    ENOSPC on VM caused false failures until TMPDIR moved to workspace);
+    dom-snapshot CHECKS PASSED (text, not screenshot). Still not proven:
+    real screenshots, print preview, real-browser CSV, SW lifecycle.
+
 ## Remains / next steps (in order)
 1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new
    shopping actions + pending two-column layout; fix anything it shows.

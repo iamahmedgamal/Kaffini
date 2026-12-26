@@ -21,20 +21,33 @@ over a bounded fictional fixture — or says honestly why it cannot
 deployed or launched. Current status and handoff notes live in
 [HANDOFF.md](HANDOFF.md).
 
-## Current state (round 6 complete on `muse/working`)
+## Current state (round 7 complete on `muse/working`)
 
-- `npm test`: **283/283 pass** (228 at round 5 + 55 round-6 lane tests) (deterministic Node unit/invariant suite,
+- `npm test`: **369/369 pass** (283 at round 6 + 86 round-7 lane/coordinator tests) (deterministic Node unit/invariant suite,
   no dependencies, no network).
 - Default fictional example: 180.00 EGP budget → **158.00 EGP fictional
   minimum**, 4/4 requested meals; a 1.00 EGP budget returns the same 4/4
   plan with an exact 157.00 EGP gap. Unknown prices return
   `no_priced_plan`, never fabricated zeros.
-- **Standalone demo repaired (round 5):** the tracked demo previously did
-  not parse (module private names collided in one script scope).
-  `scripts/build-demo.mjs` now scopes each module, lifts only its exports,
-  parse-checks before writing, and the tracked `meal-budget-demo.html`
-  was regenerated from source in round 5 (282,513 bytes).
-- **Not proven:** fresh screenshots / print preview of the round-2/3/4/5 UI, and real service-worker install/offline lifecycle.
+- **Standalone demo repaired (round 5), regenerated every round since:**
+  the tracked demo previously did not parse (module private names
+  collided in one script scope). `scripts/build-demo.mjs` now scopes
+  each module, lifts only its exports, verifies every import against the
+  bundle list (target bundled earlier, imported names really exported),
+  parse-checks before writing, and refuses a bundle that lost its
+  fictional-data labels. The tracked `meal-budget-demo.html` was
+  regenerated from source at round 7 (359,755 bytes, zero
+  `serviceWorker` references); `node scripts/build-demo.mjs --check`
+  is the drift gate and reports sizes/hashes/first differing line.
+- **CSV export is wired into the UI (round 6):** plan and shopping-list
+  download buttons (fictional-labelled in AR and EN) download the
+  round-5 pure CSV builders as a local file — UTF-8 BOM, CRLF, the
+  fictional `price_basis` disclaimer on every data row, fictional
+  filenames, formula-injection sanitisation, row/char caps. Nothing is
+  uploaded; download failures are surfaced, not swallowed.
+- **Not proven:** fresh screenshots / print preview of the
+  round-2/3/4/5/6/7 UI, real-browser CSV download / spreadsheet rendering,
+  and real service-worker install/offline lifecycle.
   The authoring VM has no renderer (headless Chromium is policy-blocked,
   no Playwright), so visual proof is still owed from a real browser/device
   (see *Browser suites* below). `scripts/dom-snapshot.mjs` produces text
@@ -49,6 +62,33 @@ forced-colors, ≥48px targets), PWA manifest + offline service worker
 catalog/fixtures validation hardening, WhatsApp-friendly share text with
 reconciliation and length caps, docs/DOM-snapshot evidence refresh.
 
+Round 5 (8 lanes): engine property/fuzz hardening, catalog draft/safety
+marking and recipe search/filter (Arabic-normalised, never deselects),
+CSS polish with measured contrasts, share CSV export builders, service
+worker v3 allowlist-only runtime cache, standalone-demo module-scoping
+fix, scenario/cost-breakdown detail. 228/228 tests.
+
+Round 6 (6 lanes): CSV export wired into the UI (above); planner flows
+(Enter advances/adds, pantry draft/expired-lot guards, per-field
+validation, Arabic-Indic digit input, no-feasible exits); engine/catalog
+fail-open hardening (plain-data snapshots, stable error codes); a11y/i18n
+(lang-toggle voice, localized meta/title, RTL offline fallback, progress
+`aria-valuetext`); print/share (fictional print header on every result
+tab, `beforeprint` opens details and restores after, tick state prints,
+fictional share titles); catalog browse («المختارة بس» selected-only chip
+with count, honest empty state, hidden-selected count, live meal counts,
+ingredient previews). 283/283 tests; demo regenerated (310,569 bytes).
+
+Round 7 (9 lanes): engine allergy-token fail-open closed + branch-and-bound
+split search; catalog 36 total (35 mains + 1 light) with closed-vocabulary
+preferences; share/CSV cap/arithmetic/sanitization hardening; CSS recipe
+grid/hover/progress/reduced-motion; SW v5 runtime-store poisoning guards +
+Accept-Language offline fallback; scenarios per-meal/coverage/break-even +
+integer-exact cost splits; planner stale-lot/ineligible-selected guards;
+build-demo import verification + snapshot CSV/drift gates; fixtures catalog
+identity sync (allergy exclusion now real in the priced demo). 369/369
+tests; demo regenerated (359,755 bytes).
+
 ## Features on this branch
 
 - **Guided wizard (AR/EN, RTL/LTR):** three keyboard-operable steps —
@@ -56,6 +96,9 @@ reconciliation and length caps, docs/DOM-snapshot evidence refresh.
   equipment, declared allergies, disliked ingredients and recipe scope;
   explicitly confirmed dated pantry lots (add/remove, up to 60, draft lots
   must be added or cleared, never silently omitted) and final review.
+  Enter advances/adds instead of dead-ending, numeric fields accept
+  Arabic-Indic digits (١٨٠) as well as Latin digits, and validation is
+  per-field with the first invalid field focused.
   Cairo is only a fictional data example; Giza, Alexandria and Other are
   intentionally unsupported with **no substitution** of Cairo prices.
   Store A/B are fictional preferences; selecting one disables split
@@ -70,8 +113,8 @@ reconciliation and length caps, docs/DOM-snapshot evidence refresh.
 - **Two data modes, never mixed:**
   - *Original fictional priced example:* 7 synthetic recipes, 2 fictional
     stores, fictional prices/stock/dates.
-  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 32
-    original bilingual recipe drafts (31 main-meal candidates + 1 light
+  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 36
+    original bilingual recipe drafts (35 main-meal candidates + 1 light
     dish explicitly unavailable as a full meal) over 33 ingredients;
     `src/catalog-data.mjs` is its generated, test-verified mirror for
     offline use. The user explicitly selects 1–12 eligible main recipes;
@@ -82,7 +125,11 @@ reconciliation and length caps, docs/DOM-snapshot evidence refresh.
     shopping is required the result is not-computable; only a fully
     pantry-covered selection can legitimately cost zero. Catalog structure
     is validated before use (duplicate ids, servings, quantities and
-    derived allergen fields; stable `catalog_invalid` errors).
+    derived allergen fields; stable `catalog_invalid` errors). Browsing
+    (rounds 5–6): name/ingredient search with Arabic normalisation, meal
+    filter, a «المختارة بس» selected-only chip with count (session-only,
+    filtering never deselects), hidden-selected count, live meal counts,
+    ingredient previews and an honest empty state.
 - **Result workspace:** four views — meal plan, shopping receipt, pantry,
   settings — as a keyboard tablist (arrows/Home/End, RTL-aware,
   `aria-controls`/`aria-labelledby`). Retained choices can be edited or the
@@ -95,12 +142,16 @@ reconciliation and length caps, docs/DOM-snapshot evidence refresh.
   subtotal/delivery/total, non-additive order-minimum note, tick-off
   checkmarks with a live count, picked-progress bar, "show only not ticked
   yet" toggle and clear-ticks. Ticking never changes cost. Actions:
-  copy list, native share (only when the browser offers it) and print
-  receipt. The printed receipt is complete even under the remaining-only
-  filter, carries a fictional-price warning header, and print CSS forces a
-  light palette so a dark theme never prints cream-on-white.
+  copy list, native share (only when the browser offers it), download
+  shopping-list CSV (fictional prices) and print receipt. The printed
+  receipt is complete even under the remaining-only filter, carries a
+  fictional-price warning header (hoisted to every result tab in round 6;
+  `beforeprint` opens collapsed details and restores them after, and tick
+  state prints), and print CSS forces a light palette so a dark theme
+  never prints cream-on-white.
 - **Shareable meal plan:** copy/native-share of the plan itself
-  (`src/share-plan.mjs`). Shared/copied text always carries the
+  (`src/share-plan.mjs`), plus a download-plan-CSV (fictional prices)
+  button. Shared/copied text always carries the
   fictional-price disclaimer (and, for the plan, the
   not-a-nutrition-plan line), per-store subtotal/delivery and the exact
   total, each labelled fictional in AR and EN; non-integer or negative
@@ -112,12 +163,14 @@ reconciliation and length caps, docs/DOM-snapshot evidence refresh.
   (`kaffini-appearance`) and language (`kaffini-lang`) persist in
   `localStorage`; planner choices live in ephemeral session memory — no
   account, no data transmission.
-- **Accessibility (rounds 3–4):** control borders ≥3:1 in both themes
+- **Accessibility (rounds 3–6):** control borders ≥3:1 in both themes
   (`--control-line`), visible focus rings including ledger buttons,
   validation sets `aria-invalid` and focuses the first invalid field,
   human dates in `aria-label`s, warning state readable without background
   colour, `prefers-reduced-motion` respected, skip link, 320px / 200%
-  type and forced-colors handling, ≥48px targets. These are static/code
+  type and forced-colors handling, ≥48px targets, lang-toggle voice,
+  localized meta/title, RTL offline fallback, progress `aria-valuetext`.
+  These are static/code
   checks plus earlier browser sampling — a fresh screenshot pass of the
   current UI is still owed (see *Current state*), so they are not claimed
   as device-proven.
@@ -126,10 +179,14 @@ reconciliation and length caps, docs/DOM-snapshot evidence refresh.
   minimum, integer-piaster exact, every label carrying the fictional
   disclaimer in AR and EN. Scenarios never change the entered budget or
   the plan by themselves.
-- **PWA / offline shell (round 4):** `web/manifest.webmanifest` +
-  `web/sw.js` precache the app shell and `src/` modules same-origin when
-  served over http(s); registration is protocol-guarded and stripped from
-  the standalone file, so `file://` never registers a worker.
+- **PWA / offline shell (round 4, hardened rounds 5–6):**
+  `web/manifest.webmanifest` + `web/sw.js` (cache `v5`) precache the app
+  shell and `src/` modules same-origin when served over http(s);
+  runtime caching is allowlist-only (shared/exported/downloaded URLs are
+  never cached) with a bilingual offline fallback; registration is
+  protocol-guarded and stripped from the standalone file, so `file://`
+  never registers a worker. The DOM snapshot gates precache coverage of
+  every module the page imports and the demo bundles.
   **Icons gate:** the manifest deliberately ships `"icons": []` — no icon
   was invented. Until Ahmed approves real 192px and 512px icons (and
   their artwork), browsers will not offer a proper install prompt; do
@@ -146,9 +203,12 @@ reconciliation and length caps, docs/DOM-snapshot evidence refresh.
   and `kaffini-lang` (language). Budget, household, meals, allergies,
   dislikes and pantry lots live in ephemeral in-page memory and are gone
   on reload; they are never transmitted or stored.
-- Sharing/printing is user-initiated only (copy, native share sheet, or
-  print), and the shared/printed text always carries the fictional-data
-  warning. Nothing is sent anywhere by the app itself.
+- Sharing/printing is user-initiated only (copy, native share sheet,
+  print, or CSV download), and the shared/printed text always carries
+  the fictional-data warning (every CSV data row carries it as its
+  `price_basis`). A CSV download is a local file the browser saves on
+  the device — nothing is uploaded, and nothing is sent anywhere by the
+  app itself.
 - `web/index.html` carries `noindex,nofollow`; this is an internal lab,
   not a public site. If persistence of planner choices is ever wanted,
   that is Ahmed's decision first (see *Decisions only Ahmed can make*).
@@ -168,32 +228,42 @@ npm run demo              # loopback-only HTTP on 127.0.0.1:4290
                           # then open http://127.0.0.1:4290/web/
 npm run build:demo        # regenerate meal-budget-demo.html from web/ + src/
 node scripts/build-demo.mjs --check      # fail if the tracked demo has drifted
+node scripts/build-demo.mjs --out /tmp/demo.html   # standalone copy elsewhere
 node scripts/dom-snapshot.mjs            # text evidence to stdout
-node scripts/dom-snapshot.mjs out.txt    # …or to a file (do not commit it)
+node scripts/dom-snapshot.mjs out.txt    # …or to a new file (do not commit it)
 ```
 
 - `meal-budget-demo.html` is the same demo as one self-contained offline
   file (no server, no internet). It is generated by
   `scripts/build-demo.mjs` (modules in dependency order, each wrapped in
-  its own scope with only its exports lifted, import/export syntax
-  stripped, bundle parse-checked, no bundler, no network) and is tracked
+  its own scope with only its exports lifted, imports verified against
+  the bundle list before their syntax is stripped, bundle parse-checked,
+  fictional AR/EN labels and `noindex` required, no bundler, no network;
+  sources are BOM/CRLF-normalized so the output is platform-identical,
+  and `--out` refuses to overwrite an existing repo file) and is tracked
   in git — **regenerate it with `npm run build:demo` after any `web/` or
-  `src/` change**, and gate with `node scripts/build-demo.mjs --check`,
-  so the single file cannot silently drift or break again (see the
-  known-broken note in *Current state*).
+  `src/` change**, and gate with `node scripts/build-demo.mjs --check`
+  (drift reports tracked vs expected sizes, hashes and the first
+  differing line), so the single file cannot silently drift or break
+  again (see the known-broken note in *Current state*).
 - `scripts/dom-snapshot.mjs` exits non-zero if any of its evidence checks
-  fail (missing i18n pair, Arabic leaking into EN or vice versa, duplicate
-  element ids, unexpected engine status, missing fictional disclaimer in
-  share/scenario text, non-deterministic solve), so a green exit is part
-  of the evidence. It prints deterministic **text** evidence: static
-  DOM inventory, resolved AR/EN i18n strings with completeness checks, a
-  static CSS scan (print/focus/theme rules as source text), computed
-  engine states (within budget, over budget, no priced plan, no feasible
-  menu, expanded unpriced catalog), a determinism check, and the AR/EN
-  share texts. It is labelled NOT A SCREENSHOT throughout: layout, colour,
-  spacing, overflow and tap targets are not proven by it. Generated
-  snapshots are report evidence, not tracked artifacts — do not commit
-  them unless a tracked-snapshot pattern is deliberately adopted.
+  fail (missing i18n pair or inline `phrase()` script leak, duplicate
+  dict keys or element ids, CSS/manifest/precache static gates,
+  unexpected engine status, missing fictional disclaimer in any single
+  share/CSV/scenario variant, CSV BOM/CRLF/filename shape, tracked demo
+  drifted from `web/` + `src/`, non-deterministic solve), so a green exit
+  is part of the evidence. It prints deterministic **text** evidence:
+  static DOM inventory, resolved AR/EN i18n strings with completeness
+  checks, a static CSS scan (print/focus/theme rules as source text),
+  PWA manifest/precache coverage, computed engine states (within budget,
+  over budget, no priced plan, no feasible menu, expanded unpriced
+  catalog), a determinism check, the AR/EN share texts, CSV export
+  summaries, and the standalone-demo drift gate. It is labelled NOT A
+  SCREENSHOT throughout: layout, colour, spacing, overflow and tap
+  targets are not proven by it. Generated snapshots are report evidence,
+  not tracked artifacts — do not commit them unless a tracked-snapshot
+  pattern is deliberately adopted; the script refuses to overwrite an
+  existing repo file.
 
 ### Browser suites (need a real Chromium + Playwright)
 
@@ -206,7 +276,7 @@ project downloads nothing for them: start `npm run demo`, set
 to a local Chromium, then e.g. `node test/browser.mjs`. Optional
 `QA_URL` (default `http://127.0.0.1:4290`) and `QA_OUTPUT` (default
 `evidence/`, untracked) override the target and screenshot directory.
-These suites passed at earlier checkpoints; the round-2/3/4/5 UI still owes a
+These suites passed at earlier checkpoints; the round-2/3/4/5/6/7 UI still owes a
 fresh screenshot pass (see *Current state*).
 
 ## Calculation contract
@@ -266,14 +336,14 @@ fresh screenshot pass (see *Current state*).
 | `src/fixtures.mjs` | Fictional priced example (7 recipes, 2 fictional stores) |
 | `src/catalog-adapter.mjs` | Catalog validation, eligibility, explicit scope |
 | `src/catalog-data.mjs` | Generated mirror of `data/recipes.json` (offline) |
-| `src/share-list.mjs` / `src/share-plan.mjs` | Pure AR/EN share-text builders |
+| `src/share-list.mjs` / `src/share-plan.mjs` | Pure AR/EN share-text + CSV export builders (fictional disclaimer on every row) |
 | `src/cost-breakdown.mjs` | Derived per-person/per-meal splits |
 | `src/budget-scenarios.mjs` | Fictional-labelled what-if budget tiers |
 | `web/` | Wizard + result workspace (`index.html`, `app.mjs`, `style.css`, `manifest.webmanifest`, `sw.js`) |
-| `data/recipes.json` | 32 original unpriced recipe drafts, 33 ingredients |
+| `data/recipes.json` | 36 original unpriced recipe drafts, 33 ingredients |
 | `data/synthetic-fixtures.json` | Synthetic fixture cases used by tests |
-| `scripts/build-demo.mjs` | Regenerates the standalone offline demo (`--check` = drift gate) |
-| `scripts/dom-snapshot.mjs` | Text evidence (NOT a screenshot) |
+| `scripts/build-demo.mjs` | Regenerates the standalone offline demo (`--check` = drift gate with first-difference report, `--out` = copy elsewhere) |
+| `scripts/dom-snapshot.mjs` | Text evidence with exit-code checks (NOT a screenshot) |
 | `test/*.test.mjs` | Deterministic tests run by `npm test` (count above) |
 | `test/*browser*.mjs` | Chromium/Playwright suites (manual, see above) |
 | `meal-budget-demo.html` | Generated standalone demo (tracked) |
@@ -285,9 +355,10 @@ Each step is blocked until its gate is met; fictional fixtures must never
 be substituted into real results at any step.
 
 1. **Visual proof gate:** fresh screenshot pass (AR/EN, 320/390/1440,
-   light/dark, 130% type) of the current UI plus print preview, run where
+   light/dark, 130% type) of the current UI plus print preview and a
+   real-browser CSV download/spreadsheet check, run where
    Chromium+Playwright exist; fix anything it shows. Until then the
-   round-2/3/4 visuals are unproven, whatever the text evidence says.
+   round-2/3/4/5/6 visuals are unproven, whatever the text evidence says.
 2. **Real data gate:** normalize actual Egyptian store catalogs only from
    authorized, verifiable SKU, pack size, currency/piaster amount,
    location, timestamp, expiry, inventory and order-minimum/delivery
@@ -360,3 +431,16 @@ included; no unapproved package/domain rename.
   WhatsApp-friendly share text, docs/DOM-snapshot refresh. 144/144 tests.
   Screenshots, print preview and real SW install/offline lifecycle still
   unproven.
+- **Round 5** (`d1b4f2f`): engine property/fuzz hardening, catalog
+  draft/safety marking + recipe search/filter, CSS polish (measured AA
+  contrasts), share CSV export builders (disclaimer on every row,
+  fictional filenames — not yet wired into the UI), SW v3 allowlist-only
+  runtime cache, standalone demo repaired by module scoping and
+  regenerated (282,513 bytes), scenario/cost-breakdown detail. 228/228
+  tests. Screenshots/print/SW lifecycle still unproven.
+- **Round 6** (`279104d`): CSV export wired into the UI (plan + shopping
+  download buttons, fictional-labelled, SW v4), planner flows, engine/
+  catalog fail-open hardening, a11y/i18n, print/share fictional headers,
+  catalog browse. 283/283 tests, demo regenerated (310,569 bytes).
+  Screenshots, real-browser CSV download, print preview and SW lifecycle
+  still unproven.

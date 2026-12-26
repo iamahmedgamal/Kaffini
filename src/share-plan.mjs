@@ -14,11 +14,23 @@
 // follows the same rules for spreadsheet files.
 export const SHARE_PLAN_MAX_CHARS = 3500;
 
-const planValidMoney = p => Number.isInteger(p) && p >= 0;
+// Safe integers only: an unsafe integer (or 1e21) cannot be stated
+// exactly, and float arithmetic on it can print a false reconciliation.
+const planValidMoney = p => Number.isSafeInteger(p) && p >= 0;
+const planValidCount = n => Number.isSafeInteger(n) && n > 0;
+// Accept BCP-47-ish Arabic tags ('ar-EG', 'AR'), not only bare 'ar', so
+// the disclaimer never silently switches language on a locale tag.
+const planIsAr = lang => typeof lang === 'string' && /^ar(?:[-_]|$)/i.test(lang.trim());
 
 function planClean(value, max = 80) {
-  const text = String(value ?? '')
-    .replace(/[\u0000-\u001F\u007F-\u009F\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' ')
+  // Bound the work before sanitizing: a hostile label must not make the
+  // cleaner scan megabytes only to keep 80 characters. Invisible and
+  // tag/variation characters are stripped alongside bidi controls, and
+  // lone surrogates (including one created by the bound) never survive.
+  const raw = String(value ?? '');
+  const text = (raw.length > 4096 ? raw.slice(0, 4096) : raw)
+    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0F\uFEFF\uFFF9-\uFFFB\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu, ' ')
+    .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, (m, pair) => pair ?? ' ')
     .replace(/[*_~`]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -31,13 +43,25 @@ function planClean(value, max = 80) {
 function planLabel(fn, id, max) {
   let value;
   try { value = typeof fn === 'function' ? fn(id) : undefined; } catch { value = undefined; }
-  return planClean(value ?? id, max) || planClean(id, max);
+  return planClean(value ?? id, max) || planClean(id, max) || '—';
 }
 
 function planMoney(moneyOf, piasters) {
   let value;
   try { value = typeof moneyOf === 'function' ? moneyOf(piasters) : undefined; } catch { value = undefined; }
-  return planClean(value ?? piasters, 40);
+  // A formatter returning blank/markdown-only text must not leave a
+  // total with no figure: fall back to the exact piasters.
+  return planClean(value ?? piasters, 40) || String(piasters);
+}
+
+// A real calendar date only: 2026-02-31 and 2026-99-99 are not plan
+// dates, however ISO-shaped they look. Leap years are Gregorian.
+function planValidIsoDate(date) {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(date);
+  if (!match) return false;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  return day <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
 }
 
 // Arabic counted nouns: 1 / 2 / 3-10 / 11+ take different forms.
@@ -47,37 +71,43 @@ function planArCount(n, one, two, few, many) {
   return n + ' ' + (n >= 3 && n <= 10 ? few : many);
 }
 
-function planFit(head, body, tail, ar) {
+// body is a prefix of the full body (built lazily, see below) and
+// bodyNonEmptyTotal is the non-empty line count of the whole body, so
+// the omitted count stays exact without materializing every line.
+function planFit(head, body, tail, ar, bodyNonEmptyTotal = null) {
+  const prefix = [0];
+  const prefixNonEmpty = [0];
+  for (const line of body) {
+    prefix.push(prefix[prefix.length - 1] + line.length);
+    prefixNonEmpty.push(prefixNonEmpty[prefixNonEmpty.length - 1] + (line.trim() ? 1 : 0));
+  }
+  const totalNonEmpty = bodyNonEmptyTotal ?? prefixNonEmpty[body.length];
+  const omittedAt = kept => totalNonEmpty - prefixNonEmpty[kept];
   const full = [...head, ...body, ...tail].join('\n').trimEnd();
-  if (full.length <= SHARE_PLAN_MAX_CHARS) return full;
+  if (omittedAt(body.length) === 0 && full.length <= SHARE_PLAN_MAX_CHARS) return full;
   const note = omitted => ar
     ? '…اتحذف ' + planArCount(omitted, 'سطر واحد', 'سطران', 'أسطر', 'سطرًا') + ' عشان طول الرسالة.'
     : '…' + omitted + (omitted === 1 ? ' line' : ' lines') + ' omitted to keep the message short.';
-  // Largest kept prefix that fits, found by length arithmetic (prefix sums
-  // + suffix non-empty counts) instead of re-joining the text per dropped
-  // line: a huge list must not turn truncation into quadratic string work.
-  // The note sits after the kept lines, so the joined text never ends in
-  // whitespace here and the computed length is exact.
-  const fixed = head.reduce((s, l) => s + l.length, 0)
-    + tail.reduce((s, l) => s + l.length, 0);
-  const prefix = [0];
-  for (const line of body) prefix.push(prefix[prefix.length - 1] + line.length);
-  const suffixNonEmpty = new Array(body.length + 1).fill(0);
-  for (let i = body.length - 1; i >= 0; i--)
-    suffixNonEmpty[i] = suffixNonEmpty[i + 1] + (body[i].trim() ? 1 : 0);
-  for (let kept = body.length - 1; kept >= 0; kept--) {
+  // Largest kept prefix that fits, found by length arithmetic (prefix
+  // sums) instead of re-joining the text per dropped line: a huge plan
+  // must not turn truncation into quadratic string work. The note sits
+  // after the kept lines, so the joined text never ends in whitespace
+  // here and the computed length is exact.
+  const fixed = head.reduce((sum, l) => sum + l.length, 0)
+    + tail.reduce((sum, l) => sum + l.length, 0);
+  for (let kept = body.length; kept >= 0; kept--) {
     const lines = head.length + kept + 1 + tail.length;
     const length = fixed + prefix[kept]
-      + note(Math.max(suffixNonEmpty[kept], 1)).length + lines - 1;
+      + note(Math.max(omittedAt(kept), 1)).length + lines - 1;
     if (length <= SHARE_PLAN_MAX_CHARS)
       return [...head, ...body.slice(0, kept),
-        note(Math.max(suffixNonEmpty[kept], 1)), ...tail].join('\n').trimEnd();
+        note(Math.max(omittedAt(kept), 1)), ...tail].join('\n').trimEnd();
   }
-  return [...head, note(Math.max(suffixNonEmpty[0], 1)), ...tail].join('\n').trimEnd();
+  return [...head, note(Math.max(omittedAt(0), 1)), ...tail].join('\n').trimEnd();
 }
 
 export function buildMealPlanText({plan = [], totalPiasters = null, budgetPiasters = null, people = null, asOf = '', lang = 'ar', nameOf, mealOf, dayOf, moneyOf} = {}) {
-  const ar = lang === 'ar';
+  const ar = planIsAr(lang);
   const slots = (Array.isArray(plan) ? plan : []).filter(s => s && typeof s === 'object');
 
   const head = [
@@ -89,55 +119,84 @@ export function buildMealPlanText({plan = [], totalPiasters = null, budgetPiaste
   const fixtureDate = planClean(asOf, 40);
   if (fixtureDate) head.push((ar ? 'تاريخ المثال: ' : 'Fixture date: ') + fixtureDate);
 
+  // Numeric pass only: distinct cleaned dates for the header and the
+  // exact non-empty body-line total the truncation note needs. Grouping
+  // is by cleaned date, so '2026-12-26 ' and '2026-12-26' are one day
+  // with one header, and the range only ever names real calendar dates.
+  const distinctDates = new Set();
+  let bodyNonEmptyTotal = 1; // separator line, or the no-plan note
   if (slots.length) {
-    const dates = [...new Set(slots.map(s => planClean(s.date, 40)).filter(Boolean))];
-    const isoDates = dates.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    let prev = null;
+    for (const slot of slots) {
+      const date = planClean(slot.date, 40);
+      if (date) distinctDates.add(date);
+      if (date !== prev) { bodyNonEmptyTotal++; prev = date; }
+      bodyNonEmptyTotal++;
+    }
+    const isoDates = [...distinctDates].filter(planValidIsoDate).sort();
     const range = isoDates.length > 1
       ? (ar ? 'من ' + isoDates[0] + ' إلى ' + isoDates[isoDates.length - 1]
             : isoDates[0] + ' to ' + isoDates[isoDates.length - 1])
       : '';
-    const dayCount = Math.max(dates.length, 1);
-    const summary = ar
+    // No known date means no day count: '2 meals over 1 day' would
+    // invent a day the plan does not state.
+    const dayCount = distinctDates.size;
+    const summary = (ar
       ? planArCount(slots.length, 'وجبة واحدة', 'وجبتان', 'وجبات', 'وجبة')
-        + ' في ' + planArCount(dayCount, 'يوم واحد', 'يومان', 'أيام', 'يومًا')
+        + (dayCount ? ' في ' + planArCount(dayCount, 'يوم واحد', 'يومان', 'أيام', 'يومًا') : '')
       : slots.length + (slots.length === 1 ? ' meal' : ' meals')
-        + ' over ' + dayCount + (dayCount === 1 ? ' day' : ' days');
+        + (dayCount ? ' over ' + dayCount + (dayCount === 1 ? ' day' : ' days') : ''));
     head.push([range, summary].filter(Boolean).join(' · '));
   }
-  if (Number.isInteger(people) && people > 0)
+  if (planValidCount(people))
     head.push((ar ? 'الأشخاص: ' : 'People: ') + people);
 
+  // Build only the body prefix that can survive the cap: once the built
+  // non-empty characters exceed it, no later line can be kept, so label
+  // callbacks never run for lines that cannot appear.
   const body = [];
+  let bodyChars = 0, stopped = false;
+  const pushBody = line => {
+    body.push(line);
+    if (line.trim()) bodyChars += line.length;
+    if (bodyChars > SHARE_PLAN_MAX_CHARS) stopped = true;
+  };
   if (!slots.length) {
-    body.push('', ar ? 'مفيش خطة وجبات قابلة للحساب.' : 'No computable meal plan.');
+    pushBody('');
+    pushBody(ar ? 'مفيش خطة وجبات قابلة للحساب.' : 'No computable meal plan.');
   } else {
-    body.push('————————');
+    pushBody('————————');
     let prev = null;
     for (const slot of slots) {
-      if (slot.date !== prev) {
-        if (prev !== null) body.push('');
-        body.push('*' + planLabel(dayOf, slot.date, 60) + '*');
-        prev = slot.date;
+      if (stopped) break;
+      const date = planClean(slot.date, 40);
+      if (date !== prev) {
+        if (prev !== null) pushBody('');
+        // An unknown date gets an explicit unknown-day header instead of
+        // silently grouping its meals under the previous day.
+        if (!stopped) pushBody('*' + (date ? planLabel(dayOf, date, 60) : '—') + '*');
+        prev = date;
+        if (stopped) break;
       }
-      const servingsOk = Number.isInteger(slot.servings) && slot.servings > 0;
+      const servingsOk = planValidCount(slot.servings);
       let text = '· ' + planLabel(mealOf, slot.meal, 40) + ': ' + planLabel(nameOf, slot.recipe);
       if (servingsOk)
         text += ' (' + slot.servings + (ar ? ' حصة' : slot.servings === 1 ? ' serving' : ' servings') + ')';
       // Reused servings are a modelled figure: label them, and never print
       // a count that cannot fit inside the servings it claims to be part of.
-      if (Number.isInteger(slot.reusedServings) && slot.reusedServings > 0
+      if (planValidCount(slot.reusedServings)
           && (!servingsOk || slot.reusedServings <= slot.servings)) {
         text += ' — ' + (ar
           ? 'فيها ' + slot.reusedServings + ' حصة من طبخة سابقة (افتراضي)'
           : 'includes ' + slot.reusedServings + ' modeled reused servings');
       }
-      body.push(text);
+      pushBody(text);
     }
   }
 
   const tail = [];
-  // Never print a total/budget that is not an exact non-negative integer
-  // number of piasters (no NaN, no negative invented figures).
+  // Never print a total/budget that is not an exact non-negative
+  // safe-integer number of piasters (no NaN, no negative invented figures).
   const totalOk = planValidMoney(totalPiasters);
   const budgetOk = planValidMoney(budgetPiasters);
   if (totalOk)
@@ -155,11 +214,11 @@ export function buildMealPlanText({plan = [], totalPiasters = null, budgetPiaste
   }
   // Per-person is printed only when it divides exactly; a rounded share
   // would not sum back to the fictional total it claims to split.
-  if (totalOk && Number.isInteger(people) && people > 1 && totalPiasters % people === 0)
+  if (totalOk && planValidCount(people) && people > 1 && totalPiasters % people === 0)
     tail.push((ar ? 'للفرد (افتراضي): ' : 'Per person (fictional): ')
       + planMoney(moneyOf, totalPiasters / people));
   if (tail.length) tail.unshift('————————');
-  return planFit(head, body, tail, ar);
+  return planFit(head, body, tail, ar, bodyNonEmptyTotal);
 }
 
 // ---- CSV export (round 5 lane E) ----
@@ -171,9 +230,10 @@ export function buildMealPlanText({plan = [], totalPiasters = null, budgetPiaste
 // opens correctly in Excel. Cells are sanitized for spreadsheets, not
 // WhatsApp: commas/quotes in a name are preserved and quoted, but
 // control/bidi characters are stripped, whitespace (including newlines)
-// is collapsed so a name cannot forge a row, and a leading = + - @ | % is
-// apostrophe-prefixed so a name or a money string can never execute as a
-// spreadsheet formula. Row types are stable English tokens (meal/
+// is collapsed so a name cannot forge a row, and a leading = + - @ | % ; is
+// apostrophe-prefixed (the ; guards semicolon-delimiter locales) so a
+// name or a money string can never execute as a spreadsheet formula.
+// Row types are stable English tokens (meal/
 // checkout_total/budget/budget_left/over_budget/per_person/note/omitted)
 // in both languages; headers and labels are localized. No per-meal cost
 // exists in the plan data, so meal amount cells stay empty rather than
@@ -189,8 +249,10 @@ export const SHARE_PLAN_CSV_MAX_ROWS = 500;
 export const SHARE_PLAN_CSV_MAX_CHARS = 40000;
 
 function planCsvClean(value, max = 80) {
-  const text = String(value ?? '')
-    .replace(/[\u0000-\u001F\u007F-\u009F\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' ')
+  const raw = String(value ?? '');
+  const text = (raw.length > 4096 ? raw.slice(0, 4096) : raw)
+    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0F\uFEFF\uFFF9-\uFFFB\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu, ' ')
+    .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, (m, pair) => pair ?? ' ')
     .replace(/\s+/g, ' ')
     .trim();
   const chars = Array.from(text);
@@ -206,12 +268,12 @@ function planCsvLabel(fn, id, max) {
 function planCsvMoney(moneyOf, piasters) {
   let value;
   try { value = typeof moneyOf === 'function' ? moneyOf(piasters) : undefined; } catch { value = undefined; }
-  return planCsvClean(value ?? piasters, 40);
+  return planCsvClean(value ?? piasters, 40) || String(piasters);
 }
 
 function planCsvCell(value) {
   let text = String(value ?? '');
-  if (/^[=+\-@|%]/.test(text)) text = "'" + text;
+  if (/^[=+\-@|%;]/.test(text)) text = "'" + text;
   return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
 }
 
@@ -240,12 +302,12 @@ function planCsvFit(header, middle, middleTotal, tail, omittedRowOf) {
 
 export function mealPlanCsvFilename(asOf = '') {
   const date = planCsvClean(asOf, 40);
-  const iso = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date) ? '-' + date : '';
+  const iso = planValidIsoDate(date) ? '-' + date : '';
   return 'kaffini-meal-plan-fictional' + iso + '.csv';
 }
 
 export function buildMealPlanCsv({plan = [], totalPiasters = null, budgetPiasters = null, people = null, asOf = '', lang = 'ar', nameOf, mealOf, dayOf, moneyOf} = {}) {
-  const ar = lang === 'ar';
+  const ar = planIsAr(lang);
   const slots = (Array.isArray(plan) ? plan : []).filter(s => s && typeof s === 'object');
   const fixtureDate = planCsvClean(asOf, 40);
   const basis = (ar
@@ -277,12 +339,13 @@ export function buildMealPlanCsv({plan = [], totalPiasters = null, budgetPiaster
   } else {
     for (const slot of slots) {
       push(() => {
-        const servingsOk = Number.isInteger(slot.servings) && slot.servings > 0;
+        const servingsOk = planValidCount(slot.servings);
         // Same rule as the text share: never export a reused count that
         // cannot fit inside the servings it claims to be part of.
-        const reusedOk = Number.isInteger(slot.reusedServings) && slot.reusedServings >= 0
+        const reusedOk = Number.isSafeInteger(slot.reusedServings) && slot.reusedServings >= 0
           && (!servingsOk || slot.reusedServings <= slot.servings);
-        return ['meal', planCsvClean(slot.date, 40), planCsvLabel(dayOf, slot.date, 60),
+        const date = planCsvClean(slot.date, 40);
+        return ['meal', date, date ? planCsvLabel(dayOf, date, 60) : '',
           planCsvLabel(mealOf, slot.meal, 40), planCsvLabel(nameOf, slot.recipe),
           servingsOk ? slot.servings : '', reusedOk ? slot.reusedServings : '',
           '', '', basis];
@@ -293,7 +356,7 @@ export function buildMealPlanCsv({plan = [], totalPiasters = null, budgetPiaster
   const tail = [];
   const summary = (type, label, piasters) => tail.push(planCsvRow(
     [type, '', '', '', label, '', '', piasters, planCsvMoney(moneyOf, piasters), basis]));
-  if (Number.isInteger(people) && people > 0) {
+  if (planValidCount(people)) {
     tail.push(planCsvRow(['note', '', '', '',
       (ar ? 'الأشخاص: ' : 'People: ') + people, '', '', '', '', basis]));
   }
@@ -311,7 +374,7 @@ export function buildMealPlanCsv({plan = [], totalPiasters = null, budgetPiaster
     else
       summary('over_budget', ar ? 'فوق الميزانية بمقدار (افتراضي)' : 'Over budget by (fictional)', -diff);
   }
-  if (totalOk && Number.isInteger(people) && people > 1 && totalPiasters % people === 0)
+  if (totalOk && planValidCount(people) && people > 1 && totalPiasters % people === 0)
     summary('per_person', ar ? 'للفرد (افتراضي)' : 'Per person (fictional)',
       totalPiasters / people);
   return planCsvFit(header, middle, middleTotal, tail, omittedRowOf);

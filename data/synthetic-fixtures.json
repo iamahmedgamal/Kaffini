@@ -1,6 +1,9 @@
 {
   "schemaVersion": "kaffini-recipe-fixtures-0.1",
   "dataMode": "synthetic_only_no_market_prices",
+  "fictional": true,
+  "priceBasis": "invented_round_numbers_for_tests_not_market_prices",
+  "storeBasis": "synthetic_only_no_real_retailer",
   "cases": [
     {
       "name": "unknown price not computable",
@@ -342,7 +345,7 @@
           {
             "id": "cheese_cucumber",
             "ar": "جبنة بيضا وخيار وعيش",
-            "en": "White cheese and cucumber",
+            "en": "White cheese, cucumber and bread",
             "meals": [
               "breakfast",
               "dinner"
@@ -755,7 +758,7 @@
           {
             "id": "cheese_cucumber",
             "ar": "جبنة بيضا وخيار وعيش",
-            "en": "White cheese and cucumber",
+            "en": "White cheese, cucumber and bread",
             "meals": [
               "breakfast",
               "dinner"
@@ -1213,7 +1216,7 @@
           {
             "id": "cheese_cucumber",
             "ar": "جبنة بيضا وخيار وعيش",
-            "en": "White cheese and cucumber",
+            "en": "White cheese, cucumber and bread",
             "meals": [
               "breakfast",
               "dinner"
@@ -1678,7 +1681,7 @@
           {
             "id": "cheese_cucumber",
             "ar": "جبنة بيضا وخيار وعيش",
-            "en": "White cheese and cucumber",
+            "en": "White cheese, cucumber and bread",
             "meals": [
               "breakfast",
               "dinner"
@@ -2136,7 +2139,7 @@
           {
             "id": "cheese_cucumber",
             "ar": "جبنة بيضا وخيار وعيش",
-            "en": "White cheese and cucumber",
+            "en": "White cheese, cucumber and bread",
             "meals": [
               "breakfast",
               "dinner"
@@ -2601,7 +2604,7 @@
           {
             "id": "cheese_cucumber",
             "ar": "جبنة بيضا وخيار وعيش",
-            "en": "White cheese and cucumber",
+            "en": "White cheese, cucumber and bread",
             "meals": [
               "breakfast",
               "dinner"
@@ -3065,7 +3068,7 @@
           {
             "id": "cheese_cucumber",
             "ar": "جبنة بيضا وخيار وعيش",
-            "en": "White cheese and cucumber",
+            "en": "White cheese, cucumber and bread",
             "meals": [
               "breakfast",
               "dinner"
@@ -3524,7 +3527,7 @@
           {
             "id": "fava_lemon_plate",
             "ar": "فول بليمون وطماطم",
-            "en": "Fava beans with lemon",
+            "en": "Fava beans with lemon and tomato",
             "meals": [
               "breakfast",
               "dinner"
@@ -3576,12 +3579,12 @@
               "ar": [
                 "سخّن الفول المطبوخ مع الميه والكمون لحد ما يسخن كله.",
                 "اهرِس جزء صغير وسيب باقي الحبوب كاملة.",
-                "قدّم مع الطماطم والليمون والزيت والعيش."
+                "قدّم مع الطماطم والليمون والزيت والعيش. تبّل بالملح قبل التقديم."
               ],
               "en": [
                 "Heat the cooked beans with water and cumin until hot throughout.",
                 "Mash a small portion and leave the remaining beans whole.",
-                "Serve with tomato, lemon, oil and bread."
+                "Serve with tomato, lemon, oil and bread. Season with salt before serving."
               ]
             },
             "recipeRole": "main",
@@ -4012,12 +4015,12 @@
               "ar": [
                 "شوّح البصل والفلفل في الزيت.",
                 "ضيف الطماطم وسيبها تتسبك.",
-                "اكسر البيض وغطّي الطاسة لحد البياض والصفار ما يستووا تمامًا، وقدّم بالعيش."
+                "اكسر البيض وغطّي الطاسة لحد البياض والصفار ما يستووا تمامًا، وقدّم بالعيش. تبّل بالملح قبل التقديم."
               ],
               "en": [
                 "Soften onion and pepper in oil.",
                 "Add chopped tomatoes and simmer until thickened.",
-                "Crack in eggs, cover and cook until whites and yolks are fully set; serve with bread."
+                "Crack in eggs, cover and cook until whites and yolks are fully set; serve with bread. Season with salt before serving."
               ]
             },
             "recipeRole": "main",
@@ -4441,13 +4444,13 @@
             "steps": {
               "ar": [
                 "قطّع الفراخ بأدوات منفصلة ونضّفها بعد الاستخدام.",
-                "شوّح البصل والجزر والفراخ، ضيف الأرز والميه.",
-                "غطّي الحلة لحد الأرز يستوي وتأكد أن الفراخ وصلت 74°C داخليًا بترمومتر."
+                "شوّح البصل والجزر والفراخ في الزيت، ضيف الأرز والميه.",
+                "غطّي الحلة لحد الأرز يستوي وتأكد أن الفراخ وصلت 74°C داخليًا بترمومتر. تبّل بالملح قبل التقديم."
               ],
               "en": [
                 "Prepare chicken on separate tools and clean them after use.",
-                "Soften onion and carrot, cook chicken briefly, then add rice and water.",
-                "Cover until rice is tender and chicken reaches 74°C internally, verified with a thermometer."
+                "Soften onion and carrot in oil, cook chicken briefly, then add rice and water.",
+                "Cover until rice is tender and chicken reaches 74°C internally, verified with a thermometer. Season with salt before serving."
               ]
             },
             "recipeRole": "main",
@@ -4820,7 +4823,7 @@
           {
             "id": "cheese_cucumber",
             "ar": "جبنة بيضا وخيار وعيش",
-            "en": "White cheese and cucumber",
+            "en": "White cheese, cucumber and bread",
             "meals": [
               "breakfast",
               "dinner"
@@ -4891,6 +4894,719 @@
       },
       "expected": {
         "status": "no_feasible_menu"
+      }
+    },
+    {
+      "name": "fictional delivery and minimum exact",
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 2,
+        "budgetPiasters": 10000,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 700,
+            "minimumPiasters": 2000,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": 1000,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": "within_budget",
+        "minimumFeasiblePiasters": 2900
+      }
+    },
+    {
+      "name": "stale fictional price not computable",
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 2,
+        "budgetPiasters": 10000,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 0,
+            "minimumPiasters": 0,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": 1000,
+                "stockPacks": 8,
+                "observedOn": "2026-12-20",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-20",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-20",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-20",
+                "validThrough": "2026-12-29"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "classification": "not_computable"
+      }
+    },
+    {
+      "name": "out of stock fictional offer infeasible",
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 2,
+        "budgetPiasters": 10000,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 0,
+            "minimumPiasters": 0,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": 1000,
+                "stockPacks": 0,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "classification": "infeasible"
+      }
+    },
+    {
+      "name": "fictional minimum order blocks checkout",
+      "model": {
+        "asOf": "2026-12-26",
+        "maxPriceAgeDays": 3,
+        "people": 2,
+        "budgetPiasters": 10000,
+        "equipment": [
+          "stove",
+          "fridge"
+        ],
+        "allergies": [],
+        "dislikes": [],
+        "allowTwoStores": false,
+        "ingredients": [
+          {
+            "id": "bread",
+            "ar": "عيش بلدي",
+            "en": "Baladi bread",
+            "unit": "unit",
+            "allergens": [
+              "wheat",
+              "gluten"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "tomato",
+            "ar": "طماطم",
+            "en": "Tomatoes",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          },
+          {
+            "id": "cheese",
+            "ar": "جبنة بيضا سادة",
+            "en": "Plain white cheese",
+            "unit": "g",
+            "allergens": [
+              "milk"
+            ],
+            "state": "ready_to_eat",
+            "packageLabelRequired": true
+          },
+          {
+            "id": "cucumber",
+            "ar": "خيار",
+            "en": "Cucumber",
+            "unit": "g",
+            "allergens": [],
+            "state": "raw_edible",
+            "packageLabelRequired": false
+          }
+        ],
+        "recipes": [
+          {
+            "id": "cheese_cucumber",
+            "ar": "جبنة بيضا وخيار وعيش",
+            "en": "White cheese, cucumber and bread",
+            "meals": [
+              "breakfast",
+              "dinner"
+            ],
+            "equipment": [],
+            "servings": 2,
+            "cookMinutesEstimate": 8,
+            "waterMl": 0,
+            "items": [
+              {
+                "ingredient": "cheese",
+                "amount": 160,
+                "unit": "g"
+              },
+              {
+                "ingredient": "cucumber",
+                "amount": 200,
+                "unit": "g"
+              },
+              {
+                "ingredient": "tomato",
+                "amount": 140,
+                "unit": "g"
+              },
+              {
+                "ingredient": "bread",
+                "amount": 2,
+                "unit": "unit"
+              }
+            ],
+            "steps": {
+              "ar": [
+                "اغسل الخضار وقطّعه.",
+                "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+              ],
+              "en": [
+                "Wash and slice the vegetables.",
+                "Divide cheese between two plates and serve immediately with vegetables and bread."
+              ]
+            },
+            "recipeRole": "main",
+            "knownAllergens": [
+              "gluten",
+              "milk",
+              "wheat"
+            ],
+            "unknownAllergenIngredientIds": [],
+            "checkActualLabels": true,
+            "crossContactUnknown": true,
+            "containsFava": false,
+            "nutrition": null,
+            "nutritionStatus": "unavailable",
+            "price": null,
+            "priceStatus": "not_provided",
+            "leftoverDays": 0,
+            "leftoverPolicy": "manual_only_confirm_safe_storage",
+            "provenance": "original_kaffini_draft_not_kitchen_validated"
+          }
+        ],
+        "slots": [
+          {
+            "date": "2026-12-26",
+            "meal": "breakfast"
+          }
+        ],
+        "pantry": [],
+        "stores": [
+          {
+            "id": "synthetic_only",
+            "deliveryPiasters": 0,
+            "minimumPiasters": 5000,
+            "offers": [
+              {
+                "ingredient": "cheese",
+                "packAmount": 250,
+                "unit": "g",
+                "pricePiasters": 1000,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "cucumber",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 300,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "tomato",
+                "packAmount": 500,
+                "unit": "g",
+                "pricePiasters": 400,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              },
+              {
+                "ingredient": "bread",
+                "packAmount": 5,
+                "unit": "unit",
+                "pricePiasters": 500,
+                "stockPacks": 8,
+                "observedOn": "2026-12-26",
+                "validThrough": "2026-12-29"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "classification": "infeasible"
       }
     }
   ]

@@ -131,7 +131,15 @@ const idListOk=(value,max)=>{
  * knownAllergens = sorted unique union of declared allergens,
  * unknownAllergenIngredientIds = items whose ingredient allergens are null (item order),
  * containsFava = whether a fava item (by id or by 'fava' tag) is present.
- * A raw-chicken item requires 'food_thermometer' equipment.
+ * A raw-chicken item requires 'food_thermometer' equipment and the 74°C
+ * internal-temperature instruction in both languages' steps; an oven recipe
+ * must state an oven temperature (a °C value other than 74) in both.
+ * Steps are single-language like names (the °C unit is the one exception in
+ * Arabic steps), quantities are whole g/ml/unit amounts, and the time
+ * estimate is at least one minute: a 0-minute or 0.001 g draft is corrupt
+ * data, not a recipe. knownAllergens stays in the closed allergen
+ * vocabulary, sorted, even when the derived cross-check below is skipped,
+ * and unknownAllergenIngredientIds may only name this recipe's own items.
  * Unknown ingredient references / unit mismatches keep the existing per-recipe
  * 'invalid_ingredient' ineligibility instead of throwing here, so the derived
  * cross-check is skipped for a recipe that references an unknown ingredient.
@@ -227,7 +235,7 @@ function validate(catalog,add){
    add({code:'invalid_recipe',id:recipe.id,field:'meals'});
   if(!(idListOk(recipe.equipment,16)&&recipe.equipment.every(x=>EQUIPMENT.has(x))))
    add({code:'invalid_recipe',id:recipe.id,field:'equipment'});
-  if(!isIntIn(recipe.cookMinutesEstimate,0,1440))
+  if(!isIntIn(recipe.cookMinutesEstimate,1,1440))
    add({code:'invalid_recipe',id:recipe.id,field:'cookMinutesEstimate'});
   if(!isIntIn(recipe.waterMl,0,100_000))add({code:'invalid_recipe',id:recipe.id,field:'waterMl'});
   // Automatic leftover reuse is disabled for this catalog: 0, never 1.
@@ -242,13 +250,22 @@ function validate(catalog,add){
   if(recipe.leftoverPolicy!=='manual_only_confirm_safe_storage')
    add({code:'invalid_recipe',id:recipe.id,field:'leftoverPolicy'});
   if(recipe.provenance!==RECIPE_PROVENANCE)add({code:'invalid_recipe',id:recipe.id,field:'provenance'});
+  let stepText=null;
   {
    const steps=snapshot(recipe.steps,new Set(['ar','en']),recipe.id,add);
-   const stepOk=(s,lang)=>isText(s,MAX_STEP)&&(lang==='ar'?/\p{Script=Arabic}/u.test(s):/[A-Za-z]/.test(s));
+   // Single-language like names: English steps carry no Arabic script and
+   // Arabic steps no Latin letters beyond a temperature's °C unit, so a
+   // half-translated instruction cannot pass as a bilingual recipe.
+   const stepOk=(s,lang)=>isText(s,MAX_STEP)&&(lang==='ar'
+    ?/\p{Script=Arabic}/u.test(s)&&!/[A-Za-z]/.test(s.replace(/\d+(?:\.\d+)?°C/g,''))
+    :/[A-Za-z]/.test(s)&&!/\p{Script=Arabic}/u.test(s));
    const stepsOk=steps&&['ar','en'].every(lang=>denseList(steps[lang],50)&&steps[lang].length>=1&&steps[lang].every(s=>stepOk(s,lang)))&&steps.ar.length===steps.en.length;
    if(!stepsOk)add({code:'invalid_recipe',id:recipe.id,field:'steps'});
+   else stepText={ar:steps.ar.join(' '),en:steps.en.join(' ')};
   }
-  if(!idListOk(recipe.knownAllergens,32))add({code:'invalid_recipe',id:recipe.id,field:'knownAllergens'});
+  if(!(idListOk(recipe.knownAllergens,32)&&recipe.knownAllergens.every(a=>ALLERGENS.has(a))
+   &&sameList(recipe.knownAllergens,[...recipe.knownAllergens].sort())))
+   add({code:'invalid_recipe',id:recipe.id,field:'knownAllergens'});
   if(!idListOk(recipe.unknownAllergenIngredientIds,MAX_RECIPE_ITEMS))add({code:'invalid_recipe',id:recipe.id,field:'unknownAllergenIngredientIds'});
   if(typeof recipe.containsFava!=='boolean')add({code:'invalid_recipe',id:recipe.id,field:'containsFava'});
   if(!arrayShapeOk(recipe.items,recipe.id,'items',add)||recipe.items.length===0||recipe.items.length>MAX_RECIPE_ITEMS){
@@ -262,12 +279,30 @@ function validate(catalog,add){
    if(!isId(item.ingredient))add({code:'invalid_item',id:recipe.id,field:'ingredient',ingredient:typeof item.ingredient==='string'&&item.ingredient.length<=40?item.ingredient:null});
    if(seenItems.has(item.ingredient))add({code:'duplicate_recipe_item',id:recipe.id,ingredient:item.ingredient??null});
    else seenItems.add(item.ingredient);
-   // Countable items (eggs, bread units) come in whole units, never 0.5 egg.
-   if(typeof item.amount!=='number'||!Number.isFinite(item.amount)||item.amount<=0||item.amount>MAX_AMOUNT
-    ||(item.unit==='unit'&&!Number.isSafeInteger(item.amount)))
+   // Canonical quantities are whole amounts in every unit: never 0.5 egg,
+   // and never a 0.001 g pinch no shopping list can buy or a cook measure.
+   if(typeof item.amount!=='number'||!Number.isSafeInteger(item.amount)||item.amount<=0||item.amount>MAX_AMOUNT)
     add({code:'invalid_quantity',id:recipe.id,ingredient:item.ingredient??null});
    if(!UNITS.has(item.unit))add({code:'invalid_item',id:recipe.id,field:'unit',ingredient:item.ingredient??null});
    if(!ingredients.has(item.ingredient))allKnown=false;
+  }
+  // Even when the derived cross-check below is skipped for an unknown
+  // ingredient reference, the unknown-allergen list may only name items
+  // this recipe actually uses; a stray id would misstate what is unknown.
+  if(Array.isArray(recipe.unknownAllergenIngredientIds)
+   &&recipe.unknownAllergenIngredientIds.some(id=>!seenItems.has(id)))
+   add({code:'invalid_recipe',id:recipe.id,field:'unknownAllergenIngredientIds'});
+  if(stepText){
+   // The thermometer equipment alone is not the instruction: a chicken
+   // recipe whose steps dropped the 74°C check, or an oven recipe with no
+   // oven temperature, is an incomplete draft, not a usable one.
+   const temps=lang=>[...stepText[lang].matchAll(/(\d+(?:\.\d+)?)°C/g)].map(m=>m[1]);
+   if(items.some(item=>item.ingredient==='chicken')
+    &&!(['ar','en'].every(lang=>temps(lang).includes('74'))))
+    add({code:'invalid_recipe',id:recipe.id,field:'steps'});
+   if(Array.isArray(recipe.equipment)&&recipe.equipment.includes('oven')
+    &&!(['ar','en'].every(lang=>temps(lang).some(t=>t!=='74'))))
+    add({code:'invalid_recipe',id:recipe.id,field:'steps'});
   }
   if(allKnown&&items.length===recipe.items.length){
    const known=new Set(),unknown=[];
@@ -294,9 +329,9 @@ function validate(catalog,add){
 // cannot miss its catalog match through case, fullwidth letters, combining
 // marks, zero-width/bidi characters, or space/hyphen vs underscore spelling.
 const token=value=>value.normalize('NFKD')
- .replace(/[\u0300-\u036f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'')
- .trim().toLowerCase().replace(/[\s-]+/g,'_');
-function preferenceSet(preferences,field){
+ .replace(/[\u0300-\u036f\u00ad\u0640\u064b-\u065f\u0670\u06d6-\u06ed\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'')
+ .trim().toLowerCase().replace(/[\s\-_.]+/g,'_').replace(/^_+|_+$/g,'');
+function preferenceSet(preferences,field,vocab){
  // Own enumerable data only: an inherited/polluted-prototype value never
  // supplies equipment or allergies, and an accessor is never invoked.
  const descriptor=Object.getOwnPropertyDescriptor(preferences,field);
@@ -310,7 +345,11 @@ function preferenceSet(preferences,field){
  const out=new Set();
  for(const x of list){
   const t=token(x);
-  if(!t||t.length>40||UNSAFE_TEXT.test(t))fail('invalid_catalog_preferences');
+  // Closed vocabulary where one exists: a typo'd allergy ('sesam') used to
+  // match nothing and fail open, and a typo'd equipment token silently
+  // excluded every recipe needing the real thing. Dislikes stay open ids
+  // (they may name an ingredient outside this catalog).
+  if(!t||t.length>40||UNSAFE_TEXT.test(t)||(vocab&&!vocab.has(t)))fail('invalid_catalog_preferences');
   out.add(t);
  }
  return out;
@@ -319,7 +358,7 @@ function catalogCandidatesImpl(catalog,preferences={}){
  validateCatalog(catalog);
  if(!isRecord(preferences)||Reflect.ownKeys(preferences).some(k=>typeof k!=='string'||!['equipment','allergies','dislikes'].includes(k)))
   fail('invalid_catalog_preferences');
- const equip=preferenceSet(preferences,'equipment'),allergy=preferenceSet(preferences,'allergies'),dislike=preferenceSet(preferences,'dislikes');
+ const equip=preferenceSet(preferences,'equipment',EQUIPMENT),allergy=preferenceSet(preferences,'allergies',ALLERGENS),dislike=preferenceSet(preferences,'dislikes');
  const ingredients=new Map(catalog.ingredients.map(x=>[x.id,x]));
  return catalog.recipes.map(r=>{
   const reasons=[];
@@ -330,8 +369,8 @@ function catalogCandidatesImpl(catalog,preferences={}){
   for(const item of r.items){
    const i=ingredients.get(item.ingredient);
    if(!i||i.unit!==item.unit){reasons.push('invalid_ingredient');continue}
-   if(dislike.has(i.id))disliked.push(i.id);
-   if(allergy.size){if(i.allergens===null)unknown.push(i.id);else if(i.allergens.some(a=>allergy.has(a)))known.push(i.id)}
+   if(dislike.has(token(i.id)))disliked.push(i.id);
+   if(allergy.size){if(i.allergens===null)unknown.push(i.id);else if(i.allergens.some(a=>allergy.has(token(a))))known.push(i.id)}
   }
   if(disliked.length)reasons.push('disliked_ingredient');
   if(known.length)reasons.push('declared_allergen');

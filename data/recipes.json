@@ -2913,12 +2913,12 @@
         "ar": [
           "اسلق المكرونة في الميه لحد قرب السوا وصفّيها.",
           "قطّع الفراخ بأدوات منفصلة ونضّفها بعد الاستخدام، وقلّبها مع المكرونة والطماطم والفلفل والبصل والثوم والزيت والملح في صينية.",
-          "دخّلها الفرن لحد ما الصلصة تتسبك وتأكد أن الفراخ وصلت 74°C داخليًا بترمومتر."
+          "دخّلها الفرن عند 200°C لحد ما الصلصة تتسبك وتأكد أن الفراخ وصلت 74°C داخليًا بترمومتر."
         ],
         "en": [
           "Boil the pasta in the water until nearly tender, then drain it.",
           "Prepare chicken on separate tools and clean them after use, then toss it with pasta, tomato, pepper, onion, garlic, oil and salt in a tray.",
-          "Bake until the sauce thickens and verify the chicken reaches 74°C internally with a thermometer."
+          "Bake at 200°C until the sauce thickens and verify the chicken reaches 74°C internally with a thermometer."
         ]
       },
       "recipeRole": "main",
@@ -2926,6 +2926,361 @@
         "gluten",
         "wheat"
       ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "white_bean_lemon_salad_bread",
+      "ar": "سلطة فاصوليا بيضا بالليمون وعيش",
+      "en": "White bean and lemon salad with bread",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [],
+      "servings": 2,
+      "cookMinutesEstimate": 10,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "white_beans",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "صفّي الفاصوليا البيضا المطبوخة وحطّها في طبق واسع.",
+          "اغسل وقطّع الطماطم والخيار والبصل والبقدونس وقلّبهم مع الفاصوليا.",
+          "تبّل بالليمون والكمون والملح وقدّم على طول مع العيش."
+        ],
+        "en": [
+          "Drain the cooked white beans and put them in a wide bowl.",
+          "Wash and chop the tomato, cucumber, onion and parsley, then fold them through the beans.",
+          "Season with lemon, cumin and salt, and serve straight away with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "cheese_egg_tomato_skillet",
+      "ar": "بيض بالجبنة البيضا والطماطم",
+      "en": "Eggs with white cheese and tomato",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 18,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "egg",
+          "amount": 4,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "cheese",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 70,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 1,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والفلفل في الزيت، وضيف الطماطم وسيبها تتسبك.",
+          "اكسر البيض وغطّي الطاسة لحد البياض والصفار ما يستووا تمامًا، ووزّع الجبنة البيضا فوقه.",
+          "قدّم مع العيش وتبّل بالملح قبل التقديم."
+        ],
+        "en": [
+          "Soften the onion and pepper in oil, add the tomatoes and simmer until thickened.",
+          "Crack in the eggs, cover and cook until whites and yolks are fully set, then scatter the white cheese over the top.",
+          "Serve with bread and season with salt before serving."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "eggplant_okra_tomato_rice",
+      "ar": "بامية وباذنجان بالصلصة ورز",
+      "en": "Okra and eggplant in tomato sauce with rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 730,
+      "items": [
+        {
+          "ingredient": "okra",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "eggplant",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والثوم في الزيت وضيف الطماطم لحد ما تتسبك.",
+          "ضيف البامية ومكعبات الباذنجان وقليل من الميه وسيبهم يستووا على الهادي.",
+          "اطبخ الأرز في باقي الميه، وضيف الليمون للخضار وتبّل بالملح قبل التقديم مع الأرز."
+        ],
+        "en": [
+          "Soften the onion and garlic in oil and simmer the tomatoes until thickened.",
+          "Add the okra, cubed eggplant and a little water, then simmer gently until tender.",
+          "Cook the rice in the remaining water, finish the vegetables with lemon, season with salt and serve with the rice."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "carrot_red_lentil_rice",
+      "ar": "رز بعدس أصفر وجزر",
+      "en": "Rice with red lentils and carrots",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 40,
+      "waterMl": 850,
+      "items": [
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "red_lentils",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "carrot",
+          "amount": 240,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 8,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 240,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اشطف الأرز والعدس الأصفر وقطّع الجزر مكعبات صغيرة.",
+          "شوّح البصل والجزر والثوم في الزيت، وضيف الأرز والعدس والكمون والميه وغطّي الحلة لحد السوا.",
+          "تبّل بالملح قبل التقديم وقدّمه مع الطماطم المقطعة."
+        ],
+        "en": [
+          "Rinse the rice and red lentils, and dice the carrots small.",
+          "Soften the onion, carrot and garlic in oil, add the rice, lentils, cumin and water, then cover and cook until tender.",
+          "Season with salt before serving and serve with the chopped tomatoes."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
       "unknownAllergenIngredientIds": [
         "oil"
       ],

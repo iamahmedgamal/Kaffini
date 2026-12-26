@@ -13,11 +13,27 @@
 // the bottom follows the same rules for spreadsheet files.
 export const SHARE_LIST_MAX_CHARS = 3500;
 
-const listValidMoney = p => Number.isInteger(p) && p >= 0;
+// Safe integers only: an unsafe integer (or 1e21) cannot be stated
+// exactly, and float addition on it can print a false equation such as
+// 9007199254740992 + 1 = 9007199254740992.
+const listValidMoney = p => Number.isSafeInteger(p) && p >= 0;
+const listValidCount = n => Number.isSafeInteger(n) && n > 0;
+const listValidAmount = (n, allowZero = false) =>
+  typeof n === 'number' && Number.isFinite(n) && n <= Number.MAX_SAFE_INTEGER
+  && (allowZero ? n >= 0 : n > 0);
+// Accept BCP-47-ish Arabic tags ('ar-EG', 'AR'), not only bare 'ar', so
+// the disclaimer never silently switches language on a locale tag.
+const listIsAr = lang => typeof lang === 'string' && /^ar(?:[-_]|$)/i.test(lang.trim());
 
 function listClean(value, max = 80) {
-  const text = String(value ?? '')
-    .replace(/[\u0000-\u001F\u007F-\u009F\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' ')
+  // Bound the work before sanitizing: a hostile label must not make the
+  // cleaner scan megabytes only to keep 80 characters. Invisible and
+  // tag/variation characters are stripped alongside bidi controls, and
+  // lone surrogates (including one created by the bound) never survive.
+  const raw = String(value ?? '');
+  const text = (raw.length > 4096 ? raw.slice(0, 4096) : raw)
+    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0F\uFEFF\uFFF9-\uFFFB\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu, ' ')
+    .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, (m, pair) => pair ?? ' ')
     .replace(/[*_~`]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -30,13 +46,69 @@ function listClean(value, max = 80) {
 function listLabel(fn, id, max) {
   let value;
   try { value = typeof fn === 'function' ? fn(id) : undefined; } catch { value = undefined; }
-  return listClean(value ?? id, max) || listClean(id, max);
+  return listClean(value ?? id, max) || listClean(id, max) || '—';
 }
 
 function listMoney(moneyOf, piasters) {
   let value;
   try { value = typeof moneyOf === 'function' ? moneyOf(piasters) : undefined; } catch { value = undefined; }
-  return listClean(value ?? piasters, 40);
+  // A formatter returning blank/markdown-only text must not leave a
+  // total with no figure: fall back to the exact piasters.
+  return listClean(value ?? piasters, 40) || String(piasters);
+}
+
+// Human amount without float noise or exponent notation: 0.1 + 0.2
+// prints 0.3 and 1e-7 prints 0.0000001, never 0.30000000000000004/1e-7.
+function listAmount(value) {
+  if (Number.isSafeInteger(value)) return String(value);
+  const text = value.toPrecision(12);
+  if (!/[eE]/.test(text)) return text.replace(/\.?0+$/, '');
+  const [mantissa, exponent] = text.split(/[eE]/);
+  const digits = mantissa.replace('.', '').replace(/0+$/, '') || '0';
+  const point = mantissa.split('.')[0].length + Number(exponent);
+  if (point <= 0) return '0.' + '0'.repeat(-point) + digits;
+  if (point >= digits.length) return digits + '0'.repeat(point - digits.length);
+  return digits.slice(0, point) + '.' + digits.slice(point);
+}
+
+// Exact sum checks for non-negative safe integers without ever forming
+// an unsafe partial sum: compare against the remainder instead.
+function listSumEquals(values, target) {
+  let rest = target;
+  for (const value of values) {
+    if (value > rest) return false;
+    rest -= value;
+  }
+  return rest === 0;
+}
+
+function listLinesMismatch(lines, subtotalPiasters) {
+  if (!Array.isArray(lines)) return false;
+  let count = 0, allValid = true, exceeds = false, rest = subtotalPiasters;
+  for (const line of lines) {
+    if (!line || typeof line !== 'object') continue;
+    count++;
+    if (!listValidMoney(line.costPiasters)) { allValid = false; continue; }
+    if (exceeds) continue;
+    if (line.costPiasters > rest) exceeds = true;
+    else rest -= line.costPiasters;
+  }
+  return count > 0 && allValid && (exceeds || rest !== 0);
+}
+
+function listCartsSumEquals(carts, target) {
+  let rest = target;
+  for (const cart of carts) {
+    if (cart.totalPiasters > rest) return false;
+    rest -= cart.totalPiasters;
+  }
+  return rest === 0;
+}
+
+function listStoreMismatch(cart) {
+  return listValidMoney(cart.subtotalPiasters) && listValidMoney(cart.deliveryPiasters)
+    && listValidMoney(cart.totalPiasters)
+    && !listSumEquals([cart.subtotalPiasters, cart.deliveryPiasters], cart.totalPiasters);
 }
 
 // Arabic counted nouns: 1 / 2 / 3-10 / 11+ take different forms.
@@ -46,37 +118,43 @@ function listArCount(n, one, two, few, many) {
   return n + ' ' + (n >= 3 && n <= 10 ? few : many);
 }
 
-function listFit(head, body, tail, ar) {
+// body is a prefix of the full body (built lazily, see below) and
+// bodyNonEmptyTotal is the non-empty line count of the whole body, so
+// the omitted count stays exact without materializing every line.
+function listFit(head, body, tail, ar, bodyNonEmptyTotal = null) {
+  const prefix = [0];
+  const prefixNonEmpty = [0];
+  for (const line of body) {
+    prefix.push(prefix[prefix.length - 1] + line.length);
+    prefixNonEmpty.push(prefixNonEmpty[prefixNonEmpty.length - 1] + (line.trim() ? 1 : 0));
+  }
+  const totalNonEmpty = bodyNonEmptyTotal ?? prefixNonEmpty[body.length];
+  const omittedAt = kept => totalNonEmpty - prefixNonEmpty[kept];
   const full = [...head, ...body, ...tail].join('\n').trimEnd();
-  if (full.length <= SHARE_LIST_MAX_CHARS) return full;
+  if (omittedAt(body.length) === 0 && full.length <= SHARE_LIST_MAX_CHARS) return full;
   const note = omitted => ar
     ? '…اتحذف ' + listArCount(omitted, 'سطر واحد', 'سطران', 'أسطر', 'سطرًا') + ' عشان طول الرسالة.'
     : '…' + omitted + (omitted === 1 ? ' line' : ' lines') + ' omitted to keep the message short.';
-  // Largest kept prefix that fits, found by length arithmetic (prefix sums
-  // + suffix non-empty counts) instead of re-joining the text per dropped
-  // line: a huge list must not turn truncation into quadratic string work.
-  // The note sits after the kept lines, so the joined text never ends in
-  // whitespace here and the computed length is exact.
-  const fixed = head.reduce((s, l) => s + l.length, 0)
-    + tail.reduce((s, l) => s + l.length, 0);
-  const prefix = [0];
-  for (const line of body) prefix.push(prefix[prefix.length - 1] + line.length);
-  const suffixNonEmpty = new Array(body.length + 1).fill(0);
-  for (let i = body.length - 1; i >= 0; i--)
-    suffixNonEmpty[i] = suffixNonEmpty[i + 1] + (body[i].trim() ? 1 : 0);
-  for (let kept = body.length - 1; kept >= 0; kept--) {
+  // Largest kept prefix that fits, found by length arithmetic (prefix
+  // sums) instead of re-joining the text per dropped line: a huge list
+  // must not turn truncation into quadratic string work. The note sits
+  // after the kept lines, so the joined text never ends in whitespace
+  // here and the computed length is exact.
+  const fixed = head.reduce((sum, l) => sum + l.length, 0)
+    + tail.reduce((sum, l) => sum + l.length, 0);
+  for (let kept = body.length; kept >= 0; kept--) {
     const lines = head.length + kept + 1 + tail.length;
     const length = fixed + prefix[kept]
-      + note(Math.max(suffixNonEmpty[kept], 1)).length + lines - 1;
+      + note(Math.max(omittedAt(kept), 1)).length + lines - 1;
     if (length <= SHARE_LIST_MAX_CHARS)
       return [...head, ...body.slice(0, kept),
-        note(Math.max(suffixNonEmpty[kept], 1)), ...tail].join('\n').trimEnd();
+        note(Math.max(omittedAt(kept), 1)), ...tail].join('\n').trimEnd();
   }
-  return [...head, note(Math.max(suffixNonEmpty[0], 1)), ...tail].join('\n').trimEnd();
+  return [...head, note(Math.max(omittedAt(0), 1)), ...tail].join('\n').trimEnd();
 }
 
 export function buildShoppingListText({carts = [], totalPiasters = null, asOf = '', lang = 'ar', nameOf, unitOf, moneyOf, picked = new Set()} = {}) {
-  const ar = lang === 'ar';
+  const ar = listIsAr(lang);
   const safeCarts = (Array.isArray(carts) ? carts : []).filter(c => c && typeof c === 'object');
   let pickedSet;
   try { pickedSet = picked instanceof Set ? picked : new Set(picked ?? []); }
@@ -98,13 +176,26 @@ export function buildShoppingListText({carts = [], totalPiasters = null, asOf = 
     return head.join('\n');
   }
 
-  const cartLines = safeCarts.map(c => (Array.isArray(c.lines) ? c.lines : [])
-    .filter(l => l && typeof l === 'object'));
-  const itemCount = cartLines.reduce((s, lines) => s + lines.length, 0);
-  // Only ticks that match a line actually in the list count toward progress;
+  // Numeric pass only (no labels, no strings): counts for the header and
+  // the exact non-empty body-line total the truncation note needs. Only
+  // ticks that match a line actually in the list count toward progress;
   // stale keys from an earlier plan must not inflate it.
-  const ticked = safeCarts.reduce((s, cart, i) =>
-    s + cartLines[i].filter(l => pickedSet.has(cart.store + ':' + l.ingredient)).length, 0);
+  let itemCount = 0, ticked = 0, bodyNonEmptyTotal = 0;
+  for (const cart of safeCarts) {
+    const lines = Array.isArray(cart.lines) ? cart.lines : [];
+    let lineCount = 0;
+    for (const line of lines) {
+      if (!line || typeof line !== 'object') continue;
+      lineCount++;
+      if (pickedSet.has(cart.store + ':' + line.ingredient)) ticked++;
+    }
+    itemCount += lineCount;
+    bodyNonEmptyTotal += 1 + lineCount
+      + (listValidMoney(cart.subtotalPiasters) || listValidMoney(cart.deliveryPiasters) ? 1 : 0)
+      + (listValidMoney(cart.subtotalPiasters) && listValidMoney(cart.deliveryPiasters)
+          && listValidMoney(cart.totalPiasters) ? 1 : 0)
+      + (listValidMoney(cart.subtotalPiasters) && listLinesMismatch(lines, cart.subtotalPiasters) ? 1 : 0);
+  }
 
   const summary = ar
     ? listArCount(itemCount, 'صنف واحد', 'صنفان', 'أصناف', 'صنفًا')
@@ -119,31 +210,44 @@ export function buildShoppingListText({carts = [], totalPiasters = null, asOf = 
             : 'Ticked ' + ticked + ' of ' + itemCount + ', ' + (itemCount - ticked) + ' left');
   head.push(summary + (progress ? ' · ' + progress : ''), '————————');
 
+  // Build only the body prefix that can survive the cap: once the built
+  // non-empty characters exceed it, no later line can be kept, so label
+  // and money callbacks never run for lines that cannot appear (the
+  // same laziness the CSV builder already had).
   const body = [];
-  safeCarts.forEach((cart, i) => {
+  let bodyChars = 0, stopped = false;
+  const pushBody = line => {
+    body.push(line);
+    if (line.trim()) bodyChars += line.length;
+    if (bodyChars > SHARE_LIST_MAX_CHARS) stopped = true;
+  };
+  for (const cart of safeCarts) {
+    if (stopped) break;
     const store = cart.store === 'fixture_a' ? 'A' : cart.store === 'fixture_b' ? 'B'
       : listLabel(null, cart.store, 40);
     const storeHead = (ar ? 'متجر افتراضي ' : 'Fictional store ') + store
       + (listValidMoney(cart.totalPiasters) ? ' — ' + listMoney(moneyOf, cart.totalPiasters) : '');
-    body.push('*' + storeHead + '*');
-    for (const line of cartLines[i]) {
+    pushBody('*' + storeHead + '*');
+    for (const line of (Array.isArray(cart.lines) ? cart.lines : [])) {
+      if (stopped) break;
+      if (!line || typeof line !== 'object') continue;
       const mark = pickedSet.has(cart.store + ':' + line.ingredient) ? '☑' : '☐';
       let text = mark + ' ' + listLabel(nameOf, line.ingredient);
-      if (Number.isInteger(line.packs) && line.packs > 0
-          && Number.isFinite(line.packAmount) && line.packAmount > 0) {
-        text += ' — ' + (ar ? 'هتشتري ' : 'buy ') + line.packs + ' × ' + line.packAmount
+      if (listValidCount(line.packs) && listValidAmount(line.packAmount)) {
+        text += ' — ' + (ar ? 'هتشتري ' : 'buy ') + line.packs + ' × ' + listAmount(line.packAmount)
           + ' ' + listLabel(unitOf, line.unit, 24);
       }
       if (listValidMoney(line.costPiasters))
         text += ' · ' + listMoney(moneyOf, line.costPiasters);
-      if (Number.isFinite(line.unused) && line.unused > 0)
-        text += (ar ? ' · هيتبقى ' : ' · surplus ') + line.unused + ' ' + listLabel(unitOf, line.unit, 24);
-      body.push(text);
+      if (listValidAmount(line.unused))
+        text += (ar ? ' · هيتبقى ' : ' · surplus ') + listAmount(line.unused) + ' ' + listLabel(unitOf, line.unit, 24);
+      pushBody(text);
     }
+    if (stopped) break;
     const subtotalOk = listValidMoney(cart.subtotalPiasters);
     const deliveryOk = listValidMoney(cart.deliveryPiasters);
     if (subtotalOk || deliveryOk) {
-      body.push([
+      pushBody([
         subtotalOk ? (ar ? 'قيمة المشتريات الافتراضية: ' : 'Fictional basket subtotal: ')
           + listMoney(moneyOf, cart.subtotalPiasters) : '',
         deliveryOk ? (ar ? 'توصيل افتراضي: ' : 'Fictional delivery: ')
@@ -151,36 +255,49 @@ export function buildShoppingListText({carts = [], totalPiasters = null, asOf = 
       ].filter(Boolean).join(' · '));
     }
     // Reconciliation is printed only when it is true: a shared equation that
-    // does not add up would be worse than no equation at all.
-    if (subtotalOk && deliveryOk && listValidMoney(cart.totalPiasters)
-        && cart.subtotalPiasters + cart.deliveryPiasters === cart.totalPiasters) {
-      body.push((ar ? 'الحساب الافتراضي: ' : 'Fictional math: ')
-        + listMoney(moneyOf, cart.subtotalPiasters) + ' + '
-        + listMoney(moneyOf, cart.deliveryPiasters) + ' = '
-        + listMoney(moneyOf, cart.totalPiasters));
+    // does not add up would be worse than no equation at all. When it is
+    // false, say so instead of letting the three figures imply it holds.
+    if (!stopped && subtotalOk && deliveryOk && listValidMoney(cart.totalPiasters)) {
+      pushBody(listSumEquals([cart.subtotalPiasters, cart.deliveryPiasters], cart.totalPiasters)
+        ? (ar ? 'الحساب الافتراضي: ' : 'Fictional math: ')
+          + listMoney(moneyOf, cart.subtotalPiasters) + ' + '
+          + listMoney(moneyOf, cart.deliveryPiasters) + ' = '
+          + listMoney(moneyOf, cart.totalPiasters)
+        : (ar
+          ? 'ملحوظة: قيمة المشتريات والتوصيل لا يساويان إجمالي المتجر الافتراضي.'
+          : 'Note: the fictional basket subtotal plus delivery does not equal the fictional store total.'));
     }
-    if (subtotalOk && cartLines[i].length
-        && cartLines[i].every(l => listValidMoney(l.costPiasters))
-        && cartLines[i].reduce((s, l) => s + l.costPiasters, 0) !== cart.subtotalPiasters) {
-      body.push(ar
+    if (!stopped && subtotalOk && listLinesMismatch(cart.lines, cart.subtotalPiasters)) {
+      pushBody(ar
         ? 'ملحوظة: مجموع الأصناف لا يساوي قيمة المشتريات الافتراضية.'
         : 'Note: the items do not add up to the fictional basket subtotal.');
     }
-    body.push('');
-  });
-  while (body.length && body[body.length - 1] === '') body.pop();
+    if (!stopped) pushBody('');
+  }
+  if (!stopped) while (body.length && body[body.length - 1] === '') body.pop();
 
   const tail = [];
   // Same fictional label as the shared plan total; never print a total that
-  // is not an exact non-negative integer number of piasters.
+  // is not an exact non-negative safe-integer number of piasters.
   if (listValidMoney(totalPiasters)) {
     const cartTotalsOk = safeCarts.every(c => listValidMoney(c.totalPiasters));
-    const cartsSum = cartTotalsOk ? safeCarts.reduce((s, c) => s + c.totalPiasters, 0) : null;
-    if (safeCarts.length > 1 && cartsSum === totalPiasters) {
-      tail.push((ar ? 'مجموع المتاجر الافتراضية: ' : 'Fictional stores combined: ')
-        + safeCarts.map(c => listMoney(moneyOf, c.totalPiasters)).join(' + ')
-        + ' = ' + listMoney(moneyOf, totalPiasters));
-    } else if (cartsSum !== null && cartsSum !== totalPiasters) {
+    const cartsReconcile = cartTotalsOk
+      && listCartsSumEquals(safeCarts, totalPiasters);
+    if (safeCarts.length > 1 && cartsReconcile) {
+      // The full equation lists every store, so with many stores it alone
+      // could break the character cap; past a dozen stores (or a long
+      // equation) state the verified sum compactly instead.
+      const equation = safeCarts.length <= 12
+        ? (ar ? 'مجموع المتاجر الافتراضية: ' : 'Fictional stores combined: ')
+          + safeCarts.map(c => listMoney(moneyOf, c.totalPiasters)).join(' + ')
+          + ' = ' + listMoney(moneyOf, totalPiasters)
+        : '';
+      tail.push(equation && equation.length <= 300 ? equation
+        : (ar
+          ? 'مجموع المتاجر الافتراضية (' + listArCount(safeCarts.length, 'متجر افتراضي واحد', 'متجران افتراضيان', 'متاجر افتراضية', 'متجرًا افتراضيًا') + ') = '
+          : 'Fictional stores combined (' + safeCarts.length + ' fictional stores) = ')
+          + listMoney(moneyOf, totalPiasters));
+    } else if (cartTotalsOk && !cartsReconcile) {
       tail.push(ar
         ? 'ملحوظة: الإجمالي الافتراضي لا يساوي مجموع المتاجر الافتراضية.'
         : 'Note: the fictional total does not equal the sum of the fictional stores.');
@@ -189,7 +306,7 @@ export function buildShoppingListText({carts = [], totalPiasters = null, asOf = 
       + listMoney(moneyOf, totalPiasters) + '*');
   }
   if (tail.length) tail.unshift('————————');
-  return listFit(head, body, tail, ar);
+  return listFit(head, body, tail, ar, bodyNonEmptyTotal);
 }
 
 // ---- CSV export (round 5 lane E) ----
@@ -201,7 +318,8 @@ export function buildShoppingListText({carts = [], totalPiasters = null, asOf = 
 // Cells are sanitized for spreadsheets, not WhatsApp: commas/quotes in a
 // name are preserved and quoted, but control/bidi characters are stripped,
 // whitespace (including newlines) is collapsed so a name cannot forge a
-// row, and a leading = + - @ | % is apostrophe-prefixed so a name or a
+// row, and a leading = + - @ | % ; is apostrophe-prefixed (the ; guards
+// semicolon-delimiter spreadsheet locales) so a name or a
 // money string can never execute as a spreadsheet formula. Row types are
 // stable English tokens (item/subtotal/delivery/store_total/
 // checkout_total/note/omitted) in both languages; headers and labels are
@@ -217,8 +335,10 @@ export const SHARE_LIST_CSV_MAX_ROWS = 500;
 export const SHARE_LIST_CSV_MAX_CHARS = 40000;
 
 function listCsvClean(value, max = 80) {
-  const text = String(value ?? '')
-    .replace(/[\u0000-\u001F\u007F-\u009F\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' ')
+  const raw = String(value ?? '');
+  const text = (raw.length > 4096 ? raw.slice(0, 4096) : raw)
+    .replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0F\uFEFF\uFFF9-\uFFFB\uFFFE\uFFFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu, ' ')
+    .replace(/([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g, (m, pair) => pair ?? ' ')
     .replace(/\s+/g, ' ')
     .trim();
   const chars = Array.from(text);
@@ -234,12 +354,12 @@ function listCsvLabel(fn, id, max) {
 function listCsvMoney(moneyOf, piasters) {
   let value;
   try { value = typeof moneyOf === 'function' ? moneyOf(piasters) : undefined; } catch { value = undefined; }
-  return listCsvClean(value ?? piasters, 40);
+  return listCsvClean(value ?? piasters, 40) || String(piasters);
 }
 
 function listCsvCell(value) {
   let text = String(value ?? '');
-  if (/^[=+\-@|%]/.test(text)) text = "'" + text;
+  if (/^[=+\-@|%;]/.test(text)) text = "'" + text;
   return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
 }
 
@@ -266,14 +386,24 @@ function listCsvFit(header, middle, middleTotal, tail, omittedRowOf) {
   return render(kept, middleTotal - kept);
 }
 
+// A real calendar date only: 2026-02-31 is not a fixture date, however
+// ISO-shaped it looks. Leap years follow the Gregorian rule.
+function listValidIsoDate(date) {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(date);
+  if (!match) return false;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  return day <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+}
+
 export function shoppingListCsvFilename(asOf = '') {
   const date = listCsvClean(asOf, 40);
-  const iso = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date) ? '-' + date : '';
+  const iso = listValidIsoDate(date) ? '-' + date : '';
   return 'kaffini-shopping-list-fictional' + iso + '.csv';
 }
 
 export function buildShoppingListCsv({carts = [], totalPiasters = null, asOf = '', lang = 'ar', nameOf, unitOf, moneyOf, picked = new Set()} = {}) {
-  const ar = lang === 'ar';
+  const ar = listIsAr(lang);
   const safeCarts = (Array.isArray(carts) ? carts : []).filter(c => c && typeof c === 'object');
   let pickedSet;
   try { pickedSet = picked instanceof Set ? picked : new Set(picked ?? []); }
@@ -311,18 +441,18 @@ export function buildShoppingListCsv({carts = [], totalPiasters = null, asOf = '
     if (middle.length < SHARE_LIST_CSV_MAX_ROWS) middle.push(listCsvRow(makeCells()));
   };
   for (const cart of safeCarts) {
-    const lines = (Array.isArray(cart.lines) ? cart.lines : [])
-      .filter(l => l && typeof l === 'object');
+    const lines = Array.isArray(cart.lines) ? cart.lines : [];
     const store = cart.store === 'fixture_a' ? 'A' : cart.store === 'fixture_b' ? 'B'
       : listCsvLabel(null, cart.store, 40);
     for (const line of lines) {
-      const packsOk = Number.isInteger(line.packs) && line.packs > 0;
-      const amountOk = Number.isFinite(line.packAmount) && line.packAmount > 0;
+      if (!line || typeof line !== 'object') continue;
+      const packsOk = listValidCount(line.packs);
+      const amountOk = listValidAmount(line.packAmount);
       push(() => ['item', store, listCsvLabel(nameOf, line.ingredient),
         pickedSet.has(cart.store + ':' + line.ingredient) ? (ar ? 'نعم' : 'yes') : (ar ? 'لا' : 'no'),
-        packsOk ? line.packs : '', amountOk ? line.packAmount : '',
+        packsOk ? line.packs : '', amountOk ? listAmount(line.packAmount) : '',
         packsOk && amountOk ? listCsvLabel(unitOf, line.unit, 24) : '',
-        Number.isFinite(line.unused) && line.unused >= 0 ? line.unused : '',
+        listValidAmount(line.unused, true) ? listAmount(line.unused) : '',
         listValidMoney(line.costPiasters) ? line.costPiasters : '',
         listValidMoney(line.costPiasters) ? listCsvMoney(moneyOf, line.costPiasters) : '',
         basis]);
@@ -339,9 +469,13 @@ export function buildShoppingListCsv({carts = [], totalPiasters = null, asOf = '
         cart.totalPiasters);
     // Same honesty rule as the text share: flag arithmetic that does not
     // reconcile instead of letting the export imply that it does.
-    if (listValidMoney(cart.subtotalPiasters) && lines.length
-        && lines.every(l => listValidMoney(l.costPiasters))
-        && lines.reduce((s, l) => s + l.costPiasters, 0) !== cart.subtotalPiasters) {
+    if (listStoreMismatch(cart)) {
+      push(() => ['note', store,
+        ar ? 'ملحوظة: قيمة المشتريات والتوصيل لا يساويان إجمالي المتجر الافتراضي.'
+           : 'Note: the fictional basket subtotal plus delivery does not equal the fictional store total.',
+        '', '', '', '', '', '', '', basis]);
+    }
+    if (listValidMoney(cart.subtotalPiasters) && listLinesMismatch(lines, cart.subtotalPiasters)) {
       push(() => ['note', store,
         ar ? 'ملحوظة: مجموع الأصناف لا يساوي قيمة المشتريات الافتراضية.'
            : 'Note: the items do not add up to the fictional basket subtotal.',
@@ -357,7 +491,7 @@ export function buildShoppingListCsv({carts = [], totalPiasters = null, asOf = '
   if (listValidMoney(totalPiasters)) {
     const cartTotalsOk = safeCarts.every(c => listValidMoney(c.totalPiasters));
     if (cartTotalsOk
-        && safeCarts.reduce((s, c) => s + c.totalPiasters, 0) !== totalPiasters) {
+        && !listCartsSumEquals(safeCarts, totalPiasters)) {
       tail.push(listCsvRow(['note', '',
         ar ? 'ملحوظة: الإجمالي الافتراضي لا يساوي مجموع المتاجر الافتراضية.'
            : 'Note: the fictional total does not equal the sum of the fictional stores.',

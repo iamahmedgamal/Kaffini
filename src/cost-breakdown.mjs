@@ -16,12 +16,23 @@
 // Two entry points, one computation: costBreakdown keeps its original
 // split-only shape (every enumerable value is a split, which existing
 // consumers iterate), while costBreakdownDetail returns the full object
-// with flags, exact-sum shares and AR/EN labels.
+// with flags, exact-sum shares and AR/EN labels. Splits and money labels
+// are computed with integer arithmetic only: float division mis-rounds
+// near Number.MAX_SAFE_INTEGER (MAX/3 would round up instead of down),
+// and a rounded total that leaves the safe-integer range is reported as
+// null rather than as a neighbouring float pretending to be exact.
 
 const cbMaxShares = 10_000; // allocation arrays stay bounded; splits do not
 const cbMaxDays = 366;
 
-const cbMoney = (piasters) => (piasters / 100).toFixed(2);
+// Integer-exact EGP formatting: no float division, so cents stay exact
+// at any safe-integer magnitude and negatives keep their sign.
+const cbMoney = (piasters) => {
+  const sign = piasters < 0 ? '-' : '';
+  const abs = Math.abs(piasters);
+  const cents = abs % 100;
+  return sign + (abs - cents) / 100 + '.' + String(cents).padStart(2, '0');
+};
 
 // Arabic day counts: 1 يوم, 2 يومين, 3-10 أيام, otherwise يومًا.
 function cbDaysAr(days) {
@@ -33,19 +44,35 @@ function cbDaysAr(days) {
 const cbDaysEn = (days) => days + (days === 1 ? ' day' : ' days');
 
 function cbSplit(totalPiasters, divisor) {
-  const piasters = Math.round(totalPiasters / divisor);
+  // Integer arithmetic throughout: (total - remainder) is exactly
+  // divisible, and remainder >= divisor - remainder is the half-up test
+  // written without doubling either side past the safe-integer range.
   const remainderPiasters = totalPiasters % divisor;
-  const roundedTotalPiasters = piasters * divisor;
+  const basePiasters = (totalPiasters - remainderPiasters) / divisor;
+  const roundsUp = remainderPiasters !== 0
+    && remainderPiasters >= divisor - remainderPiasters;
+  const piasters = basePiasters + (roundsUp ? 1 : 0);
+  // Signed drift if the rounded share were charged to every share:
+  // positive means rounding over-collects against the exact total.
+  const roundingDeltaPiasters = remainderPiasters === 0
+    ? 0
+    : roundsUp ? divisor - remainderPiasters : -remainderPiasters;
+  const roundedTotalPiasters = totalPiasters + roundingDeltaPiasters;
   return {
     piasters,
     exact: remainderPiasters === 0,
     remainderPiasters,
-    roundedTotalPiasters,
-    // Signed drift if the rounded share were charged to every share:
-    // positive means rounding over-collects against the exact total.
-    roundingDeltaPiasters: roundedTotalPiasters - totalPiasters,
+    // Null only when the rounded total itself is not a safe integer
+    // (total within half a share of MAX_SAFE_INTEGER and rounding up).
+    roundedTotalPiasters: Number.isSafeInteger(roundedTotalPiasters)
+      ? roundedTotalPiasters : null,
+    roundingDeltaPiasters,
   };
 }
+
+const cbDirection = (split) => split === null ? null
+  : split.roundingDeltaPiasters > 0 ? 'up'
+    : split.roundingDeltaPiasters < 0 ? 'down' : 'exact';
 
 // Exact-sum allocation, or null when there are too many shares to list
 // (the rounded split above remains available at any magnitude). The first
@@ -65,6 +92,31 @@ function cbAllocate(totalPiasters, parts) {
 
 const cbApproxAr = (split) => (split.exact ? '' : 'تقريبًا ');
 const cbApproxEn = (split) => (split.exact ? '' : 'approx. ');
+
+// Exact-share label for one allocation, or null when the share list was
+// capped/absent so the UI never claims a list it cannot show. Shares are
+// exact, so no approximate wording; the total is still named fictional.
+function cbShareLabel(alloc, totalAr, totalEn, unitAr, unitEn) {
+  if (alloc === null) return null;
+  const maxPiasters = alloc.basePiasters + (alloc.remainderShares > 0 ? 1 : 0);
+  if (alloc.remainderShares === 0) {
+    return {
+      ar: totalAr + ': كل الأسهم الدقيقة ' + unitAr + ' '
+        + cbMoney(alloc.basePiasters) + ' ج.م وبتجمع للإجمالي الافتراضي بالضبط',
+      en: totalEn + ': every exact ' + unitEn + ' share is '
+        + cbMoney(alloc.basePiasters)
+        + ' EGP and they sum exactly to the fictional total',
+    };
+  }
+  return {
+    ar: totalAr + ': الأسهم الدقيقة ' + unitAr + ' من '
+      + cbMoney(alloc.basePiasters) + ' لـ' + cbMoney(maxPiasters)
+      + ' ج.م وبتجمع للإجمالي الافتراضي بالضبط',
+    en: totalEn + ': exact ' + unitEn + ' shares run '
+      + cbMoney(alloc.basePiasters) + ' to ' + cbMoney(maxPiasters)
+      + ' EGP and sum exactly to the fictional total',
+  };
+}
 
 function cbCompute(input) {
   if (input === null || typeof input !== 'object' || Array.isArray(input)) {
@@ -93,6 +145,14 @@ function cbCompute(input) {
 
   const totalAr = 'الإجمالي الافتراضي ' + cbMoney(totalPiasters) + ' ج.م';
   const totalEn = 'Fictional total ' + cbMoney(totalPiasters) + ' EGP';
+  const shares = {
+    perPerson: cbAllocate(totalPiasters, people),
+    perMeal: cbAllocate(totalPiasters, meals),
+    perPersonMeal: cbAllocate(totalPiasters, people * meals),
+    perDay: days === null ? null : cbAllocate(totalPiasters, days),
+    perPersonPerDay: days === null
+      ? null : cbAllocate(totalPiasters, people * days),
+  };
 
   return {
     syntheticOnly: true,
@@ -106,12 +166,19 @@ function cbCompute(input) {
     perPersonMeal,
     perDay,
     perPersonPerDay,
-    shares: {
-      perPerson: cbAllocate(totalPiasters, people),
-      perMeal: cbAllocate(totalPiasters, meals),
-      perPersonMeal: cbAllocate(totalPiasters, people * meals),
-      perDay: days === null ? null : cbAllocate(totalPiasters, days),
+    counts: {
+      personMeals: people * meals,
+      personDays: days === null ? null : people * days,
     },
+    // Which way each rounded split moved from the exact share.
+    roundingDirection: {
+      perPerson: cbDirection(perPerson),
+      perMeal: cbDirection(perMeal),
+      perPersonMeal: cbDirection(perPersonMeal),
+      perDay: cbDirection(perDay),
+      perPersonPerDay: cbDirection(perPersonPerDay),
+    },
+    shares,
     labels: {
       disclaimer: {
         ar: 'كل الأسعار والمبالغ افتراضية من تجربة داخلية — مش أسعار سوق حقيقية.',
@@ -167,6 +234,16 @@ function cbCompute(input) {
             + cbMoney(perDay.piasters) + ' EGP/day over ' + cbDaysEn(days))
           + '.',
       },
+      exactSharesPerPerson: cbShareLabel(
+        shares.perPerson, totalAr, totalEn, 'للفرد', 'per-person'),
+      exactSharesPerMeal: cbShareLabel(
+        shares.perMeal, totalAr, totalEn, 'للوجبة', 'per-meal'),
+      exactSharesPerPersonMeal: cbShareLabel(shares.perPersonMeal,
+        totalAr, totalEn, 'للفرد في الوجبة', 'per-person-per-meal'),
+      exactSharesPerDay: cbShareLabel(
+        shares.perDay, totalAr, totalEn, 'لليوم', 'per-day'),
+      exactSharesPerPersonPerDay: cbShareLabel(shares.perPersonPerDay,
+        totalAr, totalEn, 'للفرد في اليوم', 'per-person-per-day'),
     },
   };
 }

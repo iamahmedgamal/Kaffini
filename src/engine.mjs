@@ -57,11 +57,14 @@ function dense(values,code,max){
 }
 // One token form for allergies/equipment/dislikes/meals/allergens, so a
 // declaration cannot miss its match through case, fullwidth letters, combining
-// marks, zero-width/bidi characters, or space/hyphen vs underscore spelling
-// ('tree nuts', 'ｍｉｌｋ', 'milk\u200b' all mean the catalog token).
+// marks (incl. Arabic tashkeel/tatweel), zero-width/bidi/soft-hyphen
+// characters, or separator spelling ('tree nuts', 'tree__nuts', 'tree.nuts',
+// '_milk_', 'ｍｉｌｋ', 'milk\u200b' all mean the catalog token). A token with
+// any other punctuation (e.g. 'milk/egg') is malformed in strSet below,
+// never a declaration that silently matches nothing.
 const token=value=>value.normalize('NFKD')
- .replace(/[\u0300-\u036f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'')
- .trim().toLowerCase().replace(/[\s-]+/g,'_');
+ .replace(/[\u0300-\u036f\u00ad\u0640\u064b-\u065f\u0670\u06d6-\u06ed\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'')
+ .trim().toLowerCase().replace(/[\s\-_.]+/g,'_').replace(/^_+|_+$/g,'');
 // Locale-independent ordering: compare Unicode code points, never localeCompare (host/ICU dependent).
 const compareCodePoints=(a,b)=>{const x=[...a],y=[...b];for(let i=0;i<Math.min(x.length,y.length);i++){const d=x[i].codePointAt(0)-y[i].codePointAt(0);if(d)return d}return x.length-y.length};
 const compareSequences=(a,b)=>{for(let i=0;i<Math.min(a.length,b.length);i++){const d=compareCodePoints(a[i],b[i]);if(d)return d}return a.length-b.length};
@@ -74,10 +77,10 @@ export function normalizeQuantity(amount,unit){
  const entry=typeof unit==='string'?unitFactors.get(unit):undefined;
  if(typeof amount!=='number'||!Number.isFinite(amount)||amount<0||!entry)fail('invalid_quantity');
  const [canonical,factor]=entry,quantity=amount*factor;
- if(Math.abs(quantity-Math.round(quantity))>1e-7)fail('fractional_canonical_quantity');
+ if(Math.abs(quantity-Math.round(quantity))>1e-7||(amount>0&&Math.round(quantity)===0))fail('fractional_canonical_quantity');
  return {amount:safeInt(Math.round(quantity),'invalid_quantity',0,1_000_000_000),unit:canonical};
 }
-export function egpToPiasters(egp){if(typeof egp!=='number'||!Number.isFinite(egp)||egp<0)fail('invalid_money');const x=egp*100;if(Math.abs(x-Math.round(x))>1e-6)fail('fractional_piaster');return safeInt(Math.round(x),'invalid_money',0,100_000_000)}
+export function egpToPiasters(egp){if(typeof egp!=='number'||!Number.isFinite(egp)||egp<0)fail('invalid_money');const x=egp*100;if(Math.abs(x-Math.round(x))>1e-6||(egp>0&&Math.round(x)===0))fail('fractional_piaster');return safeInt(Math.round(x),'invalid_money',0,100_000_000)}
 // Integer-string formatting: (p/100).toFixed(2) is off by a piaster for large safe integers.
 export function formatEgp(p){const s=String(safeInt(p,'invalid_money')).padStart(3,'0');return s.slice(0,-2)+'.'+s.slice(-2)}
 function idCheck(id){if(typeof id!=='string'||! /^[a-z][a-z0-9_-]{0,39}$/.test(id))fail('invalid_id');return id}
@@ -85,7 +88,7 @@ function uniqueBy(items,label,max,fields){const list=dense(items,'invalid_'+labe
 // Dense-checked, bounded, duplicate-free token set: some/map would skip holes
 // in sparse arrays and fail open (allergens:[,] read as "known, none"), and a
 // repeated token after normalization is malformed data, as in the catalog.
-function strSet(values,label,max=30){const list=dense(values,'invalid_'+label,max);const out=new Set();for(const x of list){if(typeof x!=='string'||x.length>64)fail('invalid_'+label);const t=token(x);if(!t||/[\u0000-\u001f\u007f]/.test(t)||out.has(t))fail('invalid_'+label);out.add(t)}return out}
+function strSet(values,label,max=30){const list=dense(values,'invalid_'+label,max);const out=new Set();for(const x of list){if(typeof x!=='string'||x.length>64)fail('invalid_'+label);const t=token(x);if(!/^[\p{L}\p{N}]+(_[\p{L}\p{N}]+)*$/u.test(t)||out.has(t))fail('invalid_'+label);out.add(t)}return out}
 function quantity(entry,ingredient){
  const q=normalizeQuantity(entry.amount,entry.unit);if(q.unit!==ingredient.unit)fail('unit_mismatch');if(q.amount<=0)fail('invalid_quantity');return q.amount;
 }
@@ -115,13 +118,18 @@ function validModel(rawInput){
   if([...meals].some(m=>!MEALS.includes(m)))fail('invalid_recipe');
   const itemList=dense(r.items,'invalid_recipe',15);
   if(!itemList.length)fail('invalid_recipe');
-  const items=new Map();let blocked='';
+  const items=new Map();const blocked=new Set();
   for(const rawItem of itemList){const item=snapshot(rawItem,ITEM_FIELDS,'invalid_recipe_item');const i=ingredients.get(item.ingredient);if(!i)fail('unknown_recipe_ingredient');if(items.has(i.id))fail('duplicate_recipe_ingredient');items.set(i.id,quantity(item,i));
-   if(dislike.has(i.id))blocked=blocked||'dislike';
-   if(allergy.size){if(i.allergens===null)blocked=blocked||'unknown_allergen';else if([...i.allergens].some(a=>allergy.has(a)))blocked=blocked||'allergen'}
+   // Dislikes are tokens, ids may contain '-': compare in token form so
+   // 'olive-oil', 'olive_oil' and 'olive oil' all exclude id 'olive-oil'.
+   if(dislike.has(token(i.id)))blocked.add('dislike');
+   if(allergy.size){if(i.allergens===null)blocked.add('unknown_allergen');else if([...i.allergens].some(a=>allergy.has(a)))blocked.add('allergen')}
   }
-  if([...needs].some(x=>!equipment.has(x)))blocked=blocked||'equipment';
-  if(blocked)exclusions.push({recipe:r.id,reason:blocked});else eligible.set(r.id,{id:r.id,servings,leftoverDays,meals,items});
+  if([...needs].some(x=>!equipment.has(x)))blocked.add('equipment');
+  // Fixed reason priority, never item order: reversing a recipe's items
+  // must not flip the reported exclusion reason (determinism invariant).
+  const reason=['allergen','unknown_allergen','dislike','equipment'].find(x=>blocked.has(x));
+  if(reason)exclusions.push({recipe:r.id,reason});else eligible.set(r.id,{id:r.id,servings,leftoverDays,meals,items});
  }
  const pantryInput=opt(input.pantry,[]);
  if(Array.isArray(pantryInput)&&pantryInput.length>60)fail('too_many_pantry_lots');
@@ -133,7 +141,7 @@ function validModel(rawInput){
  }
  const catalog=new Map(),unavailable=[];
  for(const store of stores.values()){
-  safeInt(store.minimumPiasters,'invalid_minimum',0,100_000_000);safeInt(store.deliveryPiasters,'invalid_delivery',0,100_000_000);
+  const minimumPiasters=safeInt(store.minimumPiasters,'invalid_minimum',0,100_000_000),deliveryPiasters=safeInt(store.deliveryPiasters,'invalid_delivery',0,100_000_000);
   const offers=new Map(), seen=new Set();
   for(const rawOffer of dense(opt(store.offers,[]),'invalid_store_offers',100)){
    const x=snapshot(rawOffer,OFFER_FIELDS,'invalid_store_offer');
@@ -152,15 +160,16 @@ function validModel(rawInput){
    if(reason)unavailable.push({store:store.id,ingredient:i.id,reason});
    else offers.set(i.id,{ingredient:i.id,packAmount:pack,unit:i.unit,pricePiasters:price,stockPacks:stock,observedOn:x.observedOn,validThrough:x.validThrough});
   }
-  catalog.set(store.id,{id:store.id,minimumPiasters:store.minimumPiasters,deliveryPiasters:store.deliveryPiasters,offers,seen});
+  catalog.set(store.id,{id:store.id,minimumPiasters,deliveryPiasters,offers,seen});
  }
+ pantry.sort((a,b)=>a.expires-b.expires||compareCodePoints(a.ingredient,b.ingredient)||a.amount-b.amount);
  exclusions.sort((a,b)=>compareCodePoints(a.recipe,b.recipe));
  unavailable.sort((a,b)=>compareCodePoints(a.store,b.store)||compareCodePoints(a.ingredient,b.ingredient)||compareCodePoints(a.reason,b.reason));
- return {asOf,asOfText:input.asOf,maxAge,people,budget,ingredients,eligible,slots,pantry,catalog,exclusions,unavailable,equipment,allowTwoStores:input.allowTwoStores===true};
+ return {asOf,asOfText:input.asOf,maxAge,people,budget,ingredients,eligible,slots,pantry,catalog,stores:[...catalog.values()].sort((a,b)=>compareCodePoints(a.id,b.id)),exclusions,unavailable,equipment,allowTwoStores:input.allowTwoStores===true};
 }
 const add=(m,k,n)=>m.set(k,(m.get(k)||0)+n);
 function prepareNeed(model,choices){
- const lots=model.pantry.map(x=>({...x})).sort((a,b)=>a.expires-b.expires||compareCodePoints(a.ingredient,b.ingredient)||a.amount-b.amount),leftovers=[],shopping=new Map(),pantryUsed=new Map(),plan=[];
+ const lots=new Map();for(const x of model.pantry){const lot={...x};if(lots.has(lot.ingredient))lots.get(lot.ingredient).push(lot);else lots.set(lot.ingredient,[lot])}const leftovers=[],shopping=new Map(),pantryUsed=new Map(),plan=[];
  for(let n=0;n<choices.length;n++){
   const r=choices[n],slot=model.slots[n];
   // Only previously cooked portions explicitly reusable in this synthetic model.
@@ -175,8 +184,8 @@ function prepareNeed(model,choices){
    if(surplus&&r.leftoverDays>0&&model.equipment.has('fridge'))leftovers.push({recipe:r.id,servings:surplus,expires:slot.ts+r.leftoverDays*DAY});
    for(const [ingredient,perBatch] of r.items){
     let amount=perBatch*batches;
-    for(const lot of lots){
-     if(lot.ingredient!==ingredient||lot.expires<slot.ts||lot.amount<=0)continue;
+    for(const lot of lots.get(ingredient)??[]){
+     if(lot.expires<slot.ts||lot.amount<=0)continue;
      const used=Math.min(amount,lot.amount);lot.amount-=used;amount-=used;add(pantryUsed,ingredient,used);if(amount===0)break;
     }
     if(amount)add(shopping,ingredient,amount);
@@ -193,12 +202,12 @@ function offerLine(store,ingredient,need){
  const cost=packs*item.pricePiasters;if(!Number.isSafeInteger(cost))return null;
  return {...item,need,packs,bought:packs*item.packAmount,unused:packs*item.packAmount-need,costPiasters:cost};
 }
-function cart(store,lines){
- if(!lines.length)return null;const subtotal=sum(lines.map(x=>x.costPiasters));if(subtotal<store.minimumPiasters)return null;
+function cart(store,lines,subtotal=sum(lines.map(x=>x.costPiasters))){
+ if(!lines.length||subtotal<store.minimumPiasters)return null;
  return {store:store.id,lines,subtotalPiasters:subtotal,deliveryPiasters:store.deliveryPiasters,minimumPiasters:store.minimumPiasters,totalPiasters:subtotal+store.deliveryPiasters};
 }
 function optimizeCarts(model,shopping,counter){
- const items=[...shopping].sort(([a],[b])=>compareCodePoints(a,b)),stores=[...model.catalog.values()].sort((a,b)=>compareCodePoints(a.id,b.id));
+ const items=[...shopping].sort(([a],[b])=>compareCodePoints(a,b)),stores=model.stores;
  if(!items.length)return {single:{totalPiasters:0,carts:[]},split:null};
  let single=null,split=null;
  const lower=(a,b)=>!a||b.totalPiasters<a.totalPiasters?b:a;
@@ -207,13 +216,21 @@ function optimizeCarts(model,shopping,counter){
   for(let a=0;a<stores.length;a++)for(let b=a+1;b<stores.length;b++){
    const A=stores[a],B=stores[b],options=items.map(([id,q])=>[offerLine(A,id,q),offerLine(B,id,q)]);
    if(options.some(x=>!x[0]&&!x[1]))continue;
-   function walk(i,left,right){
+   // Branch and bound: suffix[i] is the cheapest possible cost of the
+   // remaining items, and a valid split always pays both deliveries, so
+   // partial+suffix+deliveries lower-bounds every completion. Pruning at
+   // >= the best split found keeps the first-found minimum (ties included)
+   // while collapsing the 2^items walk on lopsided prices.
+   const suffix=new Array(options.length+1).fill(0);
+   for(let i=options.length-1;i>=0;i--)suffix[i]=suffix[i+1]+Math.min(options[i][0]?.costPiasters??Infinity,options[i][1]?.costPiasters??Infinity);
+   function walk(i,left,right,leftCost,rightCost){
     if(++counter.nodes>250_000){counter.limited=true;return}
     if(counter.limited)return;
-    if(i===options.length){const c=cart(A,left),d=cart(B,right);if(c&&d)split=lower(split,{totalPiasters:c.totalPiasters+d.totalPiasters,carts:[c,d]});return}
-    const [x,y]=options[i];if(x)walk(i+1,[...left,x],right);if(y)walk(i+1,left,[...right,y]);
+    if(split&&leftCost+rightCost+suffix[i]+A.deliveryPiasters+B.deliveryPiasters>=split.totalPiasters)return;
+    if(i===options.length){const c=cart(A,left,leftCost),d=cart(B,right,rightCost);if(c&&d)split=lower(split,{totalPiasters:c.totalPiasters+d.totalPiasters,carts:[c,d]});return}
+    const [x,y]=options[i];if(x)walk(i+1,[...left,x],right,leftCost+x.costPiasters,rightCost);if(y)walk(i+1,left,[...right,y],leftCost,rightCost+y.costPiasters);
    }
-   walk(0,[],[]);if(counter.limited)return {single,split};
+   walk(0,[],[],0,0);if(counter.limited)return {single,split};
   }
  }
  return {single,split};
@@ -233,6 +250,7 @@ export function solveMealBudget(input){
  const counter={nodes:0,limited:false},top=[];let bestSingle=null,bestSplit=null;
  const missingIngredients=new Set();let missingInputs=false;
  const unknownOfferReasons=new Set(['incomplete_offer','future_price','expired_price','stale_price','unknown_stock']);
+ const missingInputByIngredient=new Map([...m.ingredients.keys()].map(id=>[id,!m.catalog.size||m.stores.some(s=>!s.seen.has(id))||m.unavailable.some(x=>x.ingredient===id&&unknownOfferReasons.has(x.reason))]));
  function evaluate(choices){
   if(diagnostics.evaluatedMenus>=20_000){counter.limited=true;return}
   diagnostics.evaluatedMenus++;
@@ -248,7 +266,7 @@ export function solveMealBudget(input){
   if(best)recordTop(top,snapshot(best,{comparison:{singlePiasters:priced.single?.totalPiasters??null,twoStorePiasters:priced.split?.totalPiasters??null}}));
   else for(const [id,q] of p.shopping){
    if(![...m.catalog.values()].some(s=>offerLine(s,id,q)))missingIngredients.add(id);
-   if(!m.catalog.size||[...m.catalog.values()].some(s=>!s.seen.has(id))||m.unavailable.some(x=>x.ingredient===id&&unknownOfferReasons.has(x.reason)))missingInputs=true;
+   if(missingInputByIngredient.get(id))missingInputs=true;
   }
  }
  function menus(i,choices){if(counter.limited)return;if(i===bySlot.length){evaluate(choices);return}for(const r of bySlot[i]){menus(i+1,[...choices,r]);if(counter.limited)break}}

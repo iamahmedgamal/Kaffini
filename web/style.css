@@ -445,6 +445,13 @@ html{scrollbar-color:var(--control-line) var(--cream)}
   .cart-title bdi{margin-inline-start:auto;overflow-wrap:anywhere}
   .lot-row button{flex:1 1 100%;margin-inline-start:0}
   .ledger-actions button,.shopping-actions button{flex:1 1 8rem}
+  /* Round 7, incl. 320px: chips full-width targets; safe-area floor
+     .75rem (body> specificity beats the round-7 unconditional rule). */
+  #catalog-panel .catalog-chips button{flex:1 1 100%}
+  #catalog-rows .recipe-choice{gap:.5rem}
+  body>header,body>main,body>footer{
+    padding-left:max(.75rem,env(safe-area-inset-left));
+    padding-right:max(.75rem,env(safe-area-inset-right))}
 }
 /* 20em is exactly 320px at the default font size, and wider in px when
    the user font is larger: stack the header actions, shrink card padding
@@ -521,6 +528,27 @@ html{scrollbar-color:var(--control-line) var(--cream)}
   .recipe-meta,.catalog-empty strong{color:CanvasText}
   #catalog-selected-only[aria-pressed="true"]{background:Highlight;color:HighlightText;border-color:Highlight}
   .recipe-choice:has(>input:checked){border-inline-start:4px solid Highlight}
+  /* Round 7: hover/active/progress/scrollbar join the system palette. */
+
+  html{scrollbar-color:auto}
+  button:not(:disabled):hover{background:ButtonFace;color:ButtonText;outline:2px solid Highlight;outline-offset:1px}
+  .primary:not(:disabled):hover,
+  #catalog-selected-only[aria-pressed="true"]:hover{
+    background:Highlight;color:HighlightText;box-shadow:none}
+  .wizard-progress button:not(:disabled):hover,
+  .result-nav button:hover{background:ButtonFace;color:ButtonText}
+  .budget-ledger button:hover{background:Canvas;color:CanvasText;box-shadow:none;outline:2px solid Highlight;outline-offset:1px}
+  label.check:hover,label.pickup:hover{background:Canvas}
+  .recipe-choice:not(:has(>input:disabled)):hover{border-color:Highlight}
+  .recipe-choice:has(>input:disabled){background:Canvas}
+  summary:hover{color:LinkText}
+  button:not(:disabled):active{box-shadow:none;outline:2px solid Highlight;outline-offset:1px}
+  progress{background:Canvas}
+  progress::-webkit-progress-bar{background:Canvas}
+  progress::-webkit-progress-value{background:Highlight}
+  progress::-moz-progress-bar{background:Highlight}
+  .budget-ledger progress::-webkit-progress-value{background:Highlight}
+  .budget-ledger progress::-moz-progress-bar{background:Highlight}
 }
 
 /* Reduced motion, complete guard (extends round 4 to view transitions).
@@ -596,4 +624,104 @@ input[type=radio][aria-invalid="true"]:focus-visible{
 @media print{
   .cart-row .cart-item-info strong::before{content:"☐ "}
   .cart-row.picked .cart-item-info strong::before{content:"☑ "}
+}
+
+/* Round 7 lane D: CSS/visual polish only. Identity unchanged (olive
+   #324B32 / cream #F9F2E3 / tomato #B94135 / ink #20251D), existing
+   theme variables only, no new colour, logo or font. Pairs added here
+   are measured in test/css-round7.test.mjs: text >= AA (4.5:1),
+   boundaries >= 3:1, targets >= 48px. No screenshots were possible in
+   this lane; every claim below is static or arithmetic. */
+
+/* Recipe browse cards: two columns once the form column can hold them
+   (44em = 704px at the default font; the pending form is then ~640px+
+   wide, so each card keeps ~310px). One column at 320px, unchanged. */
+@media(min-width:44em){
+  #catalog-rows{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+}
+.recipe-copy{display:grid;gap:2px;align-content:start}
+.recipe-meta,.recipe-ingredients,.recipe-reason{line-height:1.45}
+.recipe-reason{font-weight:650}
+.recipe-choice:has(>input:checked) .recipe-copy strong{font-weight:750}
+/* Ineligible cards: muted text on the page colour (5.67:1 light,
+   10.02:1 dark) plus the written reason, never colour alone; the whole
+   label shows it cannot be ticked. */
+.recipe-choice:has(>input:disabled){background:var(--cream);cursor:not-allowed}
+.recipe-choice:focus-within{border-color:var(--control-line)}
+#catalog-count{font-variant-numeric:tabular-nums}
+#catalog-search-clear{color:var(--accent)} /* 5.18:1 light, 8.17:1 dark on paper */
+
+/* Pointer feedback, fine pointers only so touch never gets sticky
+   hover. Secondary hover text is olive on soft (7.78:1 light,
+   6.47:1 dark); tick-row hover text is ink on soft (12.67:1 / 10.24:1).
+   Filled and ledger buttons keep their surface and gain an inset ring
+   in their own ink instead of a wash that would drop text contrast. */
+@media(hover:hover) and (pointer:fine){
+  button:not(:disabled):hover{background:var(--soft);border-color:var(--control-line)}
+  .primary:not(:disabled):hover,
+  #catalog-selected-only[aria-pressed="true"]:hover{
+    background:var(--action-bg);color:var(--action-ink);
+    box-shadow:inset 0 0 0 2px var(--action-ink)}
+  .wizard-progress button:not(:disabled):hover,
+  .result-nav button:hover{background:var(--soft);color:var(--green)}
+  .budget-ledger button:hover{background:transparent;border-color:currentColor;box-shadow:inset 0 0 0 2px currentColor}
+  .wizard-progress button.active:hover,.result-nav button.active:hover{border-bottom-color:var(--green)}
+  .budget-ledger:not(.over):not(.unavailable) .ledger-primary:hover{
+    background:var(--ledger-ink);color:var(--ledger-bg)}
+  label.check:hover,label.pickup:hover{background:var(--soft);border-radius:8px}
+  .recipe-choice:not(:has(>input:disabled)):hover{border-color:var(--control-line)}
+  summary:hover{color:var(--green);text-decoration:underline;text-underline-offset:.18em}
+  a:hover{text-decoration-thickness:2px}
+}
+button:not(:disabled):active{box-shadow:inset 0 0 0 2px currentColor}
+/* The one motion in the sheet: a calm 120ms surface fade, only where
+   the user has not asked for reduced motion (the round-5 guard also
+   kills it under prefers-reduced-motion). */
+@media(prefers-reduced-motion:no-preference){
+  button,.recipe-choice,label.check,label.pickup{
+    transition:background-color .12s ease,border-color .12s ease}
+}
+
+/* Progress bars carry the identity instead of the browser default:
+   olive value on soft track (green/soft 7.78:1 light, 6.47:1 dark),
+   ledger ink inside the ledger, tomato only for the over-budget bar. */
+progress{appearance:none;-webkit-appearance:none;background:var(--soft);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--soft)}
+progress::-webkit-progress-value{background:var(--green)}
+progress::-moz-progress-bar{background:var(--green)}
+.budget-ledger progress{background:transparent}
+.budget-ledger progress::-webkit-progress-bar{background:transparent}
+.budget-ledger progress::-webkit-progress-value{background:var(--ledger-ink)}
+.budget-ledger progress::-moz-progress-bar{background:var(--ledger-ink)}
+.budget-ledger.over progress::-webkit-progress-value{background:var(--accent)}
+.budget-ledger.over progress::-moz-progress-bar{background:var(--accent)}
+
+/* Native field affordances: the date picker and search clear targets
+   are padded to a comfortable size inside their 48px fields; their
+   glyphs follow color-scheme, so they stay visible in the dark theme. */
+input[type=date]::-webkit-calendar-picker-indicator{
+  width:1.5rem;height:1.5rem;padding:.5rem;cursor:pointer}
+input[type=search]::-webkit-search-cancel-button{
+  width:1.5rem;height:1.5rem;cursor:pointer}
+
+/* Notched landscape: keep content clear of the physical insets.
+   Physical padding on purpose: inline-start flips with dir, the
+   notch does not. env() is 0 where unsupported or not cover-fit. */
+header,main,footer{
+  padding-left:max(1rem,env(safe-area-inset-left));
+  padding-right:max(1rem,env(safe-area-inset-right))}
+
+
+
+/* Print: neutral page numbers on long receipts, progress in olive on
+   white, and no hover/active residue can reach paper. */
+@page{@bottom-center{content:counter(page) " / " counter(pages);font-size:9pt}}
+@media print{
+  progress{background:var(--cream);border-color:var(--control-line)}
+  progress::-webkit-progress-bar{background:var(--cream)}
+  progress::-webkit-progress-value{background:var(--green)}
+  progress::-moz-progress-bar{background:var(--green)}
+  .budget-ledger progress::-webkit-progress-value{background:var(--green)}
+  .budget-ledger progress::-moz-progress-bar{background:var(--green)}
+  button,.recipe-choice,label.check,label.pickup{box-shadow:none!important}
 }

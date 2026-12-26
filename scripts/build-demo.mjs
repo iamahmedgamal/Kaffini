@@ -22,6 +22,8 @@ const modules=[
   'src/catalog-data.mjs',
   'src/catalog-adapter.mjs',
   'src/share-list.mjs',
+  'src/share-plan.mjs',
+  'src/cost-breakdown.mjs',
   'web/app.mjs',
 ];
 const bundle=(await Promise.all(modules.map(async rel=>

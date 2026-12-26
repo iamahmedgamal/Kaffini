@@ -28,21 +28,39 @@ to keep this branch always up to date on GitHub with a clear status note.
 5. `scripts/build-demo.mjs` + `npm run build:demo` regenerate the standalone
    offline `meal-budget-demo.html` from `web/` + `src/` (no bundler, no
    network), so the single file cannot drift from source.
+6. Round 2 (Ahmed: improvements/additions/polish are Muse's call): derived
+   per-person and per-meal cost facts in the ledger (`src/cost-breakdown.mjs`,
+   non-divisible splits labelled «تقريبًا / approx.», total never changes);
+   copy/native-share of the meal plan itself (`src/share-plan.mjs`, same
+   fictional-price + not-a-nutrition-plan disclaimer travelling with text);
+   shopping picked-progress bar, «show only not ticked yet» toggle and
+   clear-ticks; result tabs are a real tablist (aria-selected, roving
+   tabindex, Arrow/Home/End keys, RTL-aware); language choice persists
+   locally like the theme (language only, no planner data).
 
 ## Proven
-- `npm test`: 44/44 pass (40 pre-existing + 4 new share-list tests:
-  Arabic disclaimer/totals, picked marks, full-English list, pantry-only
-  covered message with no zero-price list).
+- `npm test`: 51/51 pass (44 round-1 + 4 cost-breakdown + 3 share-plan:
+  exact/approximate splits, invalid-input nulls, AR/EN plan text with
+  disclaimer, honest empty-plan line).
 - Standalone bundle syntax-checked (`node --check`) and driven end-to-end
   in jsdom: default plan calculates 158.00 EGP fictional minimum, 4/4
   meals, shopping actions render, ticking moves the count 0→1 of 5,
   total unchanged, no page errors. (jsdom needed a `structuredClone`
   polyfill in the harness only; real browsers provide it.)
-- Not proven: fresh screenshots of the new shopping actions. This VM's
-  Chromium is policy-blocked for headless screenshots and Playwright is not
-  installed; the premium evidence screenshots in Ahmed's uploaded zip are
-  from the base commit, before this slice. Run `test/premium-browser.mjs`
-  where Chromium+Playwright exist before calling the visuals verified.
+- Round-2 jsdom end-to-end on the regenerated standalone file: default plan
+  158.00 EGP fictional, ledger facts budget 180 / remaining 22 / 4-of-4 /
+  per-person 79.00 / per-meal 39.50, plan copy button present, tablist with
+  4 tabs and ArrowLeft (RTL) moving plan→shopping with focus, 5 cart rows,
+  ticking 1/5 with progress bar, remaining-only toggle class, clear-ticks
+  back to 0/5 with total unchanged, language switch persists (`kaffini-lang`)
+  and re-renders English facts, zero page errors.
+- Not proven: fresh screenshots of either round's new UI. Retried in round 2:
+  `/opt/meta-chromium/chrome --headless=new --screenshot` still fails with
+  «Hatch WebGL domain policy is required for browser startup», no other
+  browser binary and no Playwright on this VM; the premium evidence
+  screenshots in Ahmed's uploaded zip are from the base commit. Run
+  `test/premium-browser.mjs` where Chromium+Playwright exist before calling
+  the visuals verified.
 
 ## Remains / next steps (in order)
 1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new

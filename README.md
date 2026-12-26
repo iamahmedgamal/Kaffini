@@ -63,3 +63,15 @@ Exact original independent draft dataset preserved in `data/recipes.json`: 24 or
 - `src/share-list.mjs` is the pure text builder, covered by 4 additive tests (44/44 total). Slot day headings now show a localized weekday/date instead of a raw ISO date, heading focus no longer draws a full-width box, and the pending intro sits beside the form on wide screens instead of below the call to action.
 - `npm run build:demo` regenerates the standalone offline `meal-budget-demo.html` from source (no bundler, no network), so the single file can no longer drift from `web/` + `src/`.
 - Still fictional fixtures only: no real prices, stores, accounts, ordering or deployment.
+
+### Round-2 polish (muse/working)
+- Ledger shows derived per-person and per-meal splits of the exact fictional
+  checkout total; non-divisible splits are labelled approximate and the total
+  never changes (`src/cost-breakdown.mjs`).
+- The meal plan itself can be copied/shared as text with the same
+  fictional-price and not-a-nutrition-plan disclaimer (`src/share-plan.mjs`).
+- Shopping view: picked-progress bar, show-only-not-ticked toggle and
+  clear-ticks; ticking still never changes cost. Result tabs are a keyboard
+  tablist (arrows/Home/End, RTL-aware); language choice persists locally like
+  the theme. Tests 51/51; fresh screenshots still unproven on this VM
+  (headless Chromium policy-blocked), see HANDOFF.md.

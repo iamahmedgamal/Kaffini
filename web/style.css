@@ -166,3 +166,12 @@ h2[tabindex="-1"]:focus-visible{outline:3px solid var(--focus);outline-offset:2p
   .pickup{display:none!important}
   .cart-row.picked .cart-item-info strong{text-decoration:none;color:inherit}
 }
+
+/* Round 2: derived cost facts, plan actions, picked progress, remaining-only. */
+.ledger-facts{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.plan-actions{margin-top:14px}
+.picked-bar{display:block;width:100%;height:8px;margin:2px 0 8px;accent-color:var(--green)}
+.remaining-toggle{margin:2px 0 6px}
+.shopping-screen.remaining-only .cart-row.picked{display:none}
+.result-nav button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+@media print{.plan-actions,.picked-bar,.remaining-toggle{display:none!important}}

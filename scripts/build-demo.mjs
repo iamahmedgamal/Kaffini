@@ -172,6 +172,12 @@ async function main() {
     'src/share-plan.mjs',
     'src/cost-breakdown.mjs',
     'src/budget-scenarios.mjs',
+    'src/suggest-meal.mjs',
+    'src/recipe-shopping.mjs',
+    'src/recipe-filters.mjs',
+    'src/cheaper-swap.mjs',
+    'src/core-flow.mjs',
+    'src/price-book.mjs',
     'web/app.mjs',
   ];
   if (new Set(modules).size !== modules.length)

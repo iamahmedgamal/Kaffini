@@ -196,6 +196,43 @@ to keep this branch always up to date on GitHub with a clear status note.
     dom-snapshot CHECKS PASSED (text, not screenshot). Still not proven:
     real screenshots, print preview, real-browser CSV, SW lifecycle.
 
+12. Round 8 (Ahmed: max workers, own improvements, push incrementally,
+    nothing local-only; 15 lanes A–O integrated by coordinator,
+    cross-reviewed): engine cheaper-first split B&B + shared pricing
+    matrix + pantry cursor + ignorable-token allergy matching; catalog
+    40 total (39 mains/1 light, +4 drafts, first fridge recipe, step
+    ingredient names locked); share/CSV/print hostile-input boundary +
+    plain print text; web a11y/i18n focus preservation + live-region
+    guard; CSS system-dark/320/forced-colors/print fictional banner;
+    planner search ال-prefix/meal words, blur validation, duplicate
+    pantry-lot merge, no-feasible exits; scenarios candidate summary/
+    adjustment/coverage detail; SW v7 install precache validation;
+    fixtures 21 lean covers-tagged cases. Aklne-inspired original
+    slices (no reels/accounts/ads/restaurants/content copied):
+    «اقترحلي» seeded suggest+reroll within budget/allergy
+    (src/suggest-meal.mjs, week-plan button wired in web),
+    recipe→shopping packs/pantry deduction (src/recipe-shopping.mjs),
+    time/equipment/goal filters + caller-window Ramadan seasonality
+    (src/recipe-filters.mjs), cook-or-swap cheaper alternative
+    (src/cheaper-swap.mjs). Core flow (Ahmed 2026-12-27):
+    budget+duration presets incl. one week+people+meals/day+kitchen
+    tools+dislikes by category AND specific dish → plan + basket
+    within budget (src/core-flow.mjs; week e2e 21 slots proven
+    fictional minimum). Price architecture: extracted-primary
+    provenance schema source/branch/date/pack/expiry, stale auto-demote,
+    flyer validity, delivery/minimum separate, fictional only where no
+    real extracted price (src/price-book.mjs). Sellers incl. Amazon,
+    Noon, Carrefour, Kheir Zaman, BIM, Breadfast, Talabat, Rabbit,
+    InstaShop — apps are separate, Rafeeq boycott does not bar Noon in
+    Kaffini (Ahmed decision); Ahmed rejected manual price book and
+    ordered indirect extraction from seller websites like
+    trains/SuperJet (separate extraction coordinator; no extracted
+    prices landed in this round, so all prices remain fictional
+    labelled). Demo regenerated 571,012 bytes. `npm test` **572/572**;
+    dom-snapshot CHECKS PASSED (text, not screenshot). Still not
+    proven: real screenshots, print preview, real-browser CSV/SW
+    lifecycle, suggest/filter/swap UI beyond week-plan button.
+
 ## Remains / next steps (in order)
 1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new
    shopping actions + pending two-column layout; fix anything it shows.

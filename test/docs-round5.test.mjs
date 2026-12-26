@@ -25,13 +25,13 @@ test('catalog and fixture counts in README match the data', () => {
   const scope = catalogScope(CATALOG, [],
     {equipment: ['stove', 'fridge', 'oven', 'food_thermometer'],
      allergies: [], dislikes: []}, base.slots);
-  assert.equal(CATALOG.recipes.length, 36);
-  assert.equal(scope.mainCount, 35);
+  assert.equal(CATALOG.recipes.length, 40);
+  assert.equal(scope.mainCount, 39);
   assert.equal(scope.lightCount, 1);
   assert.equal(CATALOG.ingredients.length, 33);
   assert.equal(RECIPES.length, 7);
   assert.equal(base.stores.length, 2);
-  for (const phrase of ['36 total', '35 main-meal candidates + 1 light',
+  for (const phrase of ['40 total', '39 main-meal candidates + 1 light',
                         '33 ingredients', '7 synthetic recipes, 2 fictional'])
     assert.ok(readme.includes(phrase), `README missing count: ${phrase}`);
 });

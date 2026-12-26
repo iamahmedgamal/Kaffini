@@ -23,7 +23,7 @@ deployed or launched. Current status and handoff notes live in
 
 ## Current state (round 7 complete on `muse/working`)
 
-- `npm test`: **369/369 pass** (283 at round 6 + 86 round-7 lane/coordinator tests) (deterministic Node unit/invariant suite,
+- `npm test`: **572/572 pass** (369 at round 7 + 203 round-8 lane/coordinator tests) (deterministic Node unit/invariant suite,
   no dependencies, no network).
 - Default fictional example: 180.00 EGP budget → **158.00 EGP fictional
   minimum**, 4/4 requested meals; a 1.00 EGP budget returns the same 4/4
@@ -36,7 +36,7 @@ deployed or launched. Current status and handoff notes live in
   bundle list (target bundled earlier, imported names really exported),
   parse-checks before writing, and refuses a bundle that lost its
   fictional-data labels. The tracked `meal-budget-demo.html` was
-  regenerated from source at round 7 (359,755 bytes, zero
+  regenerated from source at round 7 (571,012 bytes, zero
   `serviceWorker` references); `node scripts/build-demo.mjs --check`
   is the drift gate and reports sizes/hashes/first differing line.
 - **CSV export is wired into the UI (round 6):** plan and shopping-list
@@ -80,14 +80,14 @@ with count, honest empty state, hidden-selected count, live meal counts,
 ingredient previews). 283/283 tests; demo regenerated (310,569 bytes).
 
 Round 7 (9 lanes): engine allergy-token fail-open closed + branch-and-bound
-split search; catalog 36 total (35 mains + 1 light) with closed-vocabulary
+split search; catalog 40 total (39 mains + 1 light) with closed-vocabulary
 preferences; share/CSV cap/arithmetic/sanitization hardening; CSS recipe
 grid/hover/progress/reduced-motion; SW v5 runtime-store poisoning guards +
 Accept-Language offline fallback; scenarios per-meal/coverage/break-even +
 integer-exact cost splits; planner stale-lot/ineligible-selected guards;
 build-demo import verification + snapshot CSV/drift gates; fixtures catalog
 identity sync (allergy exclusion now real in the priced demo). 369/369
-tests; demo regenerated (359,755 bytes).
+tests; demo regenerated (571,012 bytes).
 
 ## Features on this branch
 
@@ -113,10 +113,9 @@ tests; demo regenerated (359,755 bytes).
 - **Two data modes, never mixed:**
   - *Original fictional priced example:* 7 synthetic recipes, 2 fictional
     stores, fictional prices/stock/dates.
-  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 36
-    original bilingual recipe drafts (35 main-meal candidates + 1 light
+  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 40 original bilingual recipe drafts (39 main-meal candidates + 1 light
     dish explicitly unavailable as a full meal) over 33 ingredients.
-    By meal, the 35 mains split 14 breakfast / 21 lunch / 35 dinner
+    By meal, the 39 mains split 14 breakfast / 25 lunch / 39 dinner
     (a main may serve more than one meal; the light dish is listed for
     breakfast/dinner but never counts as a full meal);
     `src/catalog-data.mjs` is its generated, test-verified mirror for
@@ -346,8 +345,14 @@ fresh screenshot pass (see *Current state*).
 | `src/share-list.mjs` / `src/share-plan.mjs` | Pure AR/EN share-text + CSV export builders (fictional disclaimer on every row) |
 | `src/cost-breakdown.mjs` | Derived per-person/per-meal splits |
 | `src/budget-scenarios.mjs` | Fictional-labelled what-if budget tiers |
+| `src/suggest-meal.mjs` | Seeded «اقترحلي» meal suggestion + re-roll (pure, not yet web-wired) |
+| `src/recipe-shopping.mjs` | Chosen recipe(s) + people -> merged missing ingredients, pantry deduction, pack rounding, fictional-labelled total (pure, not yet wired into web/share) |
+| `src/recipe-filters.mjs` | Pure max-time/equipment/goal-chip filters (اقتصادي/سريع/من غير فرن/يشبّع/خفيف) + caller-window Ramadan seasonality; fictional prices labelled, no invented calories |
+| `src/cheaper-swap.mjs` | Cheaper same-family swap for an over-budget recipe (allergy/equipment-safe, fictional diff) |
+| `src/core-flow.mjs` | Core flow: budget + duration presets (incl. one week) + people + meals/day + kitchen tools (tools-only) + dislikes by category/specific dish → plan for the whole duration + shopping basket with every ingredient, within budget or honest no-feasible; prices fictional-labelled, seller sources planned-not-integrated |
+| `src/price-book.mjs` | Pure price provenance schema: extracted (primary) / flyer / manual (secondary) / fictional-only-where-no-real, stale auto-demote, source+date AR/EN labels, delivery/minimum kept separate; no scraping/API in-module |
 | `web/` | Wizard + result workspace (`index.html`, `app.mjs`, `style.css`, `manifest.webmanifest`, `sw.js`) |
-| `data/recipes.json` | 36 original unpriced recipe drafts, 33 ingredients |
+| `data/recipes.json` | 40 original unpriced recipe drafts, 33 ingredients |
 | `data/synthetic-fixtures.json` | 21 fictional synthetic fixture cases (lean: only the ingredients each recipe uses; `covers` tags name what each case exercises) used by tests and re-solved by the DOM snapshot |
 | `scripts/build-demo.mjs` | Regenerates the standalone offline demo (`--check` = drift gate with first-difference report, `--out` = copy elsewhere) |
 | `scripts/dom-snapshot.mjs` | Text evidence with exit-code checks (NOT a screenshot) |
@@ -452,11 +457,11 @@ included; no unapproved package/domain rename.
   Screenshots, real-browser CSV download, print preview and SW lifecycle
   still unproven.
 - **Round 7** (`c160ec6`): 9 lanes — engine allergy-token fail-open
-  closed + branch-and-bound split search; catalog 36 total (35 mains +
+  closed + branch-and-bound split search; catalog 40 total (39 mains +
   1 light, 33 ingredients); share/CSV hardening; CSS recipe grid; SW v5
   poisoning guards; scenario per-meal/coverage/break-even detail;
   planner stale-lot/ineligible-selected guards; build-demo import
   verification + snapshot CSV/drift gates; fixtures catalog identity
-  sync. 369/369 tests, demo regenerated (359,755 bytes). Screenshots,
+  sync. 369/369 tests, demo regenerated (571,012 bytes). Screenshots,
   real-browser CSV download, print preview and SW lifecycle still
   unproven.

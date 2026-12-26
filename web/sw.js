@@ -12,6 +12,7 @@
 // v3 also purges anything v2 runtime-cached outside the shell allowlist.
 // v4: CSV download buttons wired into web/app.mjs (round 6 lane A).
 // v5: round 7 (9 lanes) precached-file changes + worker hardening.
+// v7: round 8 integrated (precache +6 modules, catalog 40, web changes).
 // v6: round 8 lane H. The precache list and manifest are unchanged, but
 // the worker's caching rules changed (install-time precache validation,
 // activate/fetch/language guards below), so VERSION bumps per the rule
@@ -39,7 +40,7 @@
 // served (network-first, precached shell offline) but its query string is
 // never stored. src/share-list.mjs / src/share-plan.mjs are shell *code*
 // modules the page imports, not shared content.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -60,6 +61,12 @@ const PRECACHE = [
   '../src/share-plan.mjs',
   '../src/cost-breakdown.mjs',
   '../src/budget-scenarios.mjs',
+  '../src/suggest-meal.mjs',
+  '../src/recipe-shopping.mjs',
+  '../src/recipe-filters.mjs',
+  '../src/cheaper-swap.mjs',
+  '../src/core-flow.mjs',
+  '../src/price-book.mjs',
 ];
 
 const INDEX_PATH = new URL('./index.html', self.location.href).pathname;

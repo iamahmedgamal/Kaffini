@@ -87,7 +87,7 @@ test('service worker is syntactically valid and version-caches the shell', () =>
   // v4 (round 6 lane A): CSV download buttons changed precached web/app.mjs.
   // v6 (round 8 lane H): install-time precache validation + worker guards;
   // precache list/manifest unchanged, caching rules changed, so bumped.
-  assert.match(sw, /const VERSION = 'v6';/);
+  assert.match(sw, /const VERSION = 'v7';/);
   assert.match(sw, /'kaffini-shell-' \+ VERSION/);
   assert.match(sw, /Promise\.all\(PRECACHE\.map\(/,
     'install fetches and validates every shell file before storing any');
@@ -246,7 +246,7 @@ function loadWorker({fetchImpl, seed = {}, failDelete = null} = {}) {
 }
 
 const shellSeed = () => ({
-  'kaffini-shell-v6': {[INDEX]: fakeResponse(INDEX),
+  'kaffini-shell-v7': {[INDEX]: fakeResponse(INDEX),
                        [ORIGIN + '/web/app.mjs']:
                          fakeResponse(ORIGIN + '/web/app.mjs')},
 });
@@ -281,15 +281,15 @@ test('simulated activate prunes only old kaffini caches, then claims', async () 
     fetchImpl: async () => { throw new Error('unused'); },
     seed: {'kaffini-shell-v1': {}, 'kaffini-shell-v2': {},
            'kaffini-shell-v3': {}, 'kaffini-shell-v4': {}, 'kaffini-shell-v5': {},
-           'kaffini-shell-v6': {},
+           'kaffini-shell-v6': {}, 'kaffini-shell-v7': {},
            'other-app-cache': {}},
     failDelete: 'kaffini-shell-v1',
   });
   await w.lifecycle('activate'); // stuck v1 deletion must not block claim
   assert.deepEqual(w.calls.deleted.sort(),
     ['kaffini-shell-v1', 'kaffini-shell-v2', 'kaffini-shell-v3',
-     'kaffini-shell-v4', 'kaffini-shell-v5']);
-  assert.ok(w.stores.has('kaffini-shell-v6'), 'current cache kept');
+     'kaffini-shell-v4', 'kaffini-shell-v5', 'kaffini-shell-v6']);
+  assert.ok(w.stores.has('kaffini-shell-v7'), 'current cache kept');
   assert.ok(w.stores.has('other-app-cache'), "another app's cache kept");
   assert.equal(w.calls.claim, 1);
 });

@@ -175,3 +175,42 @@ h2[tabindex="-1"]:focus-visible{outline:3px solid var(--focus);outline-offset:2p
 .shopping-screen.remaining-only .cart-row.picked{display:none}
 .result-nav button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 @media print{.plan-actions,.picked-bar,.remaining-toggle{display:none!important}}
+
+/* Round 3 visual: control boundaries >=3:1 (WCAG 1.4.11) in both themes.
+   --line stays the soft decorative divider; --control-line is an olive-derived
+   shade used only where a border identifies an interactive control.
+   Light #64755A: 4.45:1 on cream, 4.73:1 on paper, 4.84:1 on input, 4.02:1 on soft.
+   Dark #7E9377: 5.33:1 on body, 4.79:1 on paper/input, 3.59:1 on soft, 4.26:1 on warm. */
+:root{--control-line:#64755A}
+:root[data-theme=dark]{--control-line:#7E9377}
+button,input:not([type=checkbox]),select,fieldset,details{border-color:var(--control-line)}
+/* Dark filled primary: fill is only 1.48:1 against the body, so its border
+   must carry the boundary. Light primary fill/border already 8.61:1. */
+:root[data-theme=dark] .primary{border-color:var(--control-line)}
+/* Focus: one clear ring everywhere, including inside the dark ledger where
+   the default olive ring would sit on an olive surface (1.00:1). */
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.budget-ledger button:focus-visible{outline-color:var(--ledger-ink)}
+.budget-ledger.over button:focus-visible,.budget-ledger.unavailable button:focus-visible{outline-color:var(--warn)}
+#result:focus-visible .budget-ledger{outline:3px solid var(--focus);outline-offset:3px}
+.result-nav button:focus-visible{outline-offset:-3px}
+/* Reduced motion: no animation/transition is defined today; keep the guard
+   complete (pseudo-elements included) so future motion inherits it. */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Print: force the light palette whatever the screen theme, so cream/light
+   dark-theme text can never land on white paper when backgrounds drop.
+   Warnings stay visible through dark tomato text + border, not background. */
+@media print{
+  :root,:root[data-theme=dark]{color-scheme:light;--ink:#20251D;--cream:#FFFFFF;--paper:#FFFFFF;--muted:#5B6254;--line:#B9AE97;--input:#FFFFFF;--focus:#324B32;--soft:#FFFFFF;--soft-ink:#324B32;--green:#324B32;--warn:#762C23;--warm:#FFFFFF;--tomato:#B94135;--accent:#B94135;--action-bg:#FFFFFF;--action-ink:#20251D;--ledger-bg:#FFFFFF;--ledger-ink:#20251D;--control-line:#5F7355}
+  html,body{background:#FFFFFF!important;color:#20251D!important}
+  .budget-ledger,.result-header{background:#FFFFFF!important;color:#20251D!important;border:1.5px solid #324B32}
+  .budget-ledger.over,.budget-ledger.unavailable,.result-header.over,.result-header.unavailable{background:#FFFFFF!important;color:#762C23!important;border:1.5px solid #B94135;border-inline-start:4px solid #B94135}
+  .hint,.badge,.alternatives-ledger,main[data-state="pending"] #result .panel{background:#FFFFFF!important}
+  .hint{border-color:#324B32}
+  .hint.warning{color:#762C23;border-color:#B94135}
+  .badge{border:1px solid #64755A}
+  .badge.warning{color:#762C23;border-color:#B94135}
+  .basket-receipt{background:#FFFFFF;border-color:#64755A}
+  .ledger-actions,.result-actions{display:none!important}
+  *{-webkit-print-color-adjust:economy;print-color-adjust:economy}
+}

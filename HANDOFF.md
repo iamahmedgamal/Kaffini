@@ -70,8 +70,17 @@ to keep this branch always up to date on GitHub with a clear status note.
    AR/EN shared text, non-integer/negative totals never printed, test
    fixture arithmetic fixed (lines=subtotal, +delivery=total), disclaimer
    locked by tests in empty/pantry-only states, cost-breakdown safe-integer
-   guards. `npm test` 56/56 after this lane; demo regenerated. Other lanes
-   still in flight; this note updates with every push.
+   guards. `npm test` 56/56 after this lane; demo regenerated.
+   Next lanes landed: catalog (duplicate ids/servings/quantities/allergen
+   derived fields validated with stable `catalog_invalid` errors, parsley
+   used, unspecified `spice_mix` removed, 33 ingredients/24 recipes, zero
+   orphans); visual/CSS (control borders ≥3:1 both themes via
+   `--control-line`, visible focus rings incl. ledger buttons, print forces
+   light palette so dark theme never prints cream-on-white, warning visible
+   without backgrounds); coverage/evidence (12 invariant tests +
+   `scripts/dom-snapshot.mjs` text evidence explicitly NOT a screenshot).
+   `npm test` 73/73 after these lanes; demo regenerated. Engine and web
+   lanes still in flight; this note updates with every push.
 
 ## Remains / next steps (in order)
 1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new

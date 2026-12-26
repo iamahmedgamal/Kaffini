@@ -117,15 +117,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
             "id": "red_lentils",
             "ar": "عدس أصفر جاف",
             "en": "Dry red lentils",
@@ -536,15 +527,6 @@
               "milk"
             ],
             "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
             "packageLabelRequired": true
           },
           {
@@ -1003,15 +985,6 @@
               "milk"
             ],
             "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
             "packageLabelRequired": true
           },
           {
@@ -1480,15 +1453,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
             "id": "red_lentils",
             "ar": "عدس أصفر جاف",
             "en": "Dry red lentils",
@@ -1944,15 +1908,6 @@
               "milk"
             ],
             "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
             "packageLabelRequired": true
           },
           {
@@ -2421,15 +2376,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
             "id": "red_lentils",
             "ar": "عدس أصفر جاف",
             "en": "Dry red lentils",
@@ -2894,15 +2840,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
             "id": "red_lentils",
             "ar": "عدس أصفر جاف",
             "en": "Dry red lentils",
@@ -3362,15 +3299,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
             "id": "red_lentils",
             "ar": "عدس أصفر جاف",
             "en": "Dry red lentils",
@@ -3804,15 +3732,6 @@
               "milk"
             ],
             "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
             "packageLabelRequired": true
           },
           {
@@ -4250,15 +4169,6 @@
             "packageLabelRequired": true
           },
           {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
-            "packageLabelRequired": true
-          },
-          {
             "id": "red_lentils",
             "ar": "عدس أصفر جاف",
             "en": "Dry red lentils",
@@ -4682,15 +4592,6 @@
               "milk"
             ],
             "state": "ready_to_eat",
-            "packageLabelRequired": true
-          },
-          {
-            "id": "spice_mix",
-            "ar": "خلطة توابل غير محددة",
-            "en": "Unspecified spice blend",
-            "unit": "g",
-            "allergens": null,
-            "state": "raw_edible",
             "packageLabelRequired": true
           },
           {

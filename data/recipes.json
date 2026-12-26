@@ -106,15 +106,6 @@
       "packageLabelRequired": true
     },
     {
-      "id": "spice_mix",
-      "ar": "خلطة توابل غير محددة",
-      "en": "Unspecified spice blend",
-      "unit": "g",
-      "allergens": null,
-      "state": "raw_edible",
-      "packageLabelRequired": true
-    },
-    {
       "id": "red_lentils",
       "ar": "عدس أصفر جاف",
       "en": "Dry red lentils",
@@ -629,17 +620,22 @@
           "ingredient": "salt",
           "amount": 2,
           "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 20,
+          "unit": "g"
         }
       ],
       "steps": {
         "ar": [
           "اسلق البيض لحد ما البياض والصفار يبقوا جامدين.",
-          "اغسل وقطّع الخيار والطماطم وتبّل بالليمون والملح.",
+          "اغسل وقطّع الخيار والطماطم والبقدونس وتبّل بالليمون والملح.",
           "قدّم البيض والسلطة مع العيش."
         ],
         "en": [
           "Boil eggs until whites and yolks are firm.",
-          "Wash and chop cucumber and tomato, then season with lemon and salt.",
+          "Wash and chop cucumber, tomato and parsley, then season with lemon and salt.",
           "Serve eggs and salad with bread."
         ]
       },

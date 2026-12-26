@@ -33,3 +33,13 @@ Standalone file was additionally opened through a real offline Chromium context 
 
 ## Approved brand notes
 Display name **كفّيني** in Arabic and **Kaffini** in English. Primary olive #324B32; warm cream #F9F2E3; tomato #B94135 as a sparse accent (not sole warning indicator); ink #20251D. Neutral cream surfaces and accessible derived warning/muted text. No logo image or external font included in this initial source checkpoint; no unapproved package/domain rename.
+
+## Guided onboarding checkpoint
+Builds on exact initial commit `66805f308c9817bcaf98a4d52711ca37f7f60cb7`. The original solver, recipe/ingredient fixture module and 23 unit tests are byte-for-byte unchanged.
+
+- Three keyboard-operable steps: budget, household and city/store preference; exact requested slots, equipment, declared allergies and multiple disliked ingredients; explicitly confirmed dated pantry lots and a final review. All choices live only in ephemeral page memory.
+- Cairo is **only** a fictional data example. Giza, Alexandria and Other are intentionally unsupported with no substitution of Cairo prices. Store A/B are fictional preferences; selecting one disables split comparison. Missing price/stock test control explicitly removes offers.
+- Pantry supports explicit add/remove of canonical ingredient quantities and dates, up to 60 lots. A pending quantity must be added or cleared before calculation, never silently omitted.
+- All user edits clear stale result. The budget-gap explanation keeps every requested meal and restriction, displays the exact gap, and offers an explicit "Use minimum as budget" action that returns to setup and requires recalculation. No automatic budget/meal/restriction change. Unpriced checkout explains missing data/offer counts without claiming free items.
+- Actual Chromium browser tests: all four acceptance groups passed for keyboard progression, blank budget/zero meals step prevention, precise 4/4 plan, pantry add/remove and draft guard, 1 EGP budget gives 157 EGP gap and 4/4 slots, explicit minimum budget action, unsupported cities not substituted, single-store preference, missing price reasons, multiple restrictions and no eligible meal case, localized controls, AR/EN 320/1440 layout, zero external requests/errors. Sampled text contrast min 6.82:1; olive/cream/tomato/ink identity preserved. Original 23/23 Node tests passed.
+- Offline standalone HTML remains generated from the same source. No real pricing, geographic coverage, store integrations, user accounts, paid services, deployment, or workflow.

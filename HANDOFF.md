@@ -1,12 +1,15 @@
-# Kaffini — handoff / status (muse/working)
+# Kaffini — handoff / status (main, merged 2026-12-27)
 
-Last updated: 2026-12-26 night (Africa/Cairo), by Muse on Ahmed's instruction
-to keep this branch always up to date on GitHub with a clear status note.
+Last updated: 2026-12-27 01:11 Africa/Cairo (deployment lane A), by Muse on
+Ahmed's instruction: everything updated on GitHub exactly where work stopped,
+HANDOFF exact at every push, no local-only state, successor continues with
+nothing missing. Read the final section first for current heads/blockers.
 
 ## Where this branch stands
 - Base: `dot/kaffini-premium-20261226` at `e1e7ae8` (premium budget ledger,
-  receipt, bilingual theme workspace). `main` still holds only the initial
-  README (`c4c5fd5`); nothing here touches `main`.
+  receipt, bilingual theme workspace). HISTORICAL: `main` then held only the
+  initial README (`c4c5fd5`). SUPERSEDED 2026-12-27: merged to main, see
+  final section.
 - Identity kept as approved: كفّيني / Kaffini, olive `#324B32`, warm cream
   `#F9F2E3`, tomato `#B94135` sparse accent, ink `#20251D`. No logo image or
   external font exists yet; none was invented.
@@ -258,3 +261,74 @@ to keep this branch always up to date on GitHub with a clear status note.
 - Tests: 761/761 (TMPDIR outside repo; VM /tmp full). Demo regenerated 596263 bytes.
 - Ahmed steps: merge branch to default for cron, enable Actions permissions, Cloudflare wrangler login/deploy, AI provider secret/binding, USDA api.data.gov key. Zero cost guardrails in docs/AUTOMATION.md, PRICE-API-DEPLOY.md, AI-LAYER.md.
 - Remains: per-seller extractor modules for flyer/aggregator yield, engine caps raise, form attribute, availability field, screenshots, deploy.
+
+## Deployment lane A — merged to main (2026-12-27, Ahmed authorized, zero cost)
+
+### Exact heads / proof
+- Before merge: `muse/working` = `0317cd955350834fdf60e5e397353d5f8c818b14`,
+  `main` = `c4c5fd598e859715fe17929a7b8f4c45ff1886c5` (verified via
+  `list_commits` on both branches immediately before merging).
+- PR #1 `muse/working` -> `main` created and merged:
+  https://github.com/iamahmedgamal/Kaffini/pull/1
+  (18 commits, 118 changed files, +61597/-2 per PR read-back; state closed,
+  merged=true).
+- Merge commit on `main`: `43bfd3fa0a9b485d7583a0f35990208b8f05f0c7`
+  (verified: `list_commits` main head after merge).
+- This HANDOFF update is the next commit on `main` after that merge commit;
+  its SHA is the new main head — read it from `list_commits`/GitHub, do not
+  trust any older SHA in this file as current head.
+- Verified present on `main` at merge commit (get_file_contents read-back):
+  - `data/extracted-prices.json` — blob SHA
+    `1403fa3c31041fc02b29dfdb9c8858439db1a0c8`, generatedAt 2026-12-27,
+    seller counts incl. Amazon.eg 9, Noon Egypt 6, Carrefour Egypt 18,
+    BIM Egypt 33, Kheir Zaman 22 (241 rows total per prior round note).
+  - `docs/AUTOMATION.md` — blob SHA `1dbcb2e3220f39464c2da4f55d361f26057da637`.
+  - `HANDOFF.md` — blob SHA before this update
+    `feaf616628f525917c4408216421f2c17a9b9505`.
+- Tests proof level: 761/761 as recorded in the live-price round above
+  (run on muse/working before merge; NOT re-run in deployment lane A).
+  Screenshots/print/SW lifecycle still unproven (no renderer on Muse VM).
+
+### BLOCKER: workflow file NOT on main (integration 403, retried)
+- Intended path: `.github/workflows/price-refresh.yml`, content = the exact
+  YAML block under "Workflow file" in `docs/AUTOMATION.md` (7059 chars +
+  trailing newline; name: Price refresh; cron '17 4 * * 1,4';
+  workflow_dispatch dry_run/only; permissions contents+issues write).
+- Attempt 1 `create_or_update_file` on main, verbatim error:
+  `Error: MCP tool failed: failed to create/update file: PUT https://api.github.com/repos/iamahmedgamal/Kaffini/contents/.github/workflows/price-refresh.yml: 403 Resource not accessible by integration []`
+- Attempt 2 `push_files` on main, verbatim error:
+  `Error: MCP tool failed: failed to create tree: POST https://api.github.com/repos/iamahmedgamal/Kaffini/git/trees: 403 Resource not accessible by integration []`
+- Read-back confirms `.github/workflows/price-refresh.yml` does not exist
+  on main: `Failed to get file contents. The path does not point to a file
+  or directory, or the file does not exist in the repository.`
+- Actions evidence (public API read, 2026-12-27):
+  `GET /repos/iamahmedgamal/Kaffini/actions/workflows` -> 200
+  `{"total_count":0,"workflows":[]}`;
+  `GET /repos/iamahmedgamal/Kaffini/actions/runs?per_page=5` -> 200
+  `{"total_count":0,"workflow_runs":[]}`.
+  No Actions run exists; manual workflow_dispatch impossible until the
+  workflow file lands (and no dispatch tool exists in the GitHub MCP
+  integration). Cron does NOT run yet. Do not claim automation is live.
+
+### Next steps (successor / Ahmed, in order)
+1. Ahmed (or an identity with workflows permission) adds
+   `.github/workflows/price-refresh.yml` on `main` with the exact YAML from
+   `docs/AUTOMATION.md` "Workflow file" section — via GitHub web UI
+   (Add file) or a local clone push. Zero cost.
+2. Repo Settings -> Actions -> General: allow actions; Workflow permissions:
+   Read and write (docs/AUTOMATION.md step 2).
+3. Actions tab -> Price refresh -> Run workflow with Dry run ON; check run
+   summary + `price-refresh-health-...` artifact. Then a real run with
+   Dry run OFF. Record run URL/ID + result in HANDOFF in the same push.
+4. Optional: `PRICE_ALERT_WEBHOOK_URL` repo secret (never in code).
+5. Other Ahmed-gated items unchanged: Cloudflare price API deploy
+   (wrangler login), AI provider secret/binding, USDA api.data.gov key —
+   see docs/AUTOMATION.md, PRICE-API-DEPLOY.md, AI-LAYER.md. Zero cost only.
+6. Remaining product work unchanged: per-seller extractor modules for
+   flyer/aggregator yield, engine caps raise, form attribute, availability
+   field, screenshots (AR/EN 320/390/1440), PWA icons approval, planner
+   persistence privacy wording (Ahmed's call).
+7. Rule (Ahmed 2026-12-27): every push updates this HANDOFF exactly —
+   heads, blockers verbatim, next steps, files, proof level; nothing
+   local-only. Muse work continues on `muse/working`, merged to `main`
+   only on Ahmed's authorization.

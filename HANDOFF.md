@@ -254,7 +254,7 @@ to keep this branch always up to date on GitHub with a clear status note.
 - Verified extracted-prices.json survived round8: identical blob at 59f296d and 67db3c0, 241 rows.
 - 13 lanes: price catalog/basket, extractor framework, live probes C/D/E, planner UI price blocks, ingredient taxonomy 178, cache TTL/SWR, GitHub Actions scheduled refresh, Cloudflare price API worker, in-app AI layer, nutrition kcal, photo calories.
 - Live-refreshable evidence: Spinneys+Metro SSR live; BIM/Kazyon flyers live-window; Kheir Zaman indexed rendered; Carrefour indexed (Akamai blank), Seoudi 403, Noon timeout/Cloudflare, Amazon 503, Talabat 403, Breadfast/Rabbit app-only indirect, InstaShop 403. No fake live claim; seller+date always, stale demotion.
-- Self-running: .github/workflows/price-refresh.yml cron Mon+Thu (schedule only fires from default branch — Ahmed merge decision), worker/ price API, AI layer deterministic fallback, nutrition USDA/OFF sourced, photo consent/no-retention.
+- Self-running: price-refresh workflow YAML in docs/AUTOMATION.md (integration 403 on .github/workflows; Ahmed adds file) cron Mon+Thu (schedule only fires from default branch — Ahmed merge decision), worker/ price API, AI layer deterministic fallback, nutrition USDA/OFF sourced, photo consent/no-retention.
 - Tests: 761/761 (TMPDIR outside repo; VM /tmp full). Demo regenerated 596263 bytes.
 - Ahmed steps: merge branch to default for cron, enable Actions permissions, Cloudflare wrangler login/deploy, AI provider secret/binding, USDA api.data.gov key. Zero cost guardrails in docs/AUTOMATION.md, PRICE-API-DEPLOY.md, AI-LAYER.md.
 - Remains: per-seller extractor modules for flyer/aggregator yield, engine caps raise, form attribute, availability field, screenshots, deploy.

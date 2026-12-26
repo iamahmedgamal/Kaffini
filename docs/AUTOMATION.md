@@ -149,3 +149,181 @@ error / skipped) وعدد الصفوف المجددة والمرفوضة. `block
 التجديد التلقائي وصفوفه تقدم بعلامة «قديم». `error` متكرر لبائع واحد
 غالبًا معناه شكل الموقع اتغيّر ومستخرجه محتاج تعديل. اقفل الـ issue بعد
 المعالجة؛ فشل جديد بعدها هيفتح واحدة جديدة.
+
+## Workflow file (pending Ahmed: integration cannot write .github/workflows)
+```yaml
+# Kaffini price refresh — self-running automation (docs/AUTOMATION.md).
+# Runs on free GitHub Actions minutes: no server, no agent, no paid service.
+# NOTE: GitHub only fires `schedule` from the repository's DEFAULT branch,
+# so this file must reach the default branch (main) before the cron lives.
+name: Price refresh
+
+on:
+  schedule:
+    # Mon + Thu 04:17 UTC (~06:17 Cairo winter / 07:17 summer). Twice a week
+    # keeps prices inside the app's 30-day freshness window at an ordinary
+    # request rate; flyer prices turn over weekly.
+    - cron: '17 4 * * 1,4'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (fetch + health report, commit nothing)'
+        type: boolean
+        default: true
+      only:
+        description: 'Only these sellers (comma-separated, empty = all)'
+        type: string
+        default: ''
+
+# Least privilege: commit refreshed data, open a failure issue. Nothing else.
+permissions:
+  contents: write
+  issues: write
+
+# Never two refreshes at once (ordinary rate + no push races); queue instead.
+concurrency:
+  group: price-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Optional alert hook: set the PRICE_ALERT_WEBHOOK_URL repo secret to
+      # POST the health summary somewhere (Telegram/Discord/etc. bridge).
+      # Unset = no webhook, issue-only alerts. No secret lives in the repo.
+      PRICE_ALERT_WEBHOOK_URL: ${{ secrets.PRICE_ALERT_WEBHOOK_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # push-retry rebase needs history
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20' # runner needs global fetch; zero npm dependencies
+
+      - name: Refresh prices (per-seller isolation, stop-on-block)
+        id: refresh
+        timeout-minutes: 20
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          set +e
+          args=(--health-out price-refresh-health.json --summary-md price-refresh-summary.md)
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          node scripts/price-refresh-runner.mjs "${args[@]}"
+          rc=$?
+          set -e
+          if [ -f price-refresh-health.json ]; then
+            echo "degraded=$(jq -r '.degraded' price-refresh-health.json)" >> "$GITHUB_OUTPUT"
+            echo "data_changed=$(jq -r '.dataChanged' price-refresh-health.json)" >> "$GITHUB_OUTPUT"
+          else
+            echo "degraded=true" >> "$GITHUB_OUTPUT"
+            echo "data_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$rc"
+
+      - name: Health summary
+        if: always()
+        run: |
+          if [ -f price-refresh-summary.md ]; then
+            cat price-refresh-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload health report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-refresh-health-${{ github.run_id }}
+          path: |
+            price-refresh-health.json
+            price-refresh-summary.md
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # Refreshed data must still satisfy the app's price contract before
+      # anything is committed.
+      - name: Verify data contract
+        id: tests
+        if: always()
+        timeout-minutes: 5
+        run: node --test test/price-refresh-runner.test.mjs test/price-extract.test.mjs
+
+      - name: Commit changed data only
+        if: >-
+          steps.refresh.outcome == 'success' && steps.tests.outcome == 'success'
+          && inputs.dry_run != true
+        timeout-minutes: 5
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/extracted-prices.json data/price-refresh-health.json
+          if git diff --cached --quiet; then
+            echo 'No price or health-status change; nothing to commit.'
+            exit 0
+          fi
+          git commit -m "data(prices): scheduled refresh $(date -u +%F)"
+          # Push with rebase retries/backoff in case the branch moved.
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Pushed on attempt ${attempt}."
+              exit 0
+            fi
+            echo "Push failed (attempt ${attempt}); rebasing and backing off."
+            git pull --rebase origin "${GITHUB_REF_NAME}" || exit 1
+            sleep $((attempt * 15))
+          done
+          echo 'Push failed after 3 attempts.'
+          exit 1
+
+      # Failure/degraded alert: one open issue, updated in place — never a
+      # new issue per run. Closing it re-arms the alert for the next failure.
+      - name: Open or update failure issue
+        if: >-
+          always() && (steps.refresh.outcome == 'failure'
+          || steps.tests.outcome == 'failure'
+          || steps.refresh.outputs.degraded == 'true')
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='Price refresh needs attention'
+          body_file="$(mktemp)"
+          {
+            echo "Scheduled price refresh reported a problem on $(date -u +%F)."
+            echo
+            echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            if [ -f price-refresh-summary.md ]; then cat price-refresh-summary.md; fi
+            echo
+            echo 'Blocked sellers are stopped on purpose (no bypass). Rows nobody'
+            echo 'refreshed keep their recorded date and stale-demote in the app.'
+            echo 'See docs/AUTOMATION.md for what to check. Close this issue once'
+            echo 'handled; a later failure opens a fresh one.'
+          } > "$body_file"
+          existing="$(gh issue list --state open --search "in:title ${title}" \
+            --json number,title --jq "[.[] | select(.title == \"${title}\")][0].number // empty")"
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file "$body_file"
+            echo "Updated issue #${existing}."
+          else
+            gh issue create --title "$title" --body-file "$body_file"
+          fi
+
+      - name: Optional webhook alert
+        if: >-
+          always() && env.PRICE_ALERT_WEBHOOK_URL != ''
+          && (steps.refresh.outcome == 'failure' || steps.refresh.outputs.degraded == 'true')
+        timeout-minutes: 2
+        run: |
+          payload='{"text":"Kaffini price refresh degraded or failed — see GitHub issue and Actions run."}'
+          if [ -f price-refresh-health.json ]; then
+            payload="$(jq -c '{text: "Kaffini price refresh degraded or failed", health: {today, degraded, totals}}' price-refresh-health.json)"
+          fi
+          curl --fail --silent --show-error --max-time 20 \
+            -H 'Content-Type: application/json' \
+            -d "$payload" "$PRICE_ALERT_WEBHOOK_URL"
+```

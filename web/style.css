@@ -143,3 +143,26 @@ body:has(main[data-state="result"]) .brand-name{font-size:1.4rem;margin-bottom:3
 #result:focus{outline:none}
 #result:focus-visible .budget-ledger{outline:2px solid var(--green);outline-offset:3px}
 @media(max-width:350px){.header-actions{flex:0 0 108px}.header-actions select{max-width:none}.header-actions button{white-space:nowrap;overflow-wrap:normal;padding-inline:8px}.receipt-total strong{min-width:0;white-space:nowrap}}
+
+/* Shopping list actions, picked progress, print receipt, pending layout. */
+.shopping-actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.shopping-actions button{flex:1 1 auto;min-height:48px}
+.picked-count{font-weight:650;color:var(--green);margin:10px 0 4px}
+.copy-status{min-height:1.5em;margin-bottom:8px}
+h2[tabindex="-1"]:focus{outline:none}
+h2[tabindex="-1"]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(min-width:961px){
+  main[data-state="pending"]{max-width:1080px;grid-template-columns:minmax(0,1fr) 320px;gap:36px;align-items:start}
+  main[data-state="pending"] #result{position:sticky;top:24px}
+  main[data-state="pending"] #result .panel{background:var(--soft);color:var(--soft-ink);border-radius:12px;padding:20px}
+  main[data-state="pending"] #result .panel .muted{color:inherit;opacity:.85}
+}
+@media print{
+  header,footer,.result-nav,.shopping-actions,.picked-count,.copy-status,.compare-ledger{display:none!important}
+  body{background:#fff;color:#000}
+  main{max-width:none;padding:0}
+  .result-screen[hidden]{display:none!important}
+  .basket-receipt{border-color:#999;background:#fff}
+  .pickup{display:none!important}
+  .cart-row.picked .cart-item-info strong{text-decoration:none;color:inherit}
+}

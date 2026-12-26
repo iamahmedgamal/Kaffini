@@ -57,3 +57,9 @@ Exact original independent draft dataset preserved in `data/recipes.json`: 24 or
 - Receipt lists packed quantities, real fixture subtotals, delivery, non-additive minimum and local-only checkmarks. They do not order or alter cost. Expanded catalog remains unpriced.
 - Approved olive, cream and tomato identity with light, dark and system appearance. Theme alone persists locally; planner/account data are still internal synthetic memory.
 - Browser acceptance uses AR/EN 320/390/1440 px, 130% type size, keyboard navigation, and actual system theme change. No retailer connection, launch, purchase, account or production claims.
+
+### Shareable shopping receipt (muse/working)
+- Shopping view adds copy-list, native share (when the browser offers it) and print-receipt actions, plus a live ticked-items count. The copied/shared text always carries the fictional-price disclaimer, per-store subtotal/delivery and the exact total; ticking never changes cost.
+- `src/share-list.mjs` is the pure text builder, covered by 4 additive tests (44/44 total). Slot day headings now show a localized weekday/date instead of a raw ISO date, heading focus no longer draws a full-width box, and the pending intro sits beside the form on wide screens instead of below the call to action.
+- `npm run build:demo` regenerates the standalone offline `meal-budget-demo.html` from source (no bundler, no network), so the single file can no longer drift from `web/` + `src/`.
+- Still fictional fixtures only: no real prices, stores, accounts, ordering or deployment.

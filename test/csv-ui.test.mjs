@@ -63,11 +63,11 @@ test('both csv builders and filename helpers are imported and called with live s
   assert.match(app, /downloadCsv\(shoppingListCsvFilename\(r\.asOf\),listCsv\(\),copyStatus\)/);
 });
 
-test('csv buttons are visible, bilingual and fictional-labelled in both action rows', () => {
+test('csv buttons folded under share/menu, bilingual and fictional-labelled', () => {
   assert.match(app, /phrase\('نزّل الخطة CSV \(أسعار افتراضية\)','Download plan CSV \(fictional prices\)'\)/);
   assert.match(app, /phrase\('نزّل قائمة الشرا CSV \(أسعار افتراضية\)','Download shopping list CSV \(fictional prices\)'\)/);
-  assert.match(app, /planCsvBtn\.dataset\.csvDownload='plan';planActions\.append\(planCsvBtn\)/);
-  assert.match(app, /listCsvBtn\.dataset\.csvDownload='shopping';shopActions\.append\(listCsvBtn\)/);
+  assert.match(app, /planCsvBtn\.dataset\.csvDownload='plan';planShareMenu\.append\(planCsvBtn\)/);
+  assert.match(app, /listCsvBtn\.dataset\.csvDownload='shopping';shopMenu\.append\(listCsvBtn\)/);
   // Built through action(): a real <button type="button">, so Enter/Space and
   // the existing :focus-visible ring and 48px .shopping-actions sizing apply.
   assert.match(app, /function action\(txt,fn,cls=''\)\{const n=el\('button',txt,cls\);n\.type='button';n\.onclick=fn;return n\}/);

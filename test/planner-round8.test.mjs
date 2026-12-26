@@ -9,6 +9,7 @@ import {readFileSync} from 'node:fs';
 import {CATALOG} from '../src/catalog-data.mjs';
 
 const app = readFileSync(new URL('../web/app.mjs', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 
 const extract = name => {
   const match = app.match(new RegExp(`const ${name}=([^\\n]*);\\n`));
@@ -93,28 +94,28 @@ test('empty catalog panel carries its own clear exit (JS-created, labelled)', ()
   assert.match(block, /if\(!emptyClear\)\{/, 'created once, not per keystroke');
 });
 
-test('step-0 city/store notes stop lying in expanded (unpriced) mode', () => {
+test('step-0 city/store folded; split note honest in expanded mode', () => {
   const status = app.slice(app.indexOf('function status()'),
                            app.indexOf('function renderLots()'));
-  assert.match(status, /expanded\(\)\|\|covered\?'':' warning'/);
-  assert.match(status, /The expanded catalog is unpriced, so city and store here do not affect the plan/);
-  assert.match(status, /الكتالوج الموسّع بدون أسعار، فالمدينة والمتجر هنا مش بيأثروا على الخطة/);
-  assert.match(status, /Two-store comparison does not apply to the unpriced expanded catalog/);
-  // Initial-mode warnings are unchanged.
-  assert.match(status, /we will not substitute Cairo fixtures/);
+  assert.match(html, /<details class="purchase-details"><summary data-i18n="purchaseDetails">/);
+  assert.doesNotMatch(html, /id="coverage"|id="missing"|testOnly/);
+  assert.match(status, /Comparison is not available for these recipes/);
+  assert.match(status, /المقارنة مش متاحة مع الوصفات دي/);
+  // Focusing city/store from a result exit opens the folded details first.
+  assert.match(app, /querySelector\('\.purchase-details'\)\?\.setAttribute\('open',''\)/);
 });
 
-test('review names slots/equipment/allergies/dislikes and warns on bad inputs', () => {
+test('review shows only decision-changing rows and warns on bad inputs', () => {
   const review = app.slice(app.indexOf('function review()'),
                            app.indexOf('function renderPending()'));
-  assert.match(review, /Meal details/);
-  assert.match(review, /list\(selectedSlots\(\)\.map\(x=>formatDay\(x\.date\)\+' '\+meal\(x\.meal\)\)\)/);
-  assert.match(review, /sel\.equipment\.map\(equipmentName\)/);
-  assert.match(review, /No declared allergies/);
-  assert.match(review, /sel\.dislikes\.map\(name\)/);
-  assert.match(review, /Two-store comparison/);
-  assert.match(review, /people or budget on the budget step is not valid yet, so calculating will stop until you fix it yourself/);
-  assert.match(review, /عدد الأشخاص أو الميزانية في خطوة الميزانية مش صالحين لسه/);
+  assert.match(review, /phrase\('الميزانية','Budget'\)/);
+  assert.match(review, /if\(sel\.allergies\.length\)/);
+  assert.match(review, /if\(sel\.dislikes\.length\)/);
+  assert.match(review, /if\(sel\.pantryCount\)/);
+  assert.doesNotMatch(review, /Meal details|sel\.equipment\.map|Two-store comparison/);
+  assert.match(review, /People or budget is not valid yet/);
+  assert.match(review, /عدد الأشخاص أو الميزانية مش صالحين لسه/);
+  assert.doesNotMatch(html, /data-i18n="reviewHelp"|data-i18n="localMemory"/);
 });
 
 test('blur validation flags people/budget/pantry without stealing focus', () => {
@@ -157,10 +158,10 @@ test('validate announces when it clears search/filters to reveal the catalog', (
 });
 
 test('no-feasible / over-budget exits focus the control that fixes them', () => {
-  assert.match(app, /function editAtFocus\(index,id\)\{move\(index\);\$\(id\)\?\.focus\(\)\}/);
+  assert.match(app, /function editAtFocus\(index,id\)\{move\(index\);/);
   // Expanded no-best/no-cart: explicit scope exit to the dataset select,
   // never an automatic dataset switch.
-  assert.equal((app.match(/Change recipe scope yourself/g) || []).length, 2);
+  assert.equal((app.match(/Change recipes/g) || []).length, 2);
   assert.equal((app.match(/editAtFocus\(1,'dataset'\)/g) || []).length, 2);
   assert.doesNotMatch(app, /\$\('dataset'\)\.value=(?!=)/, 'dataset is never set for the user');
   // Initial mode: city/store exit lands on the city select; budget exit too.

@@ -30,12 +30,12 @@ test('staleLotIndexes flags only lots expiring before the first selected meal', 
 test('stale lots warn in review and block calculate with a real exit', () => {
   assert.match(app, /staleLot:\['[^']*[\u0600-\u06ff][^']*','[^']*[A-Za-z][^']*'\]/,
     'bilingual stale-lot message');
-  assert.match(app, /Remove it from the pantry or go back and edit the requested meals yourself/);
-  assert.match(app, /احذفها من الموجود أو ارجع عدّل الوجبات المطلوبة بنفسك/);
+  assert.match(app, /Remove it from the pantry or go back and edit the requested meals/);
+  assert.match(app, /احذفها من الموجود أو ارجع عدّل الوجبات المطلوبة/);
   // Review (step 3) warns before Calculate, with the count.
   const review = app.slice(app.indexOf('function review()'), app.indexOf('function renderPending()'));
   assert.match(review, /const stale=staleLotIndexes\(\);if\(stale\.length\)box\.append/);
-  assert.match(review, /pantry lot\(s\) expire before the first selected meal and would not be deducted/);
+  assert.match(review, /pantry amount\(s\) expire before the first meal and will not be deducted/);
   // Calculate validates step 2 after the pending-draft check, focusing the
   // offending lot's Remove button (stable ids), never silently dropping it.
   assert.match(app, /remove\.id='lot-remove-'\+i/);
@@ -52,10 +52,10 @@ test('stale lots warn in review and block calculate with a real exit', () => {
 
 test('catalog count warns about selected-but-ineligible recipes, never deselects', () => {
   const update = app.slice(app.indexOf('function updateCatalog()'), app.indexOf('let invalidIds'));
-  assert.match(update, /\$\('catalog-count'\)\.className=r\.invalid\.length\?'hint warning':''/);
-  assert.match(update, /Selected but ineligible: /);
-  assert.match(update, /مختارة غير مناسبة لشروطك: /);
-  assert.match(update, /remove them yourself before calculating/);
+  // Plain-text counter; ineligible selections are counted, never removed.
+  assert.match(update, /liveText\(\$\('catalog-count'\),phrase\('المختار: ','Selected: '\)/);
+  assert.match(update, /Not matching your restrictions: /);
+  assert.match(update, /مش مناسبة لشروطك: /);
   // The warning is a count in the role=status line; selection is untouched
   // even when a restriction change (allergy/dislike/equipment) invalidates
   // a recipe the user already picked, and even if search hides its row.

@@ -33,7 +33,7 @@ test('liveText writes only on a real change (no status re-announce churn)', () =
 
 test('passive status regions go through liveText; action feedback does not', () => {
   for (const id of ['catalog-search-status', 'catalog-count', 'meal-count',
-                    'dislike-count', 'coverage', 'split-note', 'step-count'])
+                    'dislike-count', 'split-note', 'step-count'])
     assert.match(app, new RegExp(`liveText\\(\\$\\('${id}'\\)`), id);
   assert.match(app, /liveText\(uncovered,/);
   assert.match(app, /liveText\(pickedCount,/);
@@ -49,7 +49,10 @@ test('new status regions: dislike count and split note announce changes', () => 
   // the store select and the checkbox itself describe themselves by it.
   assert.match(html, /<select id="store" aria-describedby="split-note">/);
   assert.match(html, /<input id="split" type="checkbox" checked aria-describedby="split-note">/);
-  assert.match(html, /<select id="city" aria-describedby="coverage">/);
+  // Coverage hint deleted as a duplicate; city/store live folded under
+  // purchase details and the review step warns when a city has no data.
+  assert.doesNotMatch(html, /id="coverage"/);
+  assert.match(html, /<details class="purchase-details">/);
 });
 
 test('every static control has an explicit label association', () => {

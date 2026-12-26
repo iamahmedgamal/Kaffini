@@ -324,7 +324,7 @@ test('simulated navigation: shared query served, never cached; offline shell fal
   const fallback = await gone.response;
   assert.equal(fallback.status, 503);
   assert.equal(fallback.headers.get('cache-control'), 'no-store');
-  assert.match(await fallback.text(), /offline/i);
+  assert.match(await fallback.text(), /مش متاح من غير اتصال/);
 });
 
 test('simulated navigation: online error is returned as-is, not masked or cached', async () => {

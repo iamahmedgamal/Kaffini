@@ -125,17 +125,14 @@ test('shopping view wiring and AR/EN labels are in the shipped UI', () => {
   assert.match(app, /info\.append\(extractedPriceBlock\(l,r\.asOf\)\)/);
   assert.match(app,
     /extractedBasketPanel\(best\.carts\.flatMap\(c=>c\.lines\),r\.asOf,subt\)/);
-  for (const label of ['سعر مستخرج من بائع', 'Extracted seller price',
-    'سعر قديم — اتأكد من المتجر', 'Old price — check with the store',
-    'سعر افتراضي', 'Fictional price',
-    'الأرخص لكل بند، متقسم بين البائعين',
-    'Cheapest per item, split across sellers',
-    'أرخص بائع واحد بيغطي كل البنود',
-    'Cheapest single seller covering every item',
-    'بدائل من بائعين تانيين', 'Other seller alternatives',
-    'أرخص من السعر الافتراضي', 'Cheaper than the fictional line',
-    'أغلى من السعر الافتراضي', 'Pricier than the fictional line',
-    'data/extracted-prices.json'])
+  for (const label of [
+    'أرخص سعر: ', 'Cheapest: ',
+    'سعر قديم: ', 'Old price: ',
+    'مفيش سعر مستخرج للمكوّن ده.', 'No extracted price for this ingredient.',
+    'بدائل تانية', 'Other options',
+    'الأرخص لكل بند', 'Cheapest per item',
+    'بائع واحد: ', 'Single seller: ',
+    'اتحسبت إزاي؟', 'How is this calculated?'])
     assert.ok(app.includes(label), 'missing label: ' + label);
   // Delivery/minimum honesty and not-live wording, both languages.
   assert.match(app, /من غير توصيل ولا حد أدنى/);
@@ -147,8 +144,8 @@ test('shopping view wiring and AR/EN labels are in the shipped UI', () => {
 test('price styles use only the olive/cream/tomato identity variables', () => {
   const section = css.slice(css.indexOf('/* Extracted seller prices'));
   assert.ok(section.length > 0);
-  for (const cls of ['.extracted-price', '.price-badge.stale',
-    '.price-badge.fictional', '.extracted-alternatives', '.extracted-ledger'])
+  for (const cls of ['.extracted-price', '.extracted-price.stale',
+    '.extracted-alternatives', '.extracted-ledger'])
     assert.ok(section.includes(cls), cls);
   assert.match(section, /border-inline-start:3px solid var\(--green\)/);
   assert.match(section, /var\(--accent\)/);

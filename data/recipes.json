@@ -1,0 +1,2271 @@
+{
+  "schemaVersion": "kaffini-recipe-catalog-0.1",
+  "dataMode": "original_draft_not_kitchen_validated",
+  "language": [
+    "ar",
+    "en"
+  ],
+  "ingredients": [
+    {
+      "id": "fava",
+      "ar": "فول مطبوخ ومصفّى",
+      "en": "Cooked drained fava beans",
+      "unit": "g",
+      "allergens": [
+        "fava"
+      ],
+      "state": "cooked_drained",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "bread",
+      "ar": "عيش بلدي",
+      "en": "Baladi bread",
+      "unit": "unit",
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "state": "ready_to_eat",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "tomato",
+      "ar": "طماطم",
+      "en": "Tomatoes",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "oil",
+      "ar": "زيت نباتي محدد النوع",
+      "en": "Specified vegetable oil",
+      "unit": "ml",
+      "allergens": null,
+      "state": "ready_to_use",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "egg",
+      "ar": "بيض",
+      "en": "Eggs",
+      "unit": "unit",
+      "allergens": [
+        "egg"
+      ],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "rice",
+      "ar": "أرز أبيض جاف",
+      "en": "Dry white rice",
+      "unit": "g",
+      "allergens": [],
+      "state": "dry_raw",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "lentils",
+      "ar": "عدس بني جاف",
+      "en": "Dry brown lentils",
+      "unit": "g",
+      "allergens": [],
+      "state": "dry_raw",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "onion",
+      "ar": "بصل",
+      "en": "Onions",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "potato",
+      "ar": "بطاطس",
+      "en": "Potatoes",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "cheese",
+      "ar": "جبنة بيضا سادة",
+      "en": "Plain white cheese",
+      "unit": "g",
+      "allergens": [
+        "milk"
+      ],
+      "state": "ready_to_eat",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "spice_mix",
+      "ar": "خلطة توابل غير محددة",
+      "en": "Unspecified spice blend",
+      "unit": "g",
+      "allergens": null,
+      "state": "raw_edible",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "red_lentils",
+      "ar": "عدس أصفر جاف",
+      "en": "Dry red lentils",
+      "unit": "g",
+      "allergens": [],
+      "state": "dry_raw",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "pasta",
+      "ar": "مكرونة قمح جافة",
+      "en": "Dry wheat pasta",
+      "unit": "g",
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "state": "dry_raw",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "chickpeas",
+      "ar": "حمص مطبوخ ومصفّى",
+      "en": "Cooked drained chickpeas",
+      "unit": "g",
+      "allergens": [],
+      "state": "cooked_drained",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "carrot",
+      "ar": "جزر",
+      "en": "Carrots",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "garlic",
+      "ar": "ثوم",
+      "en": "Garlic",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "salt",
+      "ar": "ملح",
+      "en": "Salt",
+      "unit": "g",
+      "allergens": [],
+      "state": "dry",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "cumin",
+      "ar": "كمون مطحون سادة",
+      "en": "Plain ground cumin",
+      "unit": "g",
+      "allergens": [],
+      "state": "dry",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "lemon",
+      "ar": "ليمون (وزن الجزء المستخدم)",
+      "en": "Lemon edible portion",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "cucumber",
+      "ar": "خيار",
+      "en": "Cucumber",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "pepper",
+      "ar": "فلفل رومي",
+      "en": "Bell pepper",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "eggplant",
+      "ar": "باذنجان",
+      "en": "Eggplant",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "zucchini",
+      "ar": "كوسة",
+      "en": "Zucchini",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "molokhia",
+      "ar": "ملوخية ورق مفرومة سادة",
+      "en": "Plain chopped molokhia",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "okra",
+      "ar": "بامية سادة",
+      "en": "Plain okra",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "white_beans",
+      "ar": "فاصوليا بيضا مطبوخة ومصفّاة",
+      "en": "Cooked drained white beans",
+      "unit": "g",
+      "allergens": [],
+      "state": "cooked_drained",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "chicken",
+      "ar": "فراخ نية مخلية بدون جلد",
+      "en": "Raw boneless skinless chicken",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "yogurt",
+      "ar": "زبادي سادة",
+      "en": "Plain yogurt",
+      "unit": "g",
+      "allergens": [
+        "milk"
+      ],
+      "state": "ready_to_eat",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "milk",
+      "ar": "لبن مبستر سادة",
+      "en": "Plain pasteurized milk",
+      "unit": "ml",
+      "allergens": [
+        "milk"
+      ],
+      "state": "ready_to_use",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "flour",
+      "ar": "دقيق قمح",
+      "en": "Wheat flour",
+      "unit": "g",
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "state": "dry_raw",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "tahini",
+      "ar": "طحينة سمسم سادة",
+      "en": "Plain sesame tahini",
+      "unit": "g",
+      "allergens": [
+        "sesame"
+      ],
+      "state": "ready_to_use",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "parsley",
+      "ar": "بقدونس",
+      "en": "Parsley",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "sugar",
+      "ar": "سكر",
+      "en": "Sugar",
+      "unit": "g",
+      "allergens": [],
+      "state": "dry",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "tuna",
+      "ar": "تونة مطبوخة معلبة مصفّاة",
+      "en": "Canned cooked drained tuna",
+      "unit": "g",
+      "allergens": [
+        "fish"
+      ],
+      "state": "cooked_drained",
+      "packageLabelRequired": true
+    }
+  ],
+  "recipes": [
+    {
+      "id": "fava_lemon_plate",
+      "ar": "فول بليمون وطماطم",
+      "en": "Fava beans with lemon",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 15,
+      "waterMl": 50,
+      "items": [
+        {
+          "ingredient": "fava",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "سخّن الفول المطبوخ مع الميه والكمون لحد ما يسخن كله.",
+          "اهرِس جزء صغير وسيب باقي الحبوب كاملة.",
+          "قدّم مع الطماطم والليمون والزيت والعيش."
+        ],
+        "en": [
+          "Heat the cooked beans with water and cumin until hot throughout.",
+          "Mash a small portion and leave the remaining beans whole.",
+          "Serve with tomato, lemon, oil and bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "fava",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": true,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "fava_tahini",
+      "ar": "فول بالطحينة والعيش",
+      "en": "Fava and sesame tahini",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 15,
+      "waterMl": 60,
+      "items": [
+        {
+          "ingredient": "fava",
+          "amount": 350,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tahini",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "سخّن الفول كويس واهرِسه بملعقة.",
+          "قلّب الطحينة مع الليمون وجزء من الميه لحد القوام الناعم.",
+          "اخلطها بالفول وقدّم مع الطماطم والعيش."
+        ],
+        "en": [
+          "Heat the beans thoroughly and mash lightly.",
+          "Whisk tahini with lemon and a little water until smooth.",
+          "Mix into the beans and serve with tomatoes and bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "fava",
+        "gluten",
+        "sesame",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": true,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "shakshuka_pan",
+      "ar": "شكشوكة بالطماطم",
+      "en": "Tomato shakshuka",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 20,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "egg",
+          "amount": 4,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 320,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والفلفل في الزيت.",
+          "ضيف الطماطم وسيبها تتسبك.",
+          "اكسر البيض وغطّي الطاسة لحد البياض والصفار ما يستووا تمامًا، وقدّم بالعيش."
+        ],
+        "en": [
+          "Soften onion and pepper in oil.",
+          "Add chopped tomatoes and simmer until thickened.",
+          "Crack in eggs, cover and cook until whites and yolks are fully set; serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "boiled_eggs_salad",
+      "ar": "بيض مسلوق وسلطة",
+      "en": "Boiled eggs and salad",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 15,
+      "waterMl": 800,
+      "items": [
+        {
+          "ingredient": "egg",
+          "amount": 4,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق البيض لحد ما البياض والصفار يبقوا جامدين.",
+          "اغسل وقطّع الخيار والطماطم وتبّل بالليمون والملح.",
+          "قدّم البيض والسلطة مع العيش."
+        ],
+        "en": [
+          "Boil eggs until whites and yolks are firm.",
+          "Wash and chop cucumber and tomato, then season with lemon and salt.",
+          "Serve eggs and salad with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "cheese_cucumber",
+      "ar": "جبنة بيضا وخيار وعيش",
+      "en": "White cheese and cucumber",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [],
+      "servings": 2,
+      "cookMinutesEstimate": 8,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "cheese",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اغسل الخضار وقطّعه.",
+          "وزّع الجبنة على طبقين وقدّم مع الخضار والعيش فورًا."
+        ],
+        "en": [
+          "Wash and slice the vegetables.",
+          "Divide cheese between two plates and serve immediately with vegetables and bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "potato_eggs",
+      "ar": "بطاطس وبيض في الطاسة",
+      "en": "Potato and egg skillet",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 30,
+      "waterMl": 80,
+      "items": [
+        {
+          "ingredient": "potato",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "egg",
+          "amount": 4,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 70,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع البطاطس مكعبات صغيرة وشوّحها مع البصل.",
+          "ضيف شوية ميه وغطّي لحد البطاطس ما تطرى.",
+          "اكسر البيض وقلّب لحد ما يستوي تمامًا، وقدّم مع العيش."
+        ],
+        "en": [
+          "Dice potatoes and sauté with onion.",
+          "Add a splash of water, cover and cook until soft.",
+          "Add eggs and stir until fully set; serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "lentil_rice_onions",
+      "ar": "رز بعدس وبصل",
+      "en": "Lentil rice with onions",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 850,
+      "items": [
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lentils",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اشطف العدس واسلقه لحد قرب السوا.",
+          "شوّح نص البصل في الزيت، ضيف الأرز والعدس وميه تكفي السوا.",
+          "حمّر باقي البصل لحد اللون الدهبي وقدّمه فوق الأرز."
+        ],
+        "en": [
+          "Rinse lentils and simmer until nearly tender.",
+          "Soften half the onion in oil, add rice, lentils and enough water to cook.",
+          "Brown the remaining onion and scatter over the rice."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "koshari_home",
+      "ar": "كشري بيتي",
+      "en": "Home-style koshari",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 55,
+      "waterMl": 1700,
+      "items": [
+        {
+          "ingredient": "rice",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lentils",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pasta",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "chickpeas",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 240,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 15,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اطبخ العدس والأرز لحد السوا واسلق المكرونة لوحدها وصفّيها.",
+          "سوّي الطماطم والثوم مع جزء من الزيت والكمون لصلصة متماسكة.",
+          "حمّر البصل بباقي الزيت، واجمع الأرز والعدس والمكرونة والحمص والصلصة والبصل."
+        ],
+        "en": [
+          "Cook rice and lentils until tender; boil and drain pasta separately.",
+          "Simmer tomatoes, garlic, some oil and cumin into a thick sauce.",
+          "Brown onions in remaining oil and assemble grains, pasta, chickpeas, sauce and onions."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "red_lentil_soup",
+      "ar": "شوربة عدس أصفر",
+      "en": "Red lentil soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 40,
+      "waterMl": 1200,
+      "items": [
+        {
+          "ingredient": "red_lentils",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "carrot",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "potato",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 8,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 4,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اشطف العدس وقطّع الخضار.",
+          "حطهم في حلة مع الميه والثوم وسيبهم يستووا لحد ما يطروا.",
+          "اهرِس بالمعلقة أو هراسة، ضيف الكمون والملح والزيت وقدّم مع العيش."
+        ],
+        "en": [
+          "Rinse lentils and chop vegetables.",
+          "Simmer vegetables and lentils with water and garlic until tender.",
+          "Mash by hand, season with cumin, salt and oil, and serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chickpea_stew",
+      "ar": "حمص بالصلصة والعيش",
+      "en": "Chickpea tomato stew",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 25,
+      "waterMl": 160,
+      "items": [
+        {
+          "ingredient": "chickpeas",
+          "amount": 550,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 350,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 8,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والثوم.",
+          "ضيف الطماطم وسيبها تتسبك.",
+          "ضيف الحمص المطبوخ والميه والكمون وسخّن لحد كله يبقى سخن، وقدّم بالعيش."
+        ],
+        "en": [
+          "Soften onion and garlic.",
+          "Simmer tomatoes until thick.",
+          "Add cooked chickpeas, water and cumin; heat throughout and serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "bean_tomato_rice",
+      "ar": "فاصوليا بيضا بالصلصة ورز",
+      "en": "White bean stew and rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 40,
+      "waterMl": 720,
+      "items": [
+        {
+          "ingredient": "white_beans",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "سوّي صلصة الطماطم والبصل والثوم في حلة.",
+          "ضيف الفاصوليا المطبوخة وسيبها تسخن وتتسبّك.",
+          "اطبخ الأرز في حلة تانية وقدّم الصلصة والفاصوليا جنبه."
+        ],
+        "en": [
+          "Simmer tomato, onion and garlic into sauce.",
+          "Add cooked beans and heat until bubbling.",
+          "Cook rice in a separate pot and serve with the bean stew."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "potato_tomato_stew",
+      "ar": "بطاطس بالصلصة",
+      "en": "Potatoes in tomato sauce",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 35,
+      "waterMl": 220,
+      "items": [
+        {
+          "ingredient": "potato",
+          "amount": 750,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 420,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والثوم.",
+          "ضيف الطماطم والبطاطس المكعبات والميه.",
+          "غطّي الحلة وسيب البطاطس تطرى وتتسبك الصلصة ثم قدّم بالعيش."
+        ],
+        "en": [
+          "Soften onion and garlic in oil.",
+          "Add tomatoes, cubed potatoes and water.",
+          "Cover and simmer until potatoes are tender and sauce thickens; serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "oven_potato_peppers",
+      "ar": "صينية بطاطس وفلفل",
+      "en": "Oven potatoes and peppers",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "oven"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 45,
+      "waterMl": 100,
+      "items": [
+        {
+          "ingredient": "potato",
+          "amount": 800,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع الخضار شرائح وقلّبه بالزيت والملح.",
+          "رصّه في صينية مع الميه وغطّي أول جزء من السوا.",
+          "اخبز عند 200°C لحد البطاطس تطرى، واكشف الصينية للتحمير وقدّم بالعيش."
+        ],
+        "en": [
+          "Slice the vegetables and toss with oil and salt.",
+          "Arrange in a tray with water and cover initially.",
+          "Bake at 200°C until potatoes are tender, uncover to brown, and serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "eggplant_tomato",
+      "ar": "مسقعة باذنجان من غير لحمة",
+      "en": "Meatless eggplant stew",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 40,
+      "waterMl": 120,
+      "items": [
+        {
+          "ingredient": "eggplant",
+          "amount": 700,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 35,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع الباذنجان شرائح وحمّره خفيف في جزء من الزيت.",
+          "شوّح البصل والفلفل والثوم ثم ضيف الطماطم.",
+          "ضيف الباذنجان والميه وسيب الخليط يتسبك وقدّم بالعيش."
+        ],
+        "en": [
+          "Slice eggplant and brown lightly in part of the oil.",
+          "Soften onion, pepper and garlic, then add tomatoes.",
+          "Add eggplant and water, simmer until tender, and serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "zucchini_rice",
+      "ar": "كوسة بالصلصة ورز",
+      "en": "Zucchini stew with rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 40,
+      "waterMl": 730,
+      "items": [
+        {
+          "ingredient": "zucchini",
+          "amount": 750,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع الكوسة حلقات سميكة.",
+          "شوّح البصل والثوم والطماطم ثم ضيف الكوسة وقليل من الميه لحد السوا.",
+          "اطبخ الأرز منفصلًا وقدّم الاتنين سخنين."
+        ],
+        "en": [
+          "Cut zucchini into thick rounds.",
+          "Soften onion, garlic and tomato, then simmer zucchini with some water until tender.",
+          "Cook rice separately and serve both hot."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "okra_rice",
+      "ar": "بامية بالصلصة ورز",
+      "en": "Okra tomato stew and rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 700,
+      "items": [
+        {
+          "ingredient": "okra",
+          "amount": 650,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 130,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والثوم وضيف الطماطم لحد ما تتسبك.",
+          "ضيف البامية وقليل من الميه وسيبها تستوي على الهادي.",
+          "ضيف الليمون في الآخر وقدّم مع الأرز المطبوخ."
+        ],
+        "en": [
+          "Soften onion and garlic and simmer tomatoes.",
+          "Add okra and a little water and simmer gently until tender.",
+          "Finish with lemon and serve with cooked rice."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "molokhia_rice",
+      "ar": "ملوخية بالثوم ورز",
+      "en": "Garlic molokhia and rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 35,
+      "waterMl": 1050,
+      "items": [
+        {
+          "ingredient": "molokhia",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اطبخ الأرز في حلة منفصلة.",
+          "سخّن جزء الميه في حلة وضيف الملوخية وقلّب لحد السوا.",
+          "شوّح الثوم والكمون في الزيت وضيفهم للملوخية وقدّمها مع الأرز."
+        ],
+        "en": [
+          "Cook rice separately.",
+          "Heat part of the water, add molokhia and stir until cooked.",
+          "Briefly sauté garlic and cumin in oil, stir into molokhia, and serve with rice."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "tomato_pasta",
+      "ar": "مكرونة بالصلصة",
+      "en": "Pasta with tomato sauce",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 30,
+      "waterMl": 1300,
+      "items": [
+        {
+          "ingredient": "pasta",
+          "amount": 360,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 550,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق المكرونة في ميه وصفّيها.",
+          "شوّح البصل والثوم ثم ضيف الطماطم لحد ما الصلصة تتقل.",
+          "قلّب الصلصة مع المكرونة وقدّمها سخنة."
+        ],
+        "en": [
+          "Boil pasta in water and drain.",
+          "Soften onion and garlic, then simmer tomatoes until thick.",
+          "Toss with sauce and serve hot."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chicken_potato_tray",
+      "ar": "صينية فراخ وبطاطس",
+      "en": "Chicken and potato tray",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "oven",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 55,
+      "waterMl": 150,
+      "items": [
+        {
+          "ingredient": "chicken",
+          "amount": 640,
+          "unit": "g"
+        },
+        {
+          "ingredient": "potato",
+          "amount": 900,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "خلّي الفراخ النية بعيدة عن الخضار الجاهز واغسل الأدوات بعد التعامل معاها.",
+          "رصّ الخضار والفراخ في صينية مع الزيت والميه.",
+          "اخبز عند 200°C لحد البطاطس تطرى والفراخ توصل 74°C من الداخل بترمومتر الطعام."
+        ],
+        "en": [
+          "Keep raw chicken separate from ready-to-eat food and clean tools afterwards.",
+          "Arrange vegetables and chicken in a tray with oil and water.",
+          "Bake at 200°C until potatoes are tender and chicken reaches 74°C internally, measured with a food thermometer."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chicken_rice_onepot",
+      "ar": "رز بالفراخ والجزر",
+      "en": "Chicken, rice and carrot pot",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 50,
+      "waterMl": 760,
+      "items": [
+        {
+          "ingredient": "chicken",
+          "amount": 520,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 320,
+          "unit": "g"
+        },
+        {
+          "ingredient": "carrot",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع الفراخ بأدوات منفصلة ونضّفها بعد الاستخدام.",
+          "شوّح البصل والجزر والفراخ، ضيف الأرز والميه.",
+          "غطّي الحلة لحد الأرز يستوي وتأكد أن الفراخ وصلت 74°C داخليًا بترمومتر."
+        ],
+        "en": [
+          "Prepare chicken on separate tools and clean them after use.",
+          "Soften onion and carrot, cook chicken briefly, then add rice and water.",
+          "Cover until rice is tender and chicken reaches 74°C internally, verified with a thermometer."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "tuna_pasta_tomato",
+      "ar": "مكرونة بالتونة والطماطم",
+      "en": "Tuna tomato pasta",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 25,
+      "waterMl": 1100,
+      "items": [
+        {
+          "ingredient": "pasta",
+          "amount": 330,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tuna",
+          "amount": 240,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 330,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 90,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق المكرونة وصفّيها.",
+          "سوّي الطماطم والبصل في الزيت وضيف التونة المصفاة لحد التسخين الكامل.",
+          "قلّب مع المكرونة والليمون وقدّم فورًا."
+        ],
+        "en": [
+          "Boil and drain pasta.",
+          "Cook tomatoes and onion in oil; add drained tuna and heat through.",
+          "Toss with pasta and lemon and serve immediately."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "fish",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "baladi_flatbread_yogurt",
+      "ar": "عيش طاسة بالزبادي والخيار",
+      "en": "Skillet flatbread with yogurt",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 30,
+      "waterMl": 130,
+      "items": [
+        {
+          "ingredient": "flour",
+          "amount": 240,
+          "unit": "g"
+        },
+        {
+          "ingredient": "yogurt",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اخلط الدقيق والملح والميه واعجن لحد عجينة متماسكة؛ ادهن بقليل من الزيت.",
+          "قطّع العجين وافرده وسوّيه على طاسة سخنة لحد ما يستوي من الناحيتين ومن جوه.",
+          "قدّم مع الزبادي والخيار."
+        ],
+        "en": [
+          "Mix flour, salt and water into a firm dough and lightly oil it.",
+          "Divide, flatten and cook on a hot skillet until fully cooked inside and out.",
+          "Serve with yogurt and cucumber."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "milk_rice_pudding",
+      "ar": "رز باللبن البيتي",
+      "en": "Home-style milk rice",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 35,
+      "waterMl": 200,
+      "items": [
+        {
+          "ingredient": "rice",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "milk",
+          "amount": 650,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "sugar",
+          "amount": 30,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اشطف الأرز واطبخه مع الميه لحد قرب السوا.",
+          "ضيف اللبن المبستر وسيبه على نار هادية مع التقليب لحد القوام الكريمي.",
+          "ضيف السكر وقدّم دافي في حصص صغيرة."
+        ],
+        "en": [
+          "Rinse rice and simmer in water until almost tender.",
+          "Add pasteurized milk and stir over low heat until creamy.",
+          "Stir in sugar and serve warm in small portions."
+        ]
+      },
+      "recipeRole": "light",
+      "knownAllergens": [
+        "milk"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chickpea_tahini_bread",
+      "ar": "حمص بالطحينة وعيش",
+      "en": "Chickpea tahini spread and bread",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [],
+      "servings": 2,
+      "cookMinutesEstimate": 12,
+      "waterMl": 40,
+      "items": [
+        {
+          "ingredient": "chickpeas",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tahini",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 35,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 5,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 160,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "استخدم حمص مطبوخ جاهز للأكل وصفّيه.",
+          "اهرِسه مع الطحينة والليمون والثوم والميه.",
+          "قدّم فورًا مع الخيار والعيش."
+        ],
+        "en": [
+          "Use ready-to-eat cooked chickpeas and drain.",
+          "Mash with tahini, lemon, garlic and water.",
+          "Serve immediately with cucumber and bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "sesame",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    }
+  ],
+  "policy": {
+    "quantity": "canonical edible inputs, actual cooked mass and measured yield not verified",
+    "servings": "planned serving count, not nutrition sufficiency",
+    "water": "cooking liquid excluded from market basket, utility costs not included",
+    "leftovers": "automatic reuse disabled; only user-confirmed and freshly verified safe storage in future workflow",
+    "price": "none; no live or estimated retailer data",
+    "nutrition": "unavailable; no macros/calories claims",
+    "allergens": "known ingredients only; unknown/cross-contact not screened; check actual labels, no allergy-safe claim",
+    "fava": "fava ingredient tag is separate from FDA major allergens; known G6PD deficiency avoid fava and follow practitioner guidance"
+  },
+  "sources": {
+    "allergens": "https://www.fda.gov/consumers/consumer-updates/have-food-allergies-read-label",
+    "g6pd": "https://medlineplus.gov/ency/article/000528.htm",
+    "leftovers": "https://ask.fsis.usda.gov/article/How-do-I-handle-leftovers-safely",
+    "reheat": "https://ask.fsis.usda.gov/article/How-do-I-reheat-leftovers-safely/",
+    "rice": "https://www.food.gov.uk/print/pdf/node/4286",
+    "poultry": "https://ask.fsis.usda.gov/article/To-what-internal-temperature-should-I-cook-poultry"
+  }
+}

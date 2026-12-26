@@ -27,3 +27,13 @@ summary{min-height:44px;display:list-item;cursor:pointer;font-weight:bold;paddin
 @media(max-width:350px){.wizard-progress button{font-size:12px}.result-actions button{width:100%}.lot-entry .fields{grid-template-columns:minmax(0,1fr)}}
 /* Before calculating, keep the setup centered instead of presenting an empty dashboard. */
 @media(min-width:841px){main[data-state="pending"]{grid-template-columns:minmax(0,700px);justify-content:center;gap:14px}main[data-state="pending"] #result .panel{margin-bottom:0}main[data-state="pending"] #equipment-options,main[data-state="pending"] #allergy-options,main[data-state="pending"] #dislike-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
+.catalog-mode #catalog-panel{margin-block-start:12px}
+.catalog-mode #catalog-count{font-weight:bold;color:var(--green)}
+.recipe-choice{display:flex!important;align-items:flex-start;gap:9px;margin:0!important;padding:10px 0;border-block-end:1px solid var(--line);min-height:48px;cursor:pointer;font-weight:normal!important}
+.recipe-choice input{width:20px;height:20px;flex:none;margin-block-start:4px;accent-color:var(--green)}
+.recipe-copy{min-width:0;overflow-wrap:anywhere}
+.recipe-copy strong{display:block;font-size:15px}
+.recipe-copy small{font-weight:normal}
+.recipe-ineligible{color:var(--warn);font-weight:700!important}
+.recipe-choice input:disabled{cursor:not-allowed}
+#catalog-uncovered[hidden],#catalog-panel[hidden],.recipe-reason[hidden]{display:none!important}

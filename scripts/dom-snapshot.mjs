@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// DOM-snapshot evidence for Kaffini (round 4, lane H; extends round 3 lane F).
+// DOM-snapshot evidence for Kaffini (round 5, lane G; extends round 4 lane H).
 //
 // NOT A SCREENSHOT. The VM has no renderer/browser, so this script cannot
 // show pixels, layout, colour, spacing, overflow or tap targets, and must
@@ -22,6 +22,12 @@
 // argument is given:  node scripts/dom-snapshot.mjs [out.txt]
 // Generated output is evidence for a report, not a tracked artifact: do
 // not commit it unless a tracked-snapshot pattern is deliberately adopted.
+//
+// Exit code is part of the evidence: 0 only if every check below passes
+// (i18n completeness, no duplicate ids, expected engine statuses, fictional
+// disclaimers present in share/scenario text, deterministic solve, PWA
+// icons gate as documented). A failing check prints FAIL lines and exits 1;
+// never quote a snapshot from a non-zero run as green evidence.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -30,10 +36,15 @@ import {demoInput, INGREDIENTS, RECIPES} from '../src/fixtures.mjs';
 import {buildShoppingListText} from '../src/share-list.mjs';
 import {buildMealPlanText} from '../src/share-plan.mjs';
 import {costBreakdown} from '../src/cost-breakdown.mjs';
+import {budgetScenarios} from '../src/budget-scenarios.mjs';
 import {CATALOG} from '../src/catalog-data.mjs';
 import {validateCatalog, catalogScope, applyCatalogScope}
   from '../src/catalog-adapter.mjs';
 
+if (process.argv.length > 3 || (process.argv[2] ?? '').startsWith('-')) {
+  console.error('usage: node scripts/dom-snapshot.mjs [out.txt]');
+  process.exit(2);
+}
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = rel => readFileSync(root + rel, 'utf8');
 const sha = s => createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -102,14 +113,21 @@ const share = lang => ({
 
 const lines = [];
 const push = (...xs) => lines.push(...xs);
+const failures = [];
+const check = (label, ok) => { if (!ok) failures.push(label); return ok; };
 push('KAFFINI DOM SNAPSHOT — TEXT EVIDENCE ONLY, NOT A SCREENSHOT',
   'No renderer exists on this VM: layout, colour, spacing, overflow and',
   'tap targets are NOT proven by this output. Prices are fictional fixtures.',
   `method: ${inv.method}`,
-  `sources: web/index.html sha256:${sha(html)} · web/app.mjs sha256:${sha(app)}`
-    + ` · web/style.css sha256:${sha(css)}`
-    + ` · src/engine.mjs sha256:${sha(read('src/engine.mjs'))}`
-    + ` · src/fixtures.mjs sha256:${sha(read('src/fixtures.mjs'))}`,
+  'sources (sha256, first 16 hex): ' + [
+    'web/index.html', 'web/app.mjs', 'web/style.css',
+    'web/manifest.webmanifest', 'web/sw.js',
+    'src/engine.mjs', 'src/fixtures.mjs', 'src/catalog-data.mjs',
+    'src/catalog-adapter.mjs', 'src/share-list.mjs', 'src/share-plan.mjs',
+    'src/cost-breakdown.mjs', 'src/budget-scenarios.mjs',
+  ].map(rel => `${rel}:${sha(read(rel))}`).join(' · '),
+  `runtime: node ${process.version} (provenance only; output has no timestamp,`
+    + ' so identical sources give identical evidence)',
   '',
   `document: lang=${inv.lang} dir=${inv.dir} title=${JSON.stringify(inv.title)}`,
   `element ids (${inv.ids.length}): ${inv.ids.join(' ')}`,
@@ -144,6 +162,13 @@ push('',
     + (enWithArabic.length ? ` (${enWithArabic.join(' ')})` : ''),
   `  dict keys not in static HTML (dynamic strings, ${dynamicKeys.length}):`
     + ` ${dynamicKeys.join(' ')}`);
+const dupIds = inv.ids.filter((id, i) => inv.ids.indexOf(id) !== i);
+push(`duplicate element ids: ${dupIds.length}`
+  + (dupIds.length ? ` (${[...new Set(dupIds)].join(' ')})` : ''));
+check('i18n: HTML keys without AR/EN pair', missingPairs.length === 0);
+check('i18n: AR strings without Arabic script', arWithoutArabic.length === 0);
+check('i18n: EN strings containing Arabic script', enWithArabic.length === 0);
+check('duplicate element ids', dupIds.length === 0);
 
 // Static CSS scan: presence of rules in source text. This does not prove
 // rendered contrast, print output, or focus visibility on a real device.
@@ -158,6 +183,28 @@ push('',
     .map(m => m[1].trim()).join(' ')}`,
   `  print forces light palette: ${/@media print\{[^}]*color-scheme:light/.test(css)}`
     + ` · remaining-only print override: ${css.includes('.remaining-only .cart-row.picked')}`);
+
+// PWA shell as source text only: manifest + service worker precache. The
+// icons gate is evidence, not a defect to hide: with "icons": [] no install
+// prompt is claimed until Ahmed approves 192/512px artwork.
+const manifest = JSON.parse(read('web/manifest.webmanifest'));
+const sw = read('web/sw.js');
+const precache = [...sw.matchAll(/^\s*'([^']+)',?$/gm)].map(m => m[1])
+  .filter(x => x.includes('.'));
+push('',
+  'PWA static scan (source text only, NOT install/offline proof):',
+  `  manifest name=${JSON.stringify(manifest.name)} display=${manifest.display}`
+    + ` icons=${JSON.stringify(manifest.icons)}`
+    + ' (empty = icons gate open, install prompt NOT claimed)',
+  `  sw VERSION=${sw.match(/const VERSION = '([^']+)'/)?.[1] ?? '?'}`
+    + ` precache (${precache.length}): ${precache.join(' ')}`,
+  `  registration protocol-guarded in index.html: `
+    + `${html.includes("serviceWorker.register") && html.includes('https?:')}`);
+check('PWA icons gate documented (manifest icons empty or 192+512 present)',
+  Array.isArray(manifest.icons)
+  && (manifest.icons.length === 0
+    || ['192x192', '512x512'].every(size =>
+      manifest.icons.some(icon => (icon.sizes ?? '').includes(size)))));
 
 // Engine states. Each is a pure solve over fictional fixtures; totals are
 // labelled fictional and unknown prices stay unknown (never zero-filled).
@@ -183,9 +230,20 @@ function stateLine(label, r) {
 }
 push('', 'engine states (fictional fixtures only, NOT A SCREENSHOT):');
 stateLine('within_budget/default', result);
-stateLine('over_budget/budget-1EGP', solveMealBudget(demoInput({budgetPiasters: 100})));
-stateLine('no_priced_plan/stores-removed', solveMealBudget(demoInput({stores: []})));
-stateLine('no_feasible_menu/no-equipment', solveMealBudget(demoInput({equipment: []})));
+const overBudget = solveMealBudget(demoInput({budgetPiasters: 100}));
+stateLine('over_budget/budget-1EGP', overBudget);
+const noPriced = solveMealBudget(demoInput({stores: []}));
+stateLine('no_priced_plan/stores-removed', noPriced);
+const noFeasible = solveMealBudget(demoInput({equipment: []}));
+stateLine('no_feasible_menu/no-equipment', noFeasible);
+check('default state is within_budget at the fictional 158.00 EGP minimum',
+  result.status === 'within_budget' && result.best?.totalPiasters === 15800
+  && result.budgetPiasters === 18000);
+check('1 EGP budget is over_budget with exact 157.00 EGP gap',
+  overBudget.status === 'over_budget' && overBudget.budgetGapPiasters === 15700);
+check('stores removed is no_priced_plan (never fabricated zeros)',
+  noPriced.status === 'no_priced_plan' && noPriced.best == null);
+check('no equipment is no_feasible_menu', noFeasible.status === 'no_feasible_menu');
 
 // Expanded catalog: validated, explicitly selected, deliberately unpriced.
 // Fixture prices are never borrowed into this scope.
@@ -204,7 +262,11 @@ push(`catalog: validateCatalog=${validateCatalog(CATALOG)}`
   `  selected scope: ids=[${scoped.scope.selectedIds.join(' ')}]`
   + ` count=${scoped.scope.count} priceMode=${scoped.scope.priceMode}`
   + ` dataMode=${scoped.scope.dataMode} stores=${scoped.model.stores.length}`);
-stateLine('expanded-catalog/unpriced', solveMealBudget(scoped.model));
+const catalogResult = solveMealBudget(scoped.model);
+stateLine('expanded-catalog/unpriced', catalogResult);
+check('catalog validates and stays unpriced (no borrowed fixture prices)',
+  validateCatalog(CATALOG) === true && scoped.model.stores.length === 0
+  && catalogResult.status === 'no_priced_plan');
 
 // Default-plan detail: slots in both languages, single vs split, derived
 // per-person/per-meal splits (presentational; total never changes), and a
@@ -234,9 +296,25 @@ if (breakdown)
     push(`  cost split ${label}: ${formatEgp(split.piasters)} EGP (fictional)`
       + ` exact=${split.exact}${split.exact ? '' : ' (approximate)'}`);
 const rerun = solveMealBudget(demoInput());
-push(`determinism: two default solves byte-identical=`
-  + `${JSON.stringify(result) === JSON.stringify(rerun)}`
+const deterministic = JSON.stringify(result) === JSON.stringify(rerun);
+push(`determinism: two default solves byte-identical=${deterministic}`
   + ` result sha256:${sha(JSON.stringify(result))}`);
+check('deterministic solve', deterministic);
+
+// Budget scenarios over the fictional minimum: labels + disclaimer, both
+// languages. What-if only; the entered budget/plan never change.
+const scenarios = budgetScenarios({totalPiasters: result.best?.totalPiasters,
+  budgetPiasters: result.budgetPiasters,
+  days: new Set(result.requestedSlots.map(x => x.date)).size,
+  people: result.people});
+push('', 'budget scenarios (fictional, NOT A SCREENSHOT):',
+  `  AR summary: ${scenarios.labels.summary.ar}`,
+  `  EN summary: ${scenarios.labels.summary.en}`,
+  `  AR disclaimer: ${scenarios.labels.disclaimer.ar}`,
+  `  EN disclaimer: ${scenarios.labels.disclaimer.en}`);
+check('scenario disclaimer labels amounts fictional in AR and EN',
+  /افتراضية|خيالية/.test(scenarios.labels.disclaimer.ar)
+  && /fictional/i.test(scenarios.labels.disclaimer.en));
 
 for (const lang of ['ar', 'en']) {
   push('', `--- share shopping list (${lang}) ---`,
@@ -263,8 +341,16 @@ for (const lang of ['ar', 'en']) {
     buildMealPlanText({...share(lang), plan: [], totalPiasters: null,
       budgetPiasters: result.budgetPiasters, people: result.people}));
 }
-push('', 'END OF DOM SNAPSHOT — NOT A SCREENSHOT; visual proof still owed from a real device/browser.');
+const shareTexts = lines.join('\n');
+check('share texts carry the fictional disclaimer (AR and EN)',
+  shareTexts.includes('خيالية') && /fictional/i.test(shareTexts));
+push('',
+  failures.length
+    ? `CHECKS FAILED (${failures.length}): ${failures.join(' · ')}`
+    : 'CHECKS PASSED: i18n, ids, engine statuses, disclaimers, determinism, PWA gate',
+  'END OF DOM SNAPSHOT — NOT A SCREENSHOT; visual proof still owed from a real device/browser.');
 
 const out = lines.join('\n') + '\n';
 if (process.argv[2]) { writeFileSync(process.argv[2], out); console.log(`wrote ${process.argv[2]}`); }
 else process.stdout.write(out);
+if (failures.length) process.exitCode = 1;

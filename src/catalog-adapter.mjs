@@ -5,6 +5,19 @@ export const MAX_CATALOG_RECIPES=500;
 export const MAX_RECIPE_ITEMS=50;
 const MAX_ISSUES=100,MAX_NAME=120,MAX_STEP=500,MAX_TEXT=500,MAX_AMOUNT=1_000_000;
 const UNITS=new Set(['g','ml','unit']),MEALS=new Set(['breakfast','lunch','dinner']),ROLES=new Set(['main','light']);
+// Closed vocabularies: a typo'd allergen/equipment/state must fail validation,
+// never silently become a tag no allergy declaration or kitchen can match.
+// Allergens are the FDA major nine plus 'gluten' and the separate 'fava' tag.
+const ALLERGENS=new Set(['milk','egg','fish','crustacean_shellfish','tree_nuts','peanut','wheat','soy','sesame','gluten','fava']);
+const EQUIPMENT=new Set(['stove','oven','fridge','food_thermometer']);
+const STATES=new Set(['cooked_drained','ready_to_eat','raw_edible','ready_to_use','dry_raw','dry']);
+const SOURCE_HOSTS=new Set(['www.fda.gov','medlineplus.gov','ask.fsis.usda.gov','www.food.gov.uk']);
+// This adapter serves exactly one fictional draft catalog. Its draft marking
+// is required verbatim, so deleting or "upgrading" a label is invalid data,
+// not a kitchen-validated or priced catalog.
+export const CATALOG_SCHEMA_VERSION='kaffini-recipe-catalog-0.1';
+export const CATALOG_DATA_MODE='original_draft_not_kitchen_validated';
+export const RECIPE_PROVENANCE='original_kaffini_draft_not_kitchen_validated';
 const FORBIDDEN=new Set(['__proto__','constructor','prototype']);
 const ID=/^[a-z][a-z0-9_-]{0,39}$/;
 const UNSAFE_TEXT=/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
@@ -18,9 +31,15 @@ const isRecord=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return false;con
 const isId=v=>typeof v==='string'&&v.length<=40&&ID.test(v)&&!FORBIDDEN.has(v);
 const isIntIn=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const isText=(v,max)=>typeof v==='string'&&v.length>0&&v.length<=max&&v.trim()===v&&!UNSAFE_TEXT.test(v);
-const isName=(v,lang)=>isText(v,MAX_NAME)&&(lang==='ar'?/\p{Script=Arabic}/u.test(v):/[A-Za-z]/.test(v));
+// Names are single-language: an Arabic name carries no Latin letters and an
+// English name no Arabic script, so neither side is a mixed-language label.
+const isName=(v,lang)=>isText(v,MAX_NAME)&&(lang==='ar'
+ ?/\p{Script=Arabic}/u.test(v)&&!/[A-Za-z]/.test(v)
+ :/[A-Za-z]/.test(v)&&!/\p{Script=Arabic}/u.test(v));
 // Duplicate-name key: case/whitespace/diacritic/tatweel variants of one name are one name.
-const nameKey=v=>v.normalize('NFKC').replace(/[\u0640\u064b-\u0652\u0670]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+const nameKey=v=>v.normalize('NFKC').replace(/[\u0640\u064b-\u0652\u0670]/g,'')
+ .replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[إأآ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+ .replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim().toLowerCase();
 const sameList=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
 const fail=code=>{const error=new TypeError(code);error.code=code;throw error};
 /**
@@ -63,10 +82,16 @@ const idListOk=(value,max)=>Array.isArray(value)&&value.length<=max&&value.every
  * exhaust memory or produce an unbounded issue list (capped, with an
  * 'issues_truncated' marker). Servings must be an integer in the engine's
  * 1..12 range and every item amount a finite number in (0, 1e6].
+ * Draft/safety marking is required, not optional: schemaVersion, dataMode,
+ * per-recipe provenance, null price/nutrition with their statuses, label and
+ * cross-contact flags, zero leftover days and the complete policy/sources
+ * block must all be present verbatim, so no edit can quietly drop the
+ * fictional/draft label or enable automatic leftover reuse.
  * Derived allergen fields are cross-checked against the ingredients actually used:
  * knownAllergens = sorted unique union of declared allergens,
  * unknownAllergenIngredientIds = items whose ingredient allergens are null (item order),
- * containsFava = whether a fava item is present.
+ * containsFava = whether a fava item (by id or by 'fava' tag) is present.
+ * A raw-chicken item requires 'food_thermometer' equipment.
  * Unknown ingredient references / unit mismatches keep the existing per-recipe
  * 'invalid_ingredient' ineligibility instead of throwing here, so the derived
  * cross-check is skipped for a recipe that references an unknown ingredient.
@@ -96,20 +121,22 @@ function validate(catalog,add){
  if(!top||!arrayShapeOk(top.ingredients,null,'ingredients',add)||!arrayShapeOk(top.recipes,null,'recipes',add)){
   add({code:'invalid_catalog',id:null});return;
  }
- if(top.schemaVersion!==undefined&&!(typeof top.schemaVersion==='string'&&/^[a-z0-9][a-z0-9._-]{0,79}$/i.test(top.schemaVersion)))
+ if(top.schemaVersion!==CATALOG_SCHEMA_VERSION)
   add({code:'invalid_catalog',id:null,field:'schemaVersion'});
- if(top.dataMode!==undefined&&!(typeof top.dataMode==='string'&&top.dataMode.length<=80&&/^[a-z][a-z0-9_-]*$/.test(top.dataMode)))
+ if(top.dataMode!==CATALOG_DATA_MODE)
   add({code:'invalid_catalog',id:null,field:'dataMode'});
- if(top.language!==undefined&&!(Array.isArray(top.language)&&top.language.length>=1&&top.language.length<=2&&top.language.every(x=>x==='ar'||x==='en')&&new Set(top.language).size===top.language.length))
+ if(!(Array.isArray(top.language)&&top.language.length===2&&top.language.includes('ar')&&top.language.includes('en')))
   add({code:'invalid_catalog',id:null,field:'language'});
+ if(top.ingredients.length===0)add({code:'invalid_catalog',id:null,field:'ingredients'});
+ if(top.recipes.length===0)add({code:'invalid_catalog',id:null,field:'recipes'});
  for(const [field,fields,check] of [
   ['policy',POLICY_FIELDS,v=>isText(v,MAX_TEXT)],
-  ['sources',SOURCE_FIELDS,v=>{if(!isText(v,MAX_TEXT))return false;try{const url=new URL(v);return url.protocol==='https:'&&!url.username&&!url.password}catch{return false}}],
+  ['sources',SOURCE_FIELDS,v=>{if(!isText(v,MAX_TEXT))return false;try{const url=new URL(v);return url.protocol==='https:'&&!url.username&&!url.password&&SOURCE_HOSTS.has(url.hostname)}catch{return false}}],
  ]){
-  if(top[field]===undefined)continue;
   const record=snapshot(top[field],fields,null,add);
   if(!record){add({code:'invalid_catalog',id:null,field});continue}
-  for(const key of Object.keys(record))if(!check(record[key]))add({code:'invalid_catalog',id:null,field:`${field}.${key}`});
+  // Complete block: a dropped policy/source line is a dropped safety label.
+  for(const key of fields)if(!check(record[key]))add({code:'invalid_catalog',id:null,field:`${field}.${key}`});
  }
  const ingredientsTooLarge=top.ingredients.length>MAX_CATALOG_INGREDIENTS;
  const recipesTooLarge=top.recipes.length>MAX_CATALOG_RECIPES;
@@ -131,11 +158,15 @@ function validate(catalog,add){
    else ingredientNames[lang].set(key,ingredient.id);
   }
   if(!UNITS.has(ingredient.unit))add({code:'invalid_ingredient',id:ingredient.id,field:'unit'});
-  if(ingredient.state!==undefined&&!isId(ingredient.state))add({code:'invalid_ingredient',id:ingredient.id,field:'state'});
-  if(ingredient.packageLabelRequired!==undefined&&typeof ingredient.packageLabelRequired!=='boolean')
+  if(!STATES.has(ingredient.state))add({code:'invalid_ingredient',id:ingredient.id,field:'state'});
+  if(typeof ingredient.packageLabelRequired!=='boolean')
    add({code:'invalid_ingredient',id:ingredient.id,field:'packageLabelRequired'});
   const allergens=ingredient.allergens;
-  if(allergens!==null&&!idListOk(allergens,32))add({code:'invalid_allergens',id:ingredient.id});
+  if(allergens!==null&&!(idListOk(allergens,32)&&allergens.every(a=>ALLERGENS.has(a))))
+   add({code:'invalid_allergens',id:ingredient.id});
+  // Unknown allergens are only honest alongside a required label check.
+  if(allergens===null&&ingredient.packageLabelRequired!==true)
+   add({code:'invalid_ingredient',id:ingredient.id,field:'packageLabelRequired'});
  }
  const recipeIds=new Set(),recipeNames={ar:new Map(),en:new Map()};
  if(!recipesTooLarge)for(const raw of top.recipes){
@@ -154,24 +185,27 @@ function validate(catalog,add){
   if(!ROLES.has(recipe.recipeRole))add({code:'invalid_recipe',id:recipe.id,field:'recipeRole'});
   if(!Array.isArray(recipe.meals)||recipe.meals.length===0||recipe.meals.length>3||recipe.meals.some(m=>!MEALS.has(m))||new Set(recipe.meals).size!==recipe.meals.length)
    add({code:'invalid_recipe',id:recipe.id,field:'meals'});
-  if(!idListOk(recipe.equipment,16))add({code:'invalid_recipe',id:recipe.id,field:'equipment'});
-  if(recipe.cookMinutesEstimate!==undefined&&!isIntIn(recipe.cookMinutesEstimate,0,1440))
+  if(!(idListOk(recipe.equipment,16)&&recipe.equipment.every(x=>EQUIPMENT.has(x))))
+   add({code:'invalid_recipe',id:recipe.id,field:'equipment'});
+  if(!isIntIn(recipe.cookMinutesEstimate,0,1440))
    add({code:'invalid_recipe',id:recipe.id,field:'cookMinutesEstimate'});
-  if(recipe.waterMl!==undefined&&!isIntIn(recipe.waterMl,0,100_000))add({code:'invalid_recipe',id:recipe.id,field:'waterMl'});
-  if(recipe.leftoverDays!==undefined&&!isIntIn(recipe.leftoverDays,0,1))add({code:'invalid_recipe',id:recipe.id,field:'leftoverDays'});
+  if(!isIntIn(recipe.waterMl,0,100_000))add({code:'invalid_recipe',id:recipe.id,field:'waterMl'});
+  // Automatic leftover reuse is disabled for this catalog: 0, never 1.
+  if(recipe.leftoverDays!==0)add({code:'invalid_recipe',id:recipe.id,field:'leftoverDays'});
   // Fictional/unpriced catalog: a smuggled price or nutrition claim is invalid data, not a feature.
-  if(recipe.price!==undefined&&recipe.price!==null)add({code:'invalid_recipe',id:recipe.id,field:'price'});
-  if(recipe.nutrition!==undefined&&recipe.nutrition!==null)add({code:'invalid_recipe',id:recipe.id,field:'nutrition'});
-  if(recipe.priceStatus!==undefined&&recipe.priceStatus!=='not_provided')add({code:'invalid_recipe',id:recipe.id,field:'priceStatus'});
-  if(recipe.nutritionStatus!==undefined&&recipe.nutritionStatus!=='unavailable')add({code:'invalid_recipe',id:recipe.id,field:'nutritionStatus'});
-  if(recipe.checkActualLabels!==undefined&&recipe.checkActualLabels!==true)add({code:'invalid_recipe',id:recipe.id,field:'checkActualLabels'});
-  if(recipe.crossContactUnknown!==undefined&&recipe.crossContactUnknown!==true)add({code:'invalid_recipe',id:recipe.id,field:'crossContactUnknown'});
-  for(const field of ['leftoverPolicy','provenance'])
-   if(recipe[field]!==undefined&&!(typeof recipe[field]==='string'&&recipe[field].length<=80&&/^[a-z][a-z0-9_-]*$/.test(recipe[field])))
-    add({code:'invalid_recipe',id:recipe.id,field});
-  if(recipe.steps!==undefined){
+  if(recipe.price!==null)add({code:'invalid_recipe',id:recipe.id,field:'price'});
+  if(recipe.nutrition!==null)add({code:'invalid_recipe',id:recipe.id,field:'nutrition'});
+  if(recipe.priceStatus!=='not_provided')add({code:'invalid_recipe',id:recipe.id,field:'priceStatus'});
+  if(recipe.nutritionStatus!=='unavailable')add({code:'invalid_recipe',id:recipe.id,field:'nutritionStatus'});
+  if(recipe.checkActualLabels!==true)add({code:'invalid_recipe',id:recipe.id,field:'checkActualLabels'});
+  if(recipe.crossContactUnknown!==true)add({code:'invalid_recipe',id:recipe.id,field:'crossContactUnknown'});
+  if(recipe.leftoverPolicy!=='manual_only_confirm_safe_storage')
+   add({code:'invalid_recipe',id:recipe.id,field:'leftoverPolicy'});
+  if(recipe.provenance!==RECIPE_PROVENANCE)add({code:'invalid_recipe',id:recipe.id,field:'provenance'});
+  {
    const steps=snapshot(recipe.steps,new Set(['ar','en']),recipe.id,add);
-   const stepsOk=steps&&['ar','en'].every(lang=>Array.isArray(steps[lang])&&steps[lang].length>=1&&steps[lang].length<=50&&steps[lang].every(s=>isText(s,MAX_STEP)))&&steps.ar.length===steps.en.length;
+   const stepOk=(s,lang)=>isText(s,MAX_STEP)&&(lang==='ar'?/\p{Script=Arabic}/u.test(s):/[A-Za-z]/.test(s));
+   const stepsOk=steps&&['ar','en'].every(lang=>Array.isArray(steps[lang])&&steps[lang].length>=1&&steps[lang].length<=50&&steps[lang].every(s=>stepOk(s,lang)))&&steps.ar.length===steps.en.length;
    if(!stepsOk)add({code:'invalid_recipe',id:recipe.id,field:'steps'});
   }
   if(!idListOk(recipe.knownAllergens,32))add({code:'invalid_recipe',id:recipe.id,field:'knownAllergens'});
@@ -188,7 +222,9 @@ function validate(catalog,add){
    if(!isId(item.ingredient))add({code:'invalid_item',id:recipe.id,field:'ingredient',ingredient:typeof item.ingredient==='string'&&item.ingredient.length<=40?item.ingredient:null});
    if(seenItems.has(item.ingredient))add({code:'duplicate_recipe_item',id:recipe.id,ingredient:item.ingredient??null});
    else seenItems.add(item.ingredient);
-   if(typeof item.amount!=='number'||!Number.isFinite(item.amount)||item.amount<=0||item.amount>MAX_AMOUNT)
+   // Countable items (eggs, bread units) come in whole units, never 0.5 egg.
+   if(typeof item.amount!=='number'||!Number.isFinite(item.amount)||item.amount<=0||item.amount>MAX_AMOUNT
+    ||(item.unit==='unit'&&!Number.isSafeInteger(item.amount)))
     add({code:'invalid_quantity',id:recipe.id,ingredient:item.ingredient??null});
    if(!UNITS.has(item.unit))add({code:'invalid_item',id:recipe.id,field:'unit',ingredient:item.ingredient??null});
    if(!ingredients.has(item.ingredient))allKnown=false;
@@ -205,7 +241,10 @@ function validate(catalog,add){
     add({code:'allergen_derived_mismatch',id:recipe.id,field:'knownAllergens',expected:expectedKnown,actual:Array.isArray(recipe.knownAllergens)?recipe.knownAllergens:null});
    if(!sameList(recipe.unknownAllergenIngredientIds,unknown))
     add({code:'allergen_derived_mismatch',id:recipe.id,field:'unknownAllergenIngredientIds',expected:unknown,actual:Array.isArray(recipe.unknownAllergenIngredientIds)?recipe.unknownAllergenIngredientIds:null});
-   const expectedFava=items.some(item=>item.ingredient==='fava');
+   const expectedFava=items.some(item=>item.ingredient==='fava'
+    ||(Array.isArray(ingredients.get(item.ingredient).allergens)&&ingredients.get(item.ingredient).allergens.includes('fava')));
+   if(items.some(item=>item.ingredient==='chicken')&&Array.isArray(recipe.equipment)&&!recipe.equipment.includes('food_thermometer'))
+    add({code:'invalid_recipe',id:recipe.id,field:'equipment'});
    if(recipe.containsFava!==expectedFava)
     add({code:'allergen_derived_mismatch',id:recipe.id,field:'containsFava',expected:expectedFava,actual:typeof recipe.containsFava==='boolean'?recipe.containsFava:null});
   }

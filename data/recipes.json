@@ -40,8 +40,8 @@
     },
     {
       "id": "oil",
-      "ar": "زيت نباتي محدد النوع",
-      "en": "Specified vegetable oil",
+      "ar": "زيت نباتي (النوع غير محدد)",
+      "en": "Vegetable oil (type not specified)",
       "unit": "ml",
       "allergens": null,
       "state": "ready_to_use",
@@ -331,7 +331,7 @@
     {
       "id": "fava_lemon_plate",
       "ar": "فول بليمون وطماطم",
-      "en": "Fava beans with lemon",
+      "en": "Fava beans with lemon and tomato",
       "meals": [
         "breakfast",
         "dinner"
@@ -383,12 +383,12 @@
         "ar": [
           "سخّن الفول المطبوخ مع الميه والكمون لحد ما يسخن كله.",
           "اهرِس جزء صغير وسيب باقي الحبوب كاملة.",
-          "قدّم مع الطماطم والليمون والزيت والعيش."
+          "قدّم مع الطماطم والليمون والزيت والعيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Heat the cooked beans with water and cumin until hot throughout.",
           "Mash a small portion and leave the remaining beans whole.",
-          "Serve with tomato, lemon, oil and bread."
+          "Serve with tomato, lemon, oil and bread. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -414,7 +414,7 @@
     {
       "id": "fava_tahini",
       "ar": "فول بالطحينة والعيش",
-      "en": "Fava and sesame tahini",
+      "en": "Fava with tahini and bread",
       "meals": [
         "breakfast",
         "dinner"
@@ -464,14 +464,14 @@
       ],
       "steps": {
         "ar": [
-          "سخّن الفول كويس واهرِسه بملعقة.",
+          "سخّن الفول كويس واهرِسه بالكمون بملعقة.",
           "قلّب الطحينة مع الليمون وجزء من الميه لحد القوام الناعم.",
-          "اخلطها بالفول وقدّم مع الطماطم والعيش."
+          "اخلطها بالفول وقدّم مع الطماطم والعيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
-          "Heat the beans thoroughly and mash lightly.",
+          "Heat the beans thoroughly and mash lightly with cumin.",
           "Whisk tahini with lemon and a little water until smooth.",
-          "Mix into the beans and serve with tomatoes and bread."
+          "Mix into the beans and serve with tomatoes and bread. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -548,12 +548,12 @@
         "ar": [
           "شوّح البصل والفلفل في الزيت.",
           "ضيف الطماطم وسيبها تتسبك.",
-          "اكسر البيض وغطّي الطاسة لحد البياض والصفار ما يستووا تمامًا، وقدّم بالعيش."
+          "اكسر البيض وغطّي الطاسة لحد البياض والصفار ما يستووا تمامًا، وقدّم بالعيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Soften onion and pepper in oil.",
           "Add chopped tomatoes and simmer until thickened.",
-          "Crack in eggs, cover and cook until whites and yolks are fully set; serve with bread."
+          "Crack in eggs, cover and cook until whites and yolks are fully set; serve with bread. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -629,12 +629,12 @@
       ],
       "steps": {
         "ar": [
-          "اسلق البيض لحد ما البياض والصفار يبقوا جامدين.",
+          "اسلق البيض في الميه لحد ما البياض والصفار يبقوا جامدين.",
           "اغسل وقطّع الخيار والطماطم والبقدونس وتبّل بالليمون والملح.",
           "قدّم البيض والسلطة مع العيش."
         ],
         "en": [
-          "Boil eggs until whites and yolks are firm.",
+          "Boil eggs in water until whites and yolks are firm.",
           "Wash and chop cucumber, tomato and parsley, then season with lemon and salt.",
           "Serve eggs and salad with bread."
         ]
@@ -660,7 +660,7 @@
     {
       "id": "cheese_cucumber",
       "ar": "جبنة بيضا وخيار وعيش",
-      "en": "White cheese and cucumber",
+      "en": "White cheese, cucumber and bread",
       "meals": [
         "breakfast",
         "dinner"
@@ -767,14 +767,14 @@
       ],
       "steps": {
         "ar": [
-          "قطّع البطاطس مكعبات صغيرة وشوّحها مع البصل.",
+          "قطّع البطاطس مكعبات صغيرة وشوّحها في الزيت مع البصل.",
           "ضيف شوية ميه وغطّي لحد البطاطس ما تطرى.",
-          "اكسر البيض وقلّب لحد ما يستوي تمامًا، وقدّم مع العيش."
+          "اكسر البيض وقلّب لحد ما يستوي تمامًا، وقدّم مع العيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
-          "Dice potatoes and sauté with onion.",
+          "Dice potatoes and sauté in oil with onion.",
           "Add a splash of water, cover and cook until soft.",
-          "Add eggs and stir until fully set; serve with bread."
+          "Add eggs and stir until fully set; serve with bread. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -846,13 +846,13 @@
       "steps": {
         "ar": [
           "اشطف العدس واسلقه لحد قرب السوا.",
-          "شوّح نص البصل في الزيت، ضيف الأرز والعدس وميه تكفي السوا.",
-          "حمّر باقي البصل لحد اللون الدهبي وقدّمه فوق الأرز."
+          "شوّح نص البصل في الزيت، ضيف الأرز والعدس والكمون وميه تكفي السوا.",
+          "حمّر باقي البصل لحد اللون الدهبي وقدّمه فوق الأرز. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Rinse lentils and simmer until nearly tender.",
-          "Soften half the onion in oil, add rice, lentils and enough water to cook.",
-          "Brown the remaining onion and scatter over the rice."
+          "Soften half the onion in oil, add rice, lentils, cumin and enough water to cook.",
+          "Brown the remaining onion and scatter over the rice. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -939,14 +939,14 @@
       ],
       "steps": {
         "ar": [
-          "اطبخ العدس والأرز لحد السوا واسلق المكرونة لوحدها وصفّيها.",
+          "اطبخ العدس والأرز لحد السوا واسلق المكرونة في ميه لوحدها وصفّيها.",
           "سوّي الطماطم والثوم مع جزء من الزيت والكمون لصلصة متماسكة.",
-          "حمّر البصل بباقي الزيت، واجمع الأرز والعدس والمكرونة والحمص والصلصة والبصل."
+          "حمّر البصل بباقي الزيت، واجمع الأرز والعدس والمكرونة والحمص والصلصة والبصل. تبّل بالملح قبل التقديم."
         ],
         "en": [
-          "Cook rice and lentils until tender; boil and drain pasta separately.",
+          "Cook rice and lentils until tender; boil pasta in water and drain it separately.",
           "Simmer tomatoes, garlic, some oil and cumin into a thick sauce.",
-          "Brown onions in remaining oil and assemble grains, pasta, chickpeas, sauce and onions."
+          "Brown onions in remaining oil and assemble grains, pasta, chickpeas, sauce and onions. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1068,7 +1068,7 @@
     {
       "id": "chickpea_stew",
       "ar": "حمص بالصلصة والعيش",
-      "en": "Chickpea tomato stew",
+      "en": "Chickpea tomato stew with bread",
       "meals": [
         "lunch",
         "dinner"
@@ -1123,14 +1123,14 @@
       ],
       "steps": {
         "ar": [
-          "شوّح البصل والثوم.",
+          "شوّح البصل والثوم في الزيت.",
           "ضيف الطماطم وسيبها تتسبك.",
-          "ضيف الحمص المطبوخ والميه والكمون وسخّن لحد كله يبقى سخن، وقدّم بالعيش."
+          "ضيف الحمص المطبوخ والميه والكمون وسخّن لحد كله يبقى سخن، وقدّم بالعيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
-          "Soften onion and garlic.",
+          "Soften onion and garlic in oil.",
           "Simmer tomatoes until thick.",
-          "Add cooked chickpeas, water and cumin; heat throughout and serve with bread."
+          "Add cooked chickpeas, water and cumin; heat throughout and serve with bread. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1205,14 +1205,14 @@
       ],
       "steps": {
         "ar": [
-          "سوّي صلصة الطماطم والبصل والثوم في حلة.",
+          "سوّي صلصة الطماطم والبصل والثوم بالزيت في حلة.",
           "ضيف الفاصوليا المطبوخة وسيبها تسخن وتتسبّك.",
-          "اطبخ الأرز في حلة تانية وقدّم الصلصة والفاصوليا جنبه."
+          "اطبخ الأرز في ميه في حلة تانية وقدّم الصلصة والفاصوليا جنبه. تبّل بالملح قبل التقديم."
         ],
         "en": [
-          "Simmer tomato, onion and garlic into sauce.",
+          "Simmer tomato, onion and garlic in oil into sauce.",
           "Add cooked beans and heat until bubbling.",
-          "Cook rice in a separate pot and serve with the bean stew."
+          "Cook rice in water in a separate pot and serve with the bean stew. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1284,14 +1284,14 @@
       ],
       "steps": {
         "ar": [
-          "شوّح البصل والثوم.",
+          "شوّح البصل والثوم في الزيت.",
           "ضيف الطماطم والبطاطس المكعبات والميه.",
-          "غطّي الحلة وسيب البطاطس تطرى وتتسبك الصلصة ثم قدّم بالعيش."
+          "غطّي الحلة وسيب البطاطس تطرى وتتسبك الصلصة ثم قدّم بالعيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Soften onion and garlic in oil.",
           "Add tomatoes, cubed potatoes and water.",
-          "Cover and simmer until potatoes are tender and sauce thickens; serve with bread."
+          "Cover and simmer until potatoes are tender and sauce thickens; serve with bread. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1455,12 +1455,12 @@
         "ar": [
           "قطّع الباذنجان شرائح وحمّره خفيف في جزء من الزيت.",
           "شوّح البصل والفلفل والثوم ثم ضيف الطماطم.",
-          "ضيف الباذنجان والميه وسيب الخليط يتسبك وقدّم بالعيش."
+          "ضيف الباذنجان والميه وسيب الخليط يتسبك وقدّم بالعيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Slice eggplant and brown lightly in part of the oil.",
           "Soften onion, pepper and garlic, then add tomatoes.",
-          "Add eggplant and water, simmer until tender, and serve with bread."
+          "Add eggplant and water, simmer until tender, and serve with bread. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1536,13 +1536,13 @@
       "steps": {
         "ar": [
           "قطّع الكوسة حلقات سميكة.",
-          "شوّح البصل والثوم والطماطم ثم ضيف الكوسة وقليل من الميه لحد السوا.",
-          "اطبخ الأرز منفصلًا وقدّم الاتنين سخنين."
+          "شوّح البصل والثوم والطماطم في الزيت ثم ضيف الكوسة وقليل من الميه لحد السوا.",
+          "اطبخ الأرز منفصلًا وقدّم الاتنين سخنين. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Cut zucchini into thick rounds.",
-          "Soften onion, garlic and tomato, then simmer zucchini with some water until tender.",
-          "Cook rice separately and serve both hot."
+          "Soften onion, garlic and tomato in oil, then simmer zucchini with some water until tender.",
+          "Cook rice separately and serve both hot. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1619,14 +1619,14 @@
       ],
       "steps": {
         "ar": [
-          "شوّح البصل والثوم وضيف الطماطم لحد ما تتسبك.",
+          "شوّح البصل والثوم في الزيت وضيف الطماطم لحد ما تتسبك.",
           "ضيف البامية وقليل من الميه وسيبها تستوي على الهادي.",
-          "ضيف الليمون في الآخر وقدّم مع الأرز المطبوخ."
+          "ضيف الليمون في الآخر وقدّم مع الأرز المطبوخ. تبّل بالملح قبل التقديم."
         ],
         "en": [
-          "Soften onion and garlic and simmer tomatoes.",
+          "Soften onion and garlic in oil and simmer tomatoes.",
           "Add okra and a little water and simmer gently until tender.",
-          "Finish with lemon and serve with cooked rice."
+          "Finish with lemon and serve with cooked rice. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1695,12 +1695,12 @@
         "ar": [
           "اطبخ الأرز في حلة منفصلة.",
           "سخّن جزء الميه في حلة وضيف الملوخية وقلّب لحد السوا.",
-          "شوّح الثوم والكمون في الزيت وضيفهم للملوخية وقدّمها مع الأرز."
+          "شوّح الثوم والكمون في الزيت وضيفهم للملوخية وقدّمها مع الأرز. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Cook rice separately.",
           "Heat part of the water, add molokhia and stir until cooked.",
-          "Briefly sauté garlic and cumin in oil, stir into molokhia, and serve with rice."
+          "Briefly sauté garlic and cumin in oil, stir into molokhia, and serve with rice. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1768,13 +1768,13 @@
       "steps": {
         "ar": [
           "اسلق المكرونة في ميه وصفّيها.",
-          "شوّح البصل والثوم ثم ضيف الطماطم لحد ما الصلصة تتقل.",
-          "قلّب الصلصة مع المكرونة وقدّمها سخنة."
+          "شوّح البصل والثوم في الزيت ثم ضيف الطماطم لحد ما الصلصة تتقل.",
+          "قلّب الصلصة مع المكرونة وقدّمها سخنة. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Boil pasta in water and drain.",
           "Soften onion and garlic, then simmer tomatoes until thick.",
-          "Toss with sauce and serve hot."
+          "Toss with sauce and serve hot. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1847,12 +1847,12 @@
         "ar": [
           "خلّي الفراخ النية بعيدة عن الخضار الجاهز واغسل الأدوات بعد التعامل معاها.",
           "رصّ الخضار والفراخ في صينية مع الزيت والميه.",
-          "اخبز عند 200°C لحد البطاطس تطرى والفراخ توصل 74°C من الداخل بترمومتر الطعام."
+          "اخبز عند 200°C لحد البطاطس تطرى والفراخ توصل 74°C من الداخل بترمومتر الطعام. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Keep raw chicken separate from ready-to-eat food and clean tools afterwards.",
           "Arrange vegetables and chicken in a tray with oil and water.",
-          "Bake at 200°C until potatoes are tender and chicken reaches 74°C internally, measured with a food thermometer."
+          "Bake at 200°C until potatoes are tender and chicken reaches 74°C internally, measured with a food thermometer. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1921,13 +1921,13 @@
       "steps": {
         "ar": [
           "قطّع الفراخ بأدوات منفصلة ونضّفها بعد الاستخدام.",
-          "شوّح البصل والجزر والفراخ، ضيف الأرز والميه.",
-          "غطّي الحلة لحد الأرز يستوي وتأكد أن الفراخ وصلت 74°C داخليًا بترمومتر."
+          "شوّح البصل والجزر والفراخ في الزيت، ضيف الأرز والميه.",
+          "غطّي الحلة لحد الأرز يستوي وتأكد أن الفراخ وصلت 74°C داخليًا بترمومتر. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Prepare chicken on separate tools and clean them after use.",
-          "Soften onion and carrot, cook chicken briefly, then add rice and water.",
-          "Cover until rice is tender and chicken reaches 74°C internally, verified with a thermometer."
+          "Soften onion and carrot in oil, cook chicken briefly, then add rice and water.",
+          "Cover until rice is tender and chicken reaches 74°C internally, verified with a thermometer. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -1999,14 +1999,14 @@
       ],
       "steps": {
         "ar": [
-          "اسلق المكرونة وصفّيها.",
+          "اسلق المكرونة في الميه وصفّيها.",
           "سوّي الطماطم والبصل في الزيت وضيف التونة المصفاة لحد التسخين الكامل.",
-          "قلّب مع المكرونة والليمون وقدّم فورًا."
+          "قلّب مع المكرونة والليمون وقدّم فورًا. تبّل بالملح قبل التقديم."
         ],
         "en": [
-          "Boil and drain pasta.",
+          "Boil pasta in water and drain it.",
           "Cook tomatoes and onion in oil; add drained tuna and heat through.",
-          "Toss with pasta and lemon and serve immediately."
+          "Toss with pasta and lemon and serve immediately. Season with salt before serving."
         ]
       },
       "recipeRole": "main",
@@ -2032,7 +2032,7 @@
     {
       "id": "baladi_flatbread_yogurt",
       "ar": "عيش طاسة بالزبادي والخيار",
-      "en": "Skillet flatbread with yogurt",
+      "en": "Skillet flatbread with yogurt and cucumber",
       "meals": [
         "breakfast",
         "dinner"
@@ -2105,7 +2105,7 @@
     {
       "id": "milk_rice_pudding",
       "ar": "رز باللبن البيتي",
-      "en": "Home-style milk rice",
+      "en": "Home-style rice pudding",
       "meals": [
         "breakfast",
         "dinner"
@@ -2218,13 +2218,13 @@
       "steps": {
         "ar": [
           "استخدم حمص مطبوخ جاهز للأكل وصفّيه.",
-          "اهرِسه مع الطحينة والليمون والثوم والميه.",
-          "قدّم فورًا مع الخيار والعيش."
+          "اهرِسه مع الطحينة والليمون والثوم والكمون والميه.",
+          "قدّم فورًا مع الخيار والعيش. تبّل بالملح قبل التقديم."
         ],
         "en": [
           "Use ready-to-eat cooked chickpeas and drain.",
-          "Mash with tahini, lemon, garlic and water.",
-          "Serve immediately with cucumber and bread."
+          "Mash with tahini, lemon, garlic, cumin and water.",
+          "Serve immediately with cucumber and bread. Season with salt before serving."
         ]
       },
       "recipeRole": "main",

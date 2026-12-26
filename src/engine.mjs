@@ -11,7 +11,8 @@ const opt=(value,fallback)=>value===undefined?fallback:value;
 // Locale-independent ordering: compare Unicode code points, never localeCompare (host/ICU dependent).
 const compareCodePoints=(a,b)=>{const x=[...a],y=[...b];for(let i=0;i<Math.min(x.length,y.length);i++){const d=x[i].codePointAt(0)-y[i].codePointAt(0);if(d)return d}return x.length-y.length};
 const compareSequences=(a,b)=>{for(let i=0;i<Math.min(a.length,b.length);i++){const d=compareCodePoints(a[i],b[i]);if(d)return d}return a.length-b.length};
-const safeInt=(n,label,min=0,max=Number.MAX_SAFE_INTEGER)=>{if(!Number.isSafeInteger(n)||n<min||n>max)fail(label);return n};
+// Normalize -0 to 0: piasters/quantities have one zero, so results deep-equal across -0/0 inputs.
+const safeInt=(n,label,min=0,max=Number.MAX_SAFE_INTEGER)=>{if(!Number.isSafeInteger(n)||n<min||n>max)fail(label);return n===0?0:n};
 const dateMs=value=>{if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))fail('invalid_date');const v=Date.parse(value+'T00:00:00Z');if(!Number.isFinite(v)||new Date(v).toISOString().slice(0,10)!==value)fail('invalid_date');return v};
 // Map lookup only: inherited names like 'constructor' or '__proto__' are not units.
 const unitFactors=new Map([['g',['g',1]],['kg',['g',1000]],['ml',['ml',1]],['l',['ml',1000]],['unit',['unit',1]]]);
@@ -23,12 +24,15 @@ export function normalizeQuantity(amount,unit){
  return {amount:safeInt(Math.round(quantity),'invalid_quantity',0,1_000_000_000),unit:canonical};
 }
 export function egpToPiasters(egp){if(typeof egp!=='number'||!Number.isFinite(egp)||egp<0)fail('invalid_money');const x=egp*100;if(Math.abs(x-Math.round(x))>1e-6)fail('fractional_piaster');return safeInt(Math.round(x),'invalid_money',0,100_000_000)}
-export function formatEgp(p){safeInt(p,'invalid_money');return (p/100).toFixed(2)}
+// Integer-string formatting: (p/100).toFixed(2) is off by a piaster for large safe integers.
+export function formatEgp(p){const s=String(safeInt(p,'invalid_money')).padStart(3,'0');return s.slice(0,-2)+'.'+s.slice(-2)}
 function idCheck(id){if(typeof id!=='string'||! /^[a-z][a-z0-9_-]{0,39}$/.test(id))fail('invalid_id');return id}
 function uniqueBy(items,label,max){if(!Array.isArray(items)||items.length>max)fail('invalid_'+label+'s');const m=new Map();for(const x of items){if(!isRecord(x))fail('invalid_'+label+'s');const k=idCheck(x.id);if(m.has(k))fail('duplicate_'+label+'_id');m.set(k,x)}return m}
-function strSet(values,label,max=30){if(!Array.isArray(values)||values.length>max||values.some(x=>typeof x!=='string'||!x.trim()))fail('invalid_'+label);return new Set(values.map(x=>x.trim().toLowerCase()))}
+// Index loop, not some/map: those skip holes in sparse arrays, which would fail open
+// (e.g. allergens:[,] read as "known, none") or smuggle undefined into the set.
+function strSet(values,label,max=30){if(!Array.isArray(values)||values.length>max)fail('invalid_'+label);const out=new Set();for(let i=0;i<values.length;i++){const x=values[i];if(typeof x!=='string'||!x.trim())fail('invalid_'+label);out.add(x.trim().toLowerCase())}return out}
 function quantity(entry,ingredient){
- const q=normalizeQuantity(entry.amount,entry.unit);if(q.unit!==ingredient.unit||q.amount<=0)fail('unit_mismatch');return q.amount;
+ const q=normalizeQuantity(entry.amount,entry.unit);if(q.unit!==ingredient.unit)fail('unit_mismatch');if(q.amount<=0)fail('invalid_quantity');return q.amount;
 }
 function validModel(input){
  if(!isRecord(input))fail('invalid_input');
@@ -39,9 +43,11 @@ function validModel(input){
  // Only an omitted field defaults; explicit null is malformed, never silently "no allergies".
  const allergy=strSet(opt(input.allergies,[]),'allergies'),dislike=strSet(opt(input.dislikes,[]),'dislikes'),equipment=strSet(opt(input.equipment,[]),'equipment');
  for(const i of ingredients.values()){if(!['g','ml','unit'].includes(i.unit))fail('invalid_ingredient_unit');if(i.allergens!==null)strSet(i.allergens,'ingredient_allergens')}
- if(!Array.isArray(input.slots)||input.slots.some(x=>!isRecord(x)))fail('invalid_slots');
+ // Bound and hole-check before mapping: Array.from materializes holes as undefined,
+ // where some/map would skip them and a sparse slot later crashed with a raw TypeError.
+ if(!Array.isArray(input.slots)||!input.slots.length||input.slots.length>6||Array.from(input.slots).some(x=>!isRecord(x)))fail('invalid_slots');
  const slots=input.slots.map(x=>({date:x.date,ts:dateMs(x.date),meal:x.meal})).sort((a,b)=>a.ts-b.ts||MEALS.indexOf(a.meal)-MEALS.indexOf(b.meal));
- if(!slots.length||slots.length>6||slots.some(x=>!MEALS.includes(x.meal)||x.ts<asOf||x.ts>asOf+6*DAY)||new Set(slots.map(x=>x.date+':'+x.meal)).size!==slots.length)fail('invalid_slots');
+ if(slots.some(x=>!MEALS.includes(x.meal)||x.ts<asOf||x.ts>asOf+6*DAY)||new Set(slots.map(x=>x.date+':'+x.meal)).size!==slots.length)fail('invalid_slots');
  const eligible=new Map(),exclusions=[];
  for(const r of recipes.values()){
   safeInt(r.servings,'invalid_servings',1,12);safeInt(opt(r.leftoverDays,0),'invalid_leftover_days',0,1);
@@ -171,10 +177,13 @@ export function solveMealBudget(input){
   const p=prepareNeed(m,choices);const priced=optimizeCarts(m,p.shopping,counter);
   const byIngredient=map=>[...map].sort(([a],[b])=>compareCodePoints(a,b)).map(([ingredient,amount])=>({ingredient,amount,unit:m.ingredients.get(ingredient).unit}));
   const details={plan:p.plan,pantryUsed:byIngredient(p.pantryUsed),shoppingNeeds:byIngredient(p.shopping),leftoverServings:p.leftoverServings};
-  if(priced.single){const c={...details,...priced.single};if(!bestSingle||rank(c,bestSingle)<0)bestSingle=c}
-  if(priced.split){const c={...details,...priced.split};if(!bestSplit||rank(c,bestSplit)<0)bestSplit=c}
+  // Each published candidate owns its nested objects: mutating best must not corrupt
+  // bestSingle/bestSplit/alternatives that happen to describe the same menu.
+  const snapshot=(pricedPart,extra={})=>({plan:details.plan.map(x=>({...x})),pantryUsed:details.pantryUsed.map(x=>({...x})),shoppingNeeds:details.shoppingNeeds.map(x=>({...x})),leftoverServings:details.leftoverServings,totalPiasters:pricedPart.totalPiasters,carts:pricedPart.carts.map(c=>({...c,lines:c.lines.map(l=>({...l}))})),...extra});
+  if(priced.single){const c=snapshot(priced.single);if(!bestSingle||rank(c,bestSingle)<0)bestSingle=c}
+  if(priced.split){const c=snapshot(priced.split);if(!bestSplit||rank(c,bestSplit)<0)bestSplit=c}
   const best=priced.single&&priced.split?(priced.single.totalPiasters<=priced.split.totalPiasters?priced.single:priced.split):priced.single||priced.split;
-  if(best)recordTop(top,{...details,...best,comparison:{singlePiasters:priced.single?.totalPiasters??null,twoStorePiasters:priced.split?.totalPiasters??null}});
+  if(best)recordTop(top,snapshot(best,{comparison:{singlePiasters:priced.single?.totalPiasters??null,twoStorePiasters:priced.split?.totalPiasters??null}}));
   else for(const [id,q] of p.shopping){
    if(![...m.catalog.values()].some(s=>offerLine(s,id,q)))missingIngredients.add(id);
    if(!m.catalog.size||[...m.catalog.values()].some(s=>!s.seen.has(id))||m.unavailable.some(x=>x.ingredient===id&&unknownOfferReasons.has(x.reason)))missingInputs=true;

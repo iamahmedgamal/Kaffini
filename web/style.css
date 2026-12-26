@@ -378,3 +378,163 @@ progress{height:.55rem;border:1px solid var(--control-line);border-radius:999px}
   a{color:#20251D;text-decoration:none}
   *{box-shadow:none!important;text-shadow:none!important}
 }
+
+/* Round 5 lane D: visual/CSS polish only. Identity unchanged (olive
+   #324B32 / cream #F9F2E3 / tomato #B94135), no new logo or colour.
+   Every pair added here is measured in test/css-round5.test.mjs:
+   text >= AA (4.5:1), control/focus boundaries >= 3:1, targets >= 48px. */
+
+/* Focus: the ring belongs on the whole 48px label target for tick rows,
+   not only on the small box inside it. The inner ring is only suppressed
+   where :has() is understood, so older engines keep the input ring. */
+@supports selector(:has(*)){
+  label.check:has(>input:focus-visible),
+  label.recipe-choice:has(>input:focus-visible),
+  label.pickup:has(>input:focus-visible){
+    outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+  label.check>input:focus-visible,
+  label.recipe-choice>input:focus-visible,
+  label.pickup>input:focus-visible{outline-color:transparent}
+}
+/* Tab strips: keep the ring inside the strip instead of overlapping the
+   neighbouring tab or the step count below it. */
+.wizard-progress button:focus-visible{outline-offset:-3px}
+/* A focused control is never flush against the viewport edge when the
+   browser scrolls it into view (sticky pending panel included). */
+:is(button,input,select,summary,a,[tabindex]){scroll-margin-block:1rem}
+/* Skip link also reveals on plain :focus (script focus, older engines),
+   and is a full target in both dimensions. */
+.skip-link{min-width:48px;text-decoration:none}
+.skip-link:focus{transform:none}
+a{text-underline-offset:.18em}
+
+/* Targets: width floor as well as the existing 48px height floor, and
+   tick boxes grow from 20px to 24px inside their 48px labels. */
+button,select{min-width:3rem}
+.check input,.recipe-choice input,.pickup input{width:1.5rem;height:1.5rem}
+.recipe-choice input{margin-block-start:.2rem}
+input[type=checkbox],input[type=radio]{accent-color:var(--green)}
+summary::marker{color:var(--green)}
+legend{max-width:100%;overflow-wrap:anywhere}
+.ledger-head{flex-wrap:wrap}
+.ledger-label{overflow-wrap:anywhere}
+/* Ledger facts supersede the round-4 floor: 7.5rem still scales with the
+   user font size, but two facts now fit side by side at 320px
+   (2x120px + gap inside the 264px card) instead of stacking one by one. */
+.ledger-facts{grid-template-columns:repeat(auto-fit,minmax(min(7.5rem,100%),1fr))}
+
+/* Dark/light parity for browser-painted bits: placeholder text is real
+   text (muted on input measures 6.17:1 light, 9.01:1 dark), autofill
+   must not repaint fields white in the dark theme, and the scrollbar
+   thumb keeps a >= 3:1 boundary against the page in both themes. */
+::placeholder{color:var(--muted);opacity:1}
+input,select{caret-color:var(--ink)}
+input:-webkit-autofill{-webkit-text-fill-color:var(--ink);
+  box-shadow:0 0 0 1000px var(--input) inset;caret-color:var(--ink)}
+html{scrollbar-color:var(--control-line) var(--cream)}
+/* The print header is unhidden by beforeprint; style it from theme
+   variables so it is never a white slab if it surfaces on screen in the
+   dark theme. The print palette below still forces it light on paper. */
+.print-header{background:var(--paper);color:var(--ink);border-color:var(--control-line)}
+
+/* Narrow: 22.5em catches 320-360px and large-text equivalents. Money
+   values wrap under their label at full width instead of being squeezed
+   into a 50% column; the lot remove button becomes a full-width target. */
+@media(max-width:22.5em){
+  .metric-row bdi{max-width:100%;margin-inline-start:auto}
+  .cart-title bdi{margin-inline-start:auto;overflow-wrap:anywhere}
+  .lot-row button{flex:1 1 100%;margin-inline-start:0}
+  .ledger-actions button,.shopping-actions button{flex:1 1 8rem}
+}
+/* 20em is exactly 320px at the default font size, and wider in px when
+   the user font is larger: stack the header actions, shrink card padding
+   in rem so it scales, and keep every target at 48px. */
+@media(max-width:20em){
+  header,main,footer{padding-inline:.75rem}
+  main{padding-block:1rem}
+  .header-actions .appearance-label,.header-actions button{flex:1 1 100%}
+  .wizard-progress button,.result-nav button{font-size:.82rem;padding-inline:.2rem}
+  .budget-ledger,.basket-receipt{padding:.85rem}
+  .budget-ledger .cost{font-size:2rem}
+  .shopping-total{font-size:1.8rem}
+  .slot-day .check{flex:1 1 5.5rem}
+  .check{padding-inline:.15rem}
+  fieldset,details{padding:.6rem}
+}
+
+/* Forced colours, complete block (extends round 4): every coloured text
+   role and every divider is handed to system colours explicitly, the
+   label focus ring uses Highlight, and picked rows keep their
+   line-through in CanvasText (done, not disabled). */
+@media(forced-colors:active){
+  body,header,main,footer,form,.panel,.budget-ledger,.basket-receipt,
+  .hint,.badge,.alternatives-ledger,.print-header{background:Canvas;color:CanvasText}
+  .brand-name,.lab-tag,.muted,small,.premium-meal .meal-label,
+  .shopping-total,.receipt-total strong,.picked-count,#catalog-count,
+  .recipe-ineligible,.cart-row.picked .cart-item-info strong,
+  .wizard-progress button,.result-nav button{color:CanvasText}
+  header,form section,.meal-row,.cart-row,.metric-row,.lot-row,
+  .pantry-receipt-row,.recipe-choice,.recipe-detail,.ledger-facts,
+  .wizard-progress,.result-nav,.basket-receipt .cart-title,
+  .shopping-head,.decision-note,.meal-ledger,.compare-ledger,
+  .pantry-ledger,.settings-ledger{border-color:CanvasText}
+  .receipt-total{border-top-color:CanvasText}
+  summary::marker{color:CanvasText}
+  a{color:LinkText}
+  .skip-link{background:Canvas;color:LinkText;border-color:ButtonText}
+  button{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}
+  input:not([type=checkbox]):not([type=radio]),select{background:Field;color:FieldText;border:1px solid ButtonText}
+  input[type=checkbox],input[type=radio]{accent-color:Highlight}
+  fieldset,details,.basket-receipt,.print-header{border:1px solid CanvasText}
+  .primary,.budget-ledger .ledger-primary,.budget-ledger.over .ledger-primary{
+    background:Highlight;color:HighlightText;border-color:Highlight}
+  .wizard-progress button.active,.result-nav button.active{
+    color:ButtonText;font-weight:700;border-bottom:3px solid Highlight}
+  .budget-ledger{border:2px solid CanvasText}
+  .budget-ledger.over,.budget-ledger.unavailable{border-inline-start:6px double CanvasText}
+  .hint{border:1px solid CanvasText;border-inline-start:4px solid CanvasText}
+  .hint.warning{border-inline-start:5px double CanvasText}
+  .badge{border:1px solid CanvasText}
+  .badge.warning{border-width:2px}
+  .ledger-label{border-color:CanvasText}
+  input[aria-invalid="true"],select[aria-invalid="true"]{border:3px solid CanvasText}
+  button:disabled,input:disabled,select:disabled,
+  .wizard-progress button:disabled,.recipe-choice:has(input:disabled){
+    color:GrayText;border-color:GrayText;opacity:1}
+  ::placeholder{color:GrayText}
+  progress{border:1px solid CanvasText;accent-color:Highlight}
+  ::selection{background:Highlight;color:HighlightText}
+  :focus-visible,main:focus-visible,#result:focus-visible,
+  .budget-ledger button:focus-visible,.result-nav button:focus-visible,
+  .wizard-progress button:focus-visible,
+  label.check:has(>input:focus-visible),
+  label.recipe-choice:has(>input:focus-visible),
+  label.pickup:has(>input:focus-visible){
+    outline:3px solid Highlight;outline-offset:2px}
+  .result-nav button:focus-visible,.wizard-progress button:focus-visible{outline-offset:-3px}
+}
+
+/* Reduced motion, complete guard (extends round 4 to view transitions).
+   No animation or transition is defined today; this keeps any future
+   motion, including the skip-link reveal, instant for these users. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+
+/* Print depth: a long receipt flows across pages (only rows and totals
+   stay intact, the tall receipt card itself must not), closed recipe
+   details expand on paper where supported, external links show their
+   address, and display type shrinks to receipt scale. The light palette
+   forcing lives in the round-3 print block. */
+@media print{
+  .basket-receipt{break-inside:auto}
+  .premium-meal,.plan-day .meal-row,.cart-title,.print-header{break-inside:avoid}
+  .shopping-head,.cart-title,.ledger-head{break-after:avoid}
+  details::details-content{content-visibility:visible}
+  .budget-ledger .cost{font-size:2rem}
+  .shopping-total{font-size:1.6rem}
+  .print-header{background:#FFFFFF;color:#20251D;border-color:#324B32}
+  a[href^="http"]::after{content:" (" attr(href) ")";overflow-wrap:anywhere}
+  progress{border-color:#324B32}
+}

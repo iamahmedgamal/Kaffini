@@ -21,15 +21,20 @@ over a bounded fictional fixture — or says honestly why it cannot
 deployed or launched. Current status and handoff notes live in
 [HANDOFF.md](HANDOFF.md).
 
-## Current state (round 4 complete on `muse/working`)
+## Current state (round 5 complete on `muse/working`)
 
-- `npm test`: **144/144 pass** (deterministic Node unit/invariant suite,
+- `npm test`: **228/228 pass** (144 at round 4 + 84 round-5 lane tests) (deterministic Node unit/invariant suite,
   no dependencies, no network).
 - Default fictional example: 180.00 EGP budget → **158.00 EGP fictional
   minimum**, 4/4 requested meals; a 1.00 EGP budget returns the same 4/4
   plan with an exact 157.00 EGP gap. Unknown prices return
   `no_priced_plan`, never fabricated zeros.
-- **Not proven:** fresh screenshots / print preview of the round-2/3/4 UI, and real service-worker install/offline lifecycle.
+- **Standalone demo repaired (round 5):** the tracked demo previously did
+  not parse (module private names collided in one script scope).
+  `scripts/build-demo.mjs` now scopes each module, lifts only its exports,
+  parse-checks before writing, and the tracked `meal-budget-demo.html`
+  was regenerated from source in round 5 (282,513 bytes).
+- **Not proven:** fresh screenshots / print preview of the round-2/3/4/5 UI, and real service-worker install/offline lifecycle.
   The authoring VM has no renderer (headless Chromium is policy-blocked,
   no Playwright), so visual proof is still owed from a real browser/device
   (see *Browser suites* below). `scripts/dom-snapshot.mjs` produces text
@@ -107,34 +112,80 @@ reconciliation and length caps, docs/DOM-snapshot evidence refresh.
   (`kaffini-appearance`) and language (`kaffini-lang`) persist in
   `localStorage`; planner choices live in ephemeral session memory — no
   account, no data transmission.
-- **Accessibility (round 3):** control borders ≥3:1 in both themes
+- **Accessibility (rounds 3–4):** control borders ≥3:1 in both themes
   (`--control-line`), visible focus rings including ledger buttons,
   validation sets `aria-invalid` and focuses the first invalid field,
   human dates in `aria-label`s, warning state readable without background
-  colour, `prefers-reduced-motion` respected.
+  colour, `prefers-reduced-motion` respected, skip link, 320px / 200%
+  type and forced-colors handling, ≥48px targets. These are static/code
+  checks plus earlier browser sampling — a fresh screenshot pass of the
+  current UI is still owed (see *Current state*), so they are not claimed
+  as device-proven.
+- **Budget scenarios (round 4, `src/budget-scenarios.mjs`):** what-if
+  ±% budget tiers and per-day allowance derived from the fictional
+  minimum, integer-piaster exact, every label carrying the fictional
+  disclaimer in AR and EN. Scenarios never change the entered budget or
+  the plan by themselves.
+- **PWA / offline shell (round 4):** `web/manifest.webmanifest` +
+  `web/sw.js` precache the app shell and `src/` modules same-origin when
+  served over http(s); registration is protocol-guarded and stripped from
+  the standalone file, so `file://` never registers a worker.
+  **Icons gate:** the manifest deliberately ships `"icons": []` — no icon
+  was invented. Until Ahmed approves real 192px and 512px icons (and
+  their artwork), browsers will not offer a proper install prompt; do
+  not claim "installable" before that gate. Real install/offline
+  lifecycle on a device is likewise unproven.
+
+## Privacy — what leaves the device (nothing, by design)
+
+- No account, no analytics, no network calls from the app: no `fetch`/XHR,
+  no external fonts, images or scripts. The only requests are the
+  same-origin static files themselves (plus, over http(s), the service
+  worker precaching that same shell for offline use).
+- **Only two `localStorage` keys persist:** `kaffini-appearance` (theme)
+  and `kaffini-lang` (language). Budget, household, meals, allergies,
+  dislikes and pantry lots live in ephemeral in-page memory and are gone
+  on reload; they are never transmitted or stored.
+- Sharing/printing is user-initiated only (copy, native share sheet, or
+  print), and the shared/printed text always carries the fictional-data
+  warning. Nothing is sent anywhere by the app itself.
+- `web/index.html` carries `noindex,nofollow`; this is an internal lab,
+  not a public site. If persistence of planner choices is ever wanted,
+  that is Ahmed's decision first (see *Decisions only Ahmed can make*).
 
 ## Run, test, build
 
 Prerequisites: Node 20+ (plain ESM, **zero dependencies** — nothing to
-install, nothing downloaded). The demo server additionally needs `python`
-on PATH (standard library only).
+install, nothing downloaded; `npm test` is `node --test test/*.test.mjs`,
+which needs a shell that expands the glob). The demo server additionally
+needs `python` on PATH (standard library only; on systems with only
+`python3`, run `python3 -m http.server 4290 --bind 127.0.0.1` instead).
+No build step is needed to run the demo from source.
 
 ```sh
-npm test                  # 77 deterministic tests (node --test test/*.test.mjs)
+npm test                  # deterministic tests (count in Current state) (node --test test/*.test.mjs)
 npm run demo              # loopback-only HTTP on 127.0.0.1:4290
                           # then open http://127.0.0.1:4290/web/
 npm run build:demo        # regenerate meal-budget-demo.html from web/ + src/
+node scripts/build-demo.mjs --check      # fail if the tracked demo has drifted
 node scripts/dom-snapshot.mjs            # text evidence to stdout
 node scripts/dom-snapshot.mjs out.txt    # …or to a file (do not commit it)
 ```
 
 - `meal-budget-demo.html` is the same demo as one self-contained offline
   file (no server, no internet). It is generated by
-  `scripts/build-demo.mjs` (modules concatenated in dependency order,
-  import/export syntax stripped, no bundler, no network) and is tracked in
-  git — **regenerate it with `npm run build:demo` after any `web/` or
-  `src/` change** so the single file cannot drift from source.
-- `scripts/dom-snapshot.mjs` prints deterministic **text** evidence: static
+  `scripts/build-demo.mjs` (modules in dependency order, each wrapped in
+  its own scope with only its exports lifted, import/export syntax
+  stripped, bundle parse-checked, no bundler, no network) and is tracked
+  in git — **regenerate it with `npm run build:demo` after any `web/` or
+  `src/` change**, and gate with `node scripts/build-demo.mjs --check`,
+  so the single file cannot silently drift or break again (see the
+  known-broken note in *Current state*).
+- `scripts/dom-snapshot.mjs` exits non-zero if any of its evidence checks
+  fail (missing i18n pair, Arabic leaking into EN or vice versa, duplicate
+  element ids, unexpected engine status, missing fictional disclaimer in
+  share/scenario text, non-deterministic solve), so a green exit is part
+  of the evidence. It prints deterministic **text** evidence: static
   DOM inventory, resolved AR/EN i18n strings with completeness checks, a
   static CSS scan (print/focus/theme rules as source text), computed
   engine states (within budget, over budget, no priced plan, no feasible
@@ -155,7 +206,7 @@ project downloads nothing for them: start `npm run demo`, set
 to a local Chromium, then e.g. `node test/browser.mjs`. Optional
 `QA_URL` (default `http://127.0.0.1:4290`) and `QA_OUTPUT` (default
 `evidence/`, untracked) override the target and screenshot directory.
-These suites passed at earlier checkpoints; the round-2/3 UI still owes a
+These suites passed at earlier checkpoints; the round-2/3/4/5 UI still owes a
 fresh screenshot pass (see *Current state*).
 
 ## Calculation contract
@@ -217,12 +268,13 @@ fresh screenshot pass (see *Current state*).
 | `src/catalog-data.mjs` | Generated mirror of `data/recipes.json` (offline) |
 | `src/share-list.mjs` / `src/share-plan.mjs` | Pure AR/EN share-text builders |
 | `src/cost-breakdown.mjs` | Derived per-person/per-meal splits |
-| `web/` | Wizard + result workspace (`index.html`, `app.mjs`, `style.css`) |
+| `src/budget-scenarios.mjs` | Fictional-labelled what-if budget tiers |
+| `web/` | Wizard + result workspace (`index.html`, `app.mjs`, `style.css`, `manifest.webmanifest`, `sw.js`) |
 | `data/recipes.json` | 32 original unpriced recipe drafts, 33 ingredients |
 | `data/synthetic-fixtures.json` | Synthetic fixture cases used by tests |
-| `scripts/build-demo.mjs` | Regenerates the standalone offline demo |
+| `scripts/build-demo.mjs` | Regenerates the standalone offline demo (`--check` = drift gate) |
 | `scripts/dom-snapshot.mjs` | Text evidence (NOT a screenshot) |
-| `test/*.test.mjs` | 77 deterministic tests run by `npm test` |
+| `test/*.test.mjs` | Deterministic tests run by `npm test` (count above) |
 | `test/*browser*.mjs` | Chromium/Playwright suites (manual, see above) |
 | `meal-budget-demo.html` | Generated standalone demo (tracked) |
 | `HANDOFF.md` | Branch status, proof state, next steps |
@@ -235,7 +287,7 @@ be substituted into real results at any step.
 1. **Visual proof gate:** fresh screenshot pass (AR/EN, 320/390/1440,
    light/dark, 130% type) of the current UI plus print preview, run where
    Chromium+Playwright exist; fix anything it shows. Until then the
-   round-2/3 visuals are unproven, whatever the text evidence says.
+   round-2/3/4 visuals are unproven, whatever the text evidence says.
 2. **Real data gate:** normalize actual Egyptian store catalogs only from
    authorized, verifiable SKU, pack size, currency/piaster amount,
    location, timestamp, expiry, inventory and order-minimum/delivery
@@ -267,6 +319,8 @@ be substituted into real results at any step.
 - Any domain, Android/mobile lane, or launch step.
 - Logo image / external font (none exists yet; none was invented) and any
   package/domain rename.
+- PWA icons: approved 192px + 512px artwork. Until then the manifest
+  keeps `"icons": []` and no install prompt is claimed.
 
 ## Approved brand notes
 
@@ -300,3 +354,9 @@ included; no unapproved package/domain rename.
   error codes, determinism, accessibility fixes, complete print receipt.
   77/77 tests, demo regenerated. Screenshots/print preview still unproven
   (no renderer on the authoring VM).
+- **Round 4** (`d3668b3`): budget scenarios, catalog grown to 32 recipes,
+  i18n grouping/plurals, deeper a11y, PWA manifest + offline service
+  worker (icons gate open, see above), validation hardening,
+  WhatsApp-friendly share text, docs/DOM-snapshot refresh. 144/144 tests.
+  Screenshots, print preview and real SW install/offline lifecycle still
+  unproven.

@@ -113,6 +113,24 @@ to keep this branch always up to date on GitHub with a clear status note.
    screenshots/print preview (no renderer on this VM; DOM snapshot is text
    evidence only, labelled as such).
 
+9. Round 5 (Ahmed: max workers, own improvements, push incrementally;
+   8 parallel lanes A–H integrated by coordinator, cross-reviewed):
+   engine property/fuzz tests + sparse-array fail-open, formatEgp piaster,
+   -0, zero-quantity code, candidate aliasing fixes; catalog draft/safety
+   marking locked verbatim, closed allergen/equipment/state vocabularies,
+   AR/EN name/step quality; catalog recipe search/filter (name/ingredient,
+   Arabic-normalised, never deselects/persists); CSS focus/320px/dark/
+   forced-colors/print polish within identity, contrasts measured AA;
+   share CSV export builders (disclaimer on every row + fictional
+   filenames, formula-injection sanitisation, caps); SW v3 allowlist-only
+   runtime cache, shared/export never cached, bilingual offline 503
+   (wording for Ahmed to approve); docs/evidence + build-demo module
+   scoping fixing tracked demo SyntaxError, demo regenerated 282,513
+   bytes; scenarios edge budgets/per-day schedules/headroom/savings
+   target + cost-breakdown detail. `npm test` **228/228**.
+   Still not proven: real screenshots/print preview/SW lifecycle
+   (no renderer/browser on this VM); CSV builders not yet wired into web UI.
+
 ## Remains / next steps (in order)
 1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new
    shopping actions + pending two-column layout; fix anything it shows.

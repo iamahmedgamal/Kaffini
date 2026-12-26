@@ -207,7 +207,7 @@ test('ingredient and recipe field types, enums and ranges are enforced',()=>{
 });
 test('huge catalogs are bounded and the issue list is capped deterministically',()=>{
  const manyIngredients=clone();
- manyIngredients.ingredients=Array.from({length:501},(_,i)=>({id:'ingredient_'+i,ar:'مكون '+i,en:'Ingredient '+i,unit:'g',allergens:[]}));
+ manyIngredients.ingredients=Array.from({length:501},(_,i)=>({id:'ingredient_'+i,ar:'مكون '+i,en:'Ingredient '+i,unit:'g',allergens:[],state:'dry',packageLabelRequired:false}));
  assert.throws(()=>validateCatalog(manyIngredients),e=>e.code==='catalog_invalid'&&e.issues.length===1&&e.issues[0].code==='catalog_too_large'&&e.issues[0].field==='ingredients');
  const manyRecipes=clone();
  manyRecipes.recipes=Array.from({length:501},(_,i)=>({...structuredClone(manyRecipes.recipes[0]),id:'recipe_'+i,ar:'وصفة '+i,en:'Recipe '+i}));
@@ -229,10 +229,10 @@ test('non-plain, inherited, accessor and sparse catalog data never counts as val
  assert.throws(()=>validateCatalog(throwing),e=>e.code==='catalog_invalid'&&e.issues.some(i=>i.code==='invalid_field'&&i.field==='ingredients'));
  const accessor=clone();Object.defineProperty(accessor.recipes[0],'servings',{enumerable:true,get(){return 2}});
  invalidField(accessor,'invalid_field','servings');
- // A polluted Object.prototype must not supply optional fields.
+ // A polluted Object.prototype must not supply required fields.
  const noPrice=clone();for(const r of noPrice.recipes)delete r.price;
- Object.prototype.price=999;
- try{assert.equal(validateCatalog(noPrice),true)}finally{delete Object.prototype.price}
+ Object.prototype.price=null;
+ try{invalidField(noPrice,'invalid_recipe','price')}finally{delete Object.prototype.price}
 });
 test('candidate preferences, selection, slots and base are bounded with stable codes',()=>{
  throwsCode(()=>catalogCandidates(CATALOG,{equipment:'stove'}),'invalid_catalog_preferences');

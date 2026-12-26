@@ -5,11 +5,20 @@
 // (registration in index.html is protocol-guarded, and the standalone
 // meal-budget-demo.html strips registration entirely at build time).
 //
-// VERSION RULE: bump VERSION on every change to a precached file. The new
-// worker precaches into a fresh cache and activate deletes the old
-// kaffini-shell-* caches, so a shell update lands atomically instead of
-// mixing a new index.html with stale modules.
-const VERSION = 'v2';
+// VERSION RULE: bump VERSION on every change to a precached file or to this
+// worker's caching rules. The new worker precaches into a fresh cache and
+// activate deletes the old kaffini-shell-* caches, so a shell update lands
+// atomically instead of mixing a new index.html with stale modules.
+// v3 also purges anything v2 runtime-cached outside the shell allowlist.
+//
+// RUNTIME-CACHE RULE: only the exact precached shell paths below, with no
+// query string, may ever be written to or served from the cache. Shared,
+// exported, downloaded, API, or otherwise non-shell URLs are never
+// intercepted and never cached; a shared link to index.html itself is
+// served (network-first, precached shell offline) but its query string is
+// never stored. src/share-list.mjs / src/share-plan.mjs are shell *code*
+// modules the page imports, not shared content.
+const VERSION = 'v3';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -32,30 +41,97 @@ const PRECACHE = [
   '../src/budget-scenarios.mjs',
 ];
 
+const INDEX_PATH = new URL('./index.html', self.location.href).pathname;
+const SCOPE_PATH = new URL('./', self.location.href).pathname;
+const SHELL_PATHS = new Set(
+  PRECACHE.map(entry => new URL(entry, self.location.href).pathname));
+
+// Cache keys are canonical origin+pathname: no query, no fragment, so a
+// shared/export parameter can never become part of a stored entry.
+const shellKey = pathname => self.location.origin + pathname;
+
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // cache:'reload' bypasses the HTTP cache so a version bump cannot
+    // precache a stale mix. addAll is all-or-nothing: if any shell file
+    // fails, install fails, skipWaiting is never reached, and the previous
+    // worker keeps serving its complete shell.
+    await cache.addAll(PRECACHE.map(entry =>
+      new Request(new URL(entry, self.location.href), {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys
-        .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
-        .map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    // Prune only our own old caches, never another app's on this origin.
+    // allSettled: one stuck deletion must not block activation forever;
+    // a leftover old cache is inert because fetch only ever matches
+    // inside the current CACHE, never a global cache match.
+    await Promise.allSettled(keys
+      .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-function cacheCopy(request, response) {
-  if (response && response.ok && response.type === 'basic') {
-    const copy = response.clone();
-    caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {});
+function offlineResponse() {
+  return new Response(
+    'كفّيني مش متاح من غير اتصال دلوقتي، والنسخة المحفوظة مش موجودة.\n' +
+    'Kaffini is offline and no saved shell is available yet.\n',
+    {status: 503,
+     headers: {'Content-Type': 'text/plain; charset=utf-8',
+               'Cache-Control': 'no-store'}});
+}
+
+async function matchShell(pathname) {
+  try {
+    const cache = await caches.open(CACHE);
+    return await cache.match(shellKey(pathname));
+  } catch {
+    return undefined;
   }
-  return response;
+}
+
+// Store a runtime copy only for an allowlisted shell path fetched without
+// a query string, and only for a plain same-origin 200 that the server did
+// not mark private/no-store/no-cache, attach as a download, vary, or set
+// cookies on. Anything else (shared/export/API/redirect/error) is returned
+// to the page untouched and never written to the cache.
+function storeShellCopy(request, url, response) {
+  const keyPath = url.pathname === SCOPE_PATH ? INDEX_PATH : url.pathname;
+  if (url.search || !SHELL_PATHS.has(keyPath)) return Promise.resolve();
+  if (!response || !response.ok || response.status !== 200 ||
+      response.type !== 'basic' || response.redirected) {
+    return Promise.resolve();
+  }
+  let finalPath;
+  try {
+    const finalUrl = new URL(response.url);
+    if (finalUrl.origin !== self.location.origin || finalUrl.search) {
+      return Promise.resolve();
+    }
+    finalPath = finalUrl.pathname === SCOPE_PATH
+      ? INDEX_PATH : finalUrl.pathname;
+  } catch {
+    return Promise.resolve();
+  }
+  if (finalPath !== keyPath) return Promise.resolve();
+  if (request.headers.get('authorization')) return Promise.resolve();
+  const cacheControl = (response.headers.get('cache-control') || '')
+    .toLowerCase();
+  if (/(^|,)\s*(no-store|no-cache|private)\b/.test(cacheControl) ||
+      response.headers.get('set-cookie') ||
+      response.headers.get('vary') ||
+      /attachment/i.test(response.headers.get('content-disposition') || '')) {
+    return Promise.resolve();
+  }
+  const copy = response.clone();
+  return caches.open(CACHE)
+    .then(cache => cache.put(shellKey(keyPath), copy))
+    .catch(() => {});
 }
 
 self.addEventListener('fetch', event => {
@@ -63,25 +139,56 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Range and explicit no-store requests (media, exports, one-off fetches)
+  // go straight to the network; the worker neither serves nor stores them.
+  if (request.headers.get('range') || request.cache === 'no-store') return;
 
   if (request.mode === 'navigate') {
-    // Network-first so a fresh index.html is picked up when online;
-    // offline, fall back to the precached shell.
-    event.respondWith(
-      fetch(request)
-        .then(response => cacheCopy(request, response))
-        .catch(() => caches.match(request, {ignoreSearch: true})
-          .then(hit => hit || caches.match('./index.html')))
-    );
+    // Only the shell page itself is handled. Navigations to any other
+    // path (shared/export/other pages) are left completely untouched, so
+    // the offline shell can never mask them.
+    if (url.pathname !== INDEX_PATH && url.pathname !== SCOPE_PATH) return;
+    // Network-first so a fresh index.html is picked up when online; an
+    // online error status is returned as-is (not masked, not cached).
+    // Offline, fall back to the precached shell in the current cache, or
+    // an explicit 503 if the shell was evicted — never undefined.
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        await storeShellCopy(request, url, response);
+        return response;
+      } catch {
+        return (await matchShell(INDEX_PATH)) || offlineResponse();
+      }
+    })());
+    return;
+  }
+
+  // Non-shell subresources and any query-string variant (shared/export/
+  // versioned URLs) are never intercepted: no ignoreSearch stale serving,
+  // no runtime caching outside the allowlist.
+  if (url.search || !SHELL_PATHS.has(url.pathname)) return;
+
+  if (request.cache === 'only-if-cached') {
+    event.respondWith(matchShell(url.pathname)
+      .then(hit => hit || offlineResponse()));
     return;
   }
 
   // Static shell assets: cache-first for speed/offline, revalidated in the
   // background so the next load is fresh even if VERSION was not bumped.
-  const network = fetch(request).then(response => cacheCopy(request, response));
+  // An explicit reload/no-cache request goes network-first instead.
+  const network = fetch(request).then(async response => {
+    await storeShellCopy(request, url, response);
+    return response;
+  });
   event.waitUntil(network.catch(() => {}));
-  event.respondWith(
-    caches.match(request, {ignoreSearch: true})
-      .then(hit => hit || network)
-  );
+  if (request.cache === 'reload' || request.cache === 'no-cache') {
+    event.respondWith(network.catch(async () =>
+      (await matchShell(url.pathname)) || offlineResponse()));
+    return;
+  }
+  event.respondWith((async () =>
+    (await matchShell(url.pathname)) ||
+    network.catch(() => offlineResponse()))());
 });

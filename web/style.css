@@ -460,6 +460,9 @@ html{scrollbar-color:var(--control-line) var(--cream)}
   .slot-day .check{flex:1 1 5.5rem}
   .check{padding-inline:.15rem}
   fieldset,details{padding:.6rem}
+  .catalog-tools{padding:.75rem}
+  .catalog-chips button{flex:1 1 8rem}
+  .recipe-choice{padding:.75rem}
 }
 
 /* Forced colours, complete block (extends round 4): every coloured text
@@ -498,6 +501,7 @@ html{scrollbar-color:var(--control-line) var(--cream)}
   .badge.warning{border-width:2px}
   .ledger-label{border-color:CanvasText}
   input[aria-invalid="true"],select[aria-invalid="true"]{border:3px solid CanvasText}
+  input[type=checkbox][aria-invalid="true"],input[type=radio][aria-invalid="true"]{outline:3px solid CanvasText;outline-offset:2px}
   button:disabled,input:disabled,select:disabled,
   .wizard-progress button:disabled,.recipe-choice:has(input:disabled){
     color:GrayText;border-color:GrayText;opacity:1}
@@ -512,6 +516,11 @@ html{scrollbar-color:var(--control-line) var(--cream)}
   label.pickup:has(>input:focus-visible){
     outline:3px solid Highlight;outline-offset:2px}
   .result-nav button:focus-visible,.wizard-progress button:focus-visible{outline-offset:-3px}
+  .catalog-tools,.catalog-empty,.recipe-choice{background:Canvas;color:CanvasText;border-color:CanvasText}
+  .catalog-tools #catalog-search-status{background:Canvas}
+  .recipe-meta,.catalog-empty strong{color:CanvasText}
+  #catalog-selected-only[aria-pressed="true"]{background:Highlight;color:HighlightText;border-color:Highlight}
+  .recipe-choice:has(>input:checked){border-inline-start:4px solid Highlight}
 }
 
 /* Reduced motion, complete guard (extends round 4 to view transitions).
@@ -537,4 +546,54 @@ html{scrollbar-color:var(--control-line) var(--cream)}
   .print-header{background:#FFFFFF;color:#20251D;border-color:#324B32}
   a[href^="http"]::after{content:" (" attr(href) ")";overflow-wrap:anywhere}
   progress{border-color:#324B32}
+}
+
+/* Round 6 lane D (a11y): an invalid checkbox/radio needs a visible cue
+   too -- the border rule for text inputs does not paint on native
+   checkboxes in every engine. Accent on paper/cream is >= 3:1 in both
+   themes (measured in test/a11y-i18n-round6.test.mjs); when the invalid
+   box itself is focused, the focus ring takes over so focus stays
+   distinguishable from the error state. */
+input[type=checkbox][aria-invalid="true"],input[type=radio][aria-invalid="true"]{
+  outline:3px solid var(--accent);outline-offset:2px}
+input[type=checkbox][aria-invalid="true"]:focus-visible,
+input[type=radio][aria-invalid="true"]:focus-visible{
+  outline:3px solid var(--focus);outline-offset:2px}
+/* Round 6 lane F: recipe browse/search polish. Identity unchanged
+   (olive #324B32 / cream #F9F2E3 / tomato #B94135 sparse); only existing
+   theme variables, no new colour, logo or font. Pairs measured in
+   test/catalog-browse-round6.test.mjs: text >= AA, boundaries >= 3:1,
+   every control >= 48px. */
+/* Search + meal filter + chips read as one tool card above the list. */
+.catalog-tools{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin-block:12px}
+.catalog-tools label:first-child{margin-block-start:0}
+.catalog-tools #catalog-search-help{margin-block:6px 0}
+.catalog-tools #catalog-search-status{background:var(--paper);margin-block-end:0}
+.catalog-chips{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:12px}
+.catalog-chips button{border-radius:999px;min-height:48px;padding-inline:18px;background:var(--paper)}
+#catalog-selected-only[aria-pressed="true"]{background:var(--action-bg);color:var(--action-ink);border-color:var(--action-bg)}
+#catalog-count{font-size:.95rem;margin-block-end:2px}
+/* Recipes are calm cards; the picked ones carry the olive edge + soft
+   fill (state is also the tick itself, never colour alone). The 3px
+   inline-start border exists in both states so rows never shift. */
+#catalog-rows{display:grid;gap:8px;margin-block-start:12px}
+.recipe-choice{background:var(--paper);border:1px solid var(--line);border-inline-start:3px solid var(--line);border-radius:12px;padding:12px}
+.recipe-choice:hover{border-color:var(--control-line)}
+.recipe-choice:has(>input:checked){background:var(--soft);border-color:var(--green);border-inline-start-color:var(--green)}
+.recipe-copy strong{font-size:1rem;font-weight:650;line-height:1.45}
+.recipe-meta{color:var(--green);font-weight:650}
+.recipe-ingredients{margin-block-start:2px}
+/* Empty result: a quiet dashed card where the rows were, not a blank gap. */
+.catalog-empty{border:1.5px dashed var(--control-line);border-radius:12px;background:var(--paper);padding:1.4rem 1rem;text-align:center;margin-block-start:12px}
+.catalog-empty strong{display:block;font-size:1.05rem;color:var(--green)}
+.catalog-empty p{margin:6px auto 0;max-width:42ch}
+@media print{.catalog-tools,.catalog-empty{display:none!important}}
+/* Round 6 lane E print: the tick checkboxes are controls and stay off
+   paper, but the tick state itself is list content (the shared text
+   carries ☑/☐), so print it as a marker. Remaining-only rows are
+   already forced back by the round-3 print rule and by beforeprint
+   lifting the filter; this only labels each row's state. */
+@media print{
+  .cart-row .cart-item-info strong::before{content:"☐ "}
+  .cart-row.picked .cart-item-info strong::before{content:"☑ "}
 }

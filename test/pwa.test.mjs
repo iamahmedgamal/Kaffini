@@ -84,7 +84,8 @@ test('index.html links the manifest and registers the worker only over http(s)',
 test('service worker is syntactically valid and version-caches the shell', () => {
   new vm.Script(sw); // syntax only here; behaviour is simulated below
   // v3 (round 5): purges anything v2 runtime-cached outside the allowlist.
-  assert.match(sw, /const VERSION = 'v3';/);
+  // v4 (round 6 lane A): CSV download buttons changed precached web/app.mjs.
+  assert.match(sw, /const VERSION = 'v4';/);
   assert.match(sw, /'kaffini-shell-' \+ VERSION/);
   assert.match(sw, /cache\.addAll\(PRECACHE\.map\(/);
   assert.match(sw, /cache: 'reload'/,
@@ -248,7 +249,7 @@ function loadWorker({fetchImpl, seed = {}, failDelete = null} = {}) {
 loadWorker.failAddAll = false;
 
 const shellSeed = () => ({
-  'kaffini-shell-v3': {[INDEX]: fakeResponse(INDEX),
+  'kaffini-shell-v4': {[INDEX]: fakeResponse(INDEX),
                        [ORIGIN + '/web/app.mjs']:
                          fakeResponse(ORIGIN + '/web/app.mjs')},
 });
@@ -279,13 +280,14 @@ test('simulated activate prunes only old kaffini caches, then claims', async () 
   const w = loadWorker({
     fetchImpl: async () => { throw new Error('unused'); },
     seed: {'kaffini-shell-v1': {}, 'kaffini-shell-v2': {},
-           'kaffini-shell-v3': {}, 'other-app-cache': {}},
+           'kaffini-shell-v3': {}, 'kaffini-shell-v4': {},
+           'other-app-cache': {}},
     failDelete: 'kaffini-shell-v1',
   });
   await w.lifecycle('activate'); // stuck v1 deletion must not block claim
   assert.deepEqual(w.calls.deleted.sort(),
-    ['kaffini-shell-v1', 'kaffini-shell-v2']);
-  assert.ok(w.stores.has('kaffini-shell-v3'), 'current cache kept');
+    ['kaffini-shell-v1', 'kaffini-shell-v2', 'kaffini-shell-v3']);
+  assert.ok(w.stores.has('kaffini-shell-v4'), 'current cache kept');
   assert.ok(w.stores.has('other-app-cache'), "another app's cache kept");
   assert.equal(w.calls.claim, 1);
 });
@@ -306,13 +308,13 @@ test('simulated navigation: shared query served, never cached; offline shell fal
   const offline = loadWorker({
     fetchImpl: async () => { throw new Error('offline'); },
     seed: {...shellSeed(),
-           'kaffini-shell-v2': {[INDEX]: fakeResponse('stale-v2')}}});
+           'kaffini-shell-v3': {[INDEX]: fakeResponse('stale-v3')}}});
   const nav = offline.fetchEvent(INDEX + '?shared=secret-plan',
                                  {mode: 'navigate'});
   assert.equal((await nav.response).url, INDEX,
     'offline shared link gets the current precached shell');
   assert.equal(offline.calls.globalMatch, 0,
-    'stale v2/global cache is never consulted');
+    'stale v3/global cache is never consulted');
 
   const evicted = loadWorker({
     fetchImpl: async () => { throw new Error('offline'); }, seed: {}});

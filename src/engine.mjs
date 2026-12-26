@@ -8,6 +8,60 @@ const DAY=86_400_000;
 const fail=code=>{const error=new TypeError(code);error.code=code;throw error};
 const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const opt=(value,fallback)=>value===undefined?fallback:value;
+// Plain-data snapshots only, read exactly once through descriptors: inherited or
+// polluted-prototype values never supply a field (a missing allergens list must
+// not become "known, none"), accessors are rejected without invoking them (a
+// getter must not return ['milk'] for validation and [] for the allergy check,
+// or leftoverDays 0 then 99), and unknown fields are malformed, never silently
+// ignored (a typo'd `allergy:` field must not drop the declared allergies).
+// Ingredient/recipe allowlists include the catalog's descriptive fields, which
+// the engine ignores but applyCatalogScope legitimately passes through.
+const INPUT_FIELDS=new Set(['asOf','maxPriceAgeDays','people','budgetPiasters','equipment','allergies','dislikes','allowTwoStores','ingredients','recipes','slots','pantry','stores']);
+const INGREDIENT_FIELDS=new Set(['id','ar','en','unit','allergens','state','packageLabelRequired']);
+const RECIPE_FIELDS=new Set(['id','ar','en','meals','equipment','servings','cookMinutesEstimate','waterMl','items','steps','recipeRole','knownAllergens','unknownAllergenIngredientIds','checkActualLabels','crossContactUnknown','containsFava','nutrition','nutritionStatus','price','priceStatus','leftoverDays','leftoverPolicy','provenance']);
+const ITEM_FIELDS=new Set(['ingredient','amount','unit']);
+const SLOT_FIELDS=new Set(['date','meal']);
+const PANTRY_FIELDS=new Set(['ingredient','amount','unit','expiresOn']);
+const STORE_FIELDS=new Set(['id','minimumPiasters','deliveryPiasters','offers']);
+const OFFER_FIELDS=new Set(['ingredient','packAmount','unit','pricePiasters','stockPacks','observedOn','validThrough']);
+function snapshot(value,fields,code){
+ if(!isRecord(value))fail(code);
+ // Plain object only (class/Date/Map instances are malformed), checked by
+ // prototype-chain shape rather than identity so a plain object cloned in
+ // another realm (structuredClone across a vm/bundle boundary) still counts.
+ const prototype=Object.getPrototypeOf(value);
+ if(prototype!==null&&Object.getPrototypeOf(prototype)!==null)fail(code);
+ const out=Object.create(null);
+ for(const key of Reflect.ownKeys(value)){
+  if(typeof key!=='string'||!fields.has(key))fail(code);
+  const descriptor=Object.getOwnPropertyDescriptor(value,key);
+  if(!descriptor||!('value' in descriptor)||!descriptor.enumerable)fail(code);
+  out[key]=descriptor.value;
+ }
+ return out;
+}
+// Dense own-data arrays only: holes (even with a polluted Array/Object
+// prototype filling them), accessor elements and extra own keys are malformed.
+function dense(values,code,max){
+ if(!Array.isArray(values)||values.length>max)fail(code);
+ const out=new Array(values.length);let seen=0;
+ for(const key of Reflect.ownKeys(values)){
+  if(key==='length')continue;
+  if(typeof key!=='string'||!/^(0|[1-9]\d*)$/.test(key)||Number(key)>=values.length)fail(code);
+  const descriptor=Object.getOwnPropertyDescriptor(values,key);
+  if(!descriptor||!('value' in descriptor)||!descriptor.enumerable)fail(code);
+  out[Number(key)]=descriptor.value;seen++;
+ }
+ if(seen!==values.length)fail(code);
+ return out;
+}
+// One token form for allergies/equipment/dislikes/meals/allergens, so a
+// declaration cannot miss its match through case, fullwidth letters, combining
+// marks, zero-width/bidi characters, or space/hyphen vs underscore spelling
+// ('tree nuts', 'ｍｉｌｋ', 'milk\u200b' all mean the catalog token).
+const token=value=>value.normalize('NFKD')
+ .replace(/[\u0300-\u036f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'')
+ .trim().toLowerCase().replace(/[\s-]+/g,'_');
 // Locale-independent ordering: compare Unicode code points, never localeCompare (host/ICU dependent).
 const compareCodePoints=(a,b)=>{const x=[...a],y=[...b];for(let i=0;i<Math.min(x.length,y.length);i++){const d=x[i].codePointAt(0)-y[i].codePointAt(0);if(d)return d}return x.length-y.length};
 const compareSequences=(a,b)=>{for(let i=0;i<Math.min(a.length,b.length);i++){const d=compareCodePoints(a[i],b[i]);if(d)return d}return a.length-b.length};
@@ -27,57 +81,62 @@ export function egpToPiasters(egp){if(typeof egp!=='number'||!Number.isFinite(eg
 // Integer-string formatting: (p/100).toFixed(2) is off by a piaster for large safe integers.
 export function formatEgp(p){const s=String(safeInt(p,'invalid_money')).padStart(3,'0');return s.slice(0,-2)+'.'+s.slice(-2)}
 function idCheck(id){if(typeof id!=='string'||! /^[a-z][a-z0-9_-]{0,39}$/.test(id))fail('invalid_id');return id}
-function uniqueBy(items,label,max){if(!Array.isArray(items)||items.length>max)fail('invalid_'+label+'s');const m=new Map();for(const x of items){if(!isRecord(x))fail('invalid_'+label+'s');const k=idCheck(x.id);if(m.has(k))fail('duplicate_'+label+'_id');m.set(k,x)}return m}
-// Index loop, not some/map: those skip holes in sparse arrays, which would fail open
-// (e.g. allergens:[,] read as "known, none") or smuggle undefined into the set.
-function strSet(values,label,max=30){if(!Array.isArray(values)||values.length>max)fail('invalid_'+label);const out=new Set();for(let i=0;i<values.length;i++){const x=values[i];if(typeof x!=='string'||!x.trim())fail('invalid_'+label);out.add(x.trim().toLowerCase())}return out}
+function uniqueBy(items,label,max,fields){const list=dense(items,'invalid_'+label+'s',max);const m=new Map();for(const raw of list){const x=snapshot(raw,fields,'invalid_'+label+'s');const k=idCheck(x.id);if(m.has(k))fail('duplicate_'+label+'_id');m.set(k,x)}return m}
+// Dense-checked, bounded, duplicate-free token set: some/map would skip holes
+// in sparse arrays and fail open (allergens:[,] read as "known, none"), and a
+// repeated token after normalization is malformed data, as in the catalog.
+function strSet(values,label,max=30){const list=dense(values,'invalid_'+label,max);const out=new Set();for(const x of list){if(typeof x!=='string'||x.length>64)fail('invalid_'+label);const t=token(x);if(!t||/[\u0000-\u001f\u007f]/.test(t)||out.has(t))fail('invalid_'+label);out.add(t)}return out}
 function quantity(entry,ingredient){
  const q=normalizeQuantity(entry.amount,entry.unit);if(q.unit!==ingredient.unit)fail('unit_mismatch');if(q.amount<=0)fail('invalid_quantity');return q.amount;
 }
-function validModel(input){
- if(!isRecord(input))fail('invalid_input');
+function validModel(rawInput){
+ const input=snapshot(rawInput,INPUT_FIELDS,'invalid_input');
  if(input.allowTwoStores!==undefined&&typeof input.allowTwoStores!=='boolean')fail('invalid_allow_two_stores');
  const asOf=dateMs(input.asOf),maxAge=safeInt(opt(input.maxPriceAgeDays,3),'invalid_max_age',0,30);
  const people=safeInt(input.people,'invalid_people',1,12),budget=safeInt(input.budgetPiasters,'invalid_budget',0,100_000_000);
- const ingredients=uniqueBy(input.ingredients,'ingredient',40),recipes=uniqueBy(input.recipes,'recipe',12),stores=uniqueBy(input.stores,'store',5);
+ const rawIngredients=uniqueBy(input.ingredients,'ingredient',40,INGREDIENT_FIELDS),recipes=uniqueBy(input.recipes,'recipe',12,RECIPE_FIELDS),stores=uniqueBy(input.stores,'store',5,STORE_FIELDS);
  // Only an omitted field defaults; explicit null is malformed, never silently "no allergies".
  const allergy=strSet(opt(input.allergies,[]),'allergies'),dislike=strSet(opt(input.dislikes,[]),'dislikes'),equipment=strSet(opt(input.equipment,[]),'equipment');
- for(const i of ingredients.values()){if(!['g','ml','unit'].includes(i.unit))fail('invalid_ingredient_unit');if(i.allergens!==null)strSet(i.allergens,'ingredient_allergens')}
- // Bound and hole-check before mapping: Array.from materializes holes as undefined,
- // where some/map would skip them and a sparse slot later crashed with a raw TypeError.
- if(!Array.isArray(input.slots)||!input.slots.length||input.slots.length>6||Array.from(input.slots).some(x=>!isRecord(x)))fail('invalid_slots');
- const slots=input.slots.map(x=>({date:x.date,ts:dateMs(x.date),meal:x.meal})).sort((a,b)=>a.ts-b.ts||MEALS.indexOf(a.meal)-MEALS.indexOf(b.meal));
+ // Internal ingredients carry only validated primitives: the normalized
+ // allergen set computed here is the one the allergy check below uses.
+ const ingredients=new Map();
+ for(const i of rawIngredients.values()){
+  if(!['g','ml','unit'].includes(i.unit))fail('invalid_ingredient_unit');
+  ingredients.set(i.id,{id:i.id,unit:i.unit,allergens:i.allergens===null?null:strSet(i.allergens,'ingredient_allergens')});
+ }
+ const slotList=dense(input.slots,'invalid_slots',6);
+ if(!slotList.length)fail('invalid_slots');
+ const slots=slotList.map(raw=>{const x=snapshot(raw,SLOT_FIELDS,'invalid_slots');return {date:x.date,ts:dateMs(x.date),meal:x.meal}}).sort((a,b)=>a.ts-b.ts||MEALS.indexOf(a.meal)-MEALS.indexOf(b.meal));
  if(slots.some(x=>!MEALS.includes(x.meal)||x.ts<asOf||x.ts>asOf+6*DAY)||new Set(slots.map(x=>x.date+':'+x.meal)).size!==slots.length)fail('invalid_slots');
  const eligible=new Map(),exclusions=[];
  for(const r of recipes.values()){
-  safeInt(r.servings,'invalid_servings',1,12);safeInt(opt(r.leftoverDays,0),'invalid_leftover_days',0,1);
+  const servings=safeInt(r.servings,'invalid_servings',1,12),leftoverDays=safeInt(opt(r.leftoverDays,0),'invalid_leftover_days',0,1);
   const needs=strSet(opt(r.equipment,[]),'recipe_equipment'),meals=strSet(r.meals,'recipe_meals');
-  if([...meals].some(m=>!MEALS.includes(m))||!Array.isArray(r.items)||!r.items.length||r.items.length>15)fail('invalid_recipe');
+  if([...meals].some(m=>!MEALS.includes(m)))fail('invalid_recipe');
+  const itemList=dense(r.items,'invalid_recipe',15);
+  if(!itemList.length)fail('invalid_recipe');
   const items=new Map();let blocked='';
-  for(const item of r.items){if(!isRecord(item))fail('invalid_recipe_item');const i=ingredients.get(item.ingredient);if(!i)fail('unknown_recipe_ingredient');if(items.has(i.id))fail('duplicate_recipe_ingredient');items.set(i.id,quantity(item,i));
+  for(const rawItem of itemList){const item=snapshot(rawItem,ITEM_FIELDS,'invalid_recipe_item');const i=ingredients.get(item.ingredient);if(!i)fail('unknown_recipe_ingredient');if(items.has(i.id))fail('duplicate_recipe_ingredient');items.set(i.id,quantity(item,i));
    if(dislike.has(i.id))blocked=blocked||'dislike';
-   if(allergy.size){if(i.allergens===null)blocked=blocked||'unknown_allergen';else if(i.allergens.some(a=>allergy.has(a.toLowerCase().trim())))blocked=blocked||'allergen'}
+   if(allergy.size){if(i.allergens===null)blocked=blocked||'unknown_allergen';else if([...i.allergens].some(a=>allergy.has(a)))blocked=blocked||'allergen'}
   }
   if([...needs].some(x=>!equipment.has(x)))blocked=blocked||'equipment';
-  if(blocked)exclusions.push({recipe:r.id,reason:blocked});else eligible.set(r.id,{...r,meals,items});
+  if(blocked)exclusions.push({recipe:r.id,reason:blocked});else eligible.set(r.id,{id:r.id,servings,leftoverDays,meals,items});
  }
  const pantryInput=opt(input.pantry,[]);
- if(!Array.isArray(pantryInput))fail('invalid_pantry');
+ if(Array.isArray(pantryInput)&&pantryInput.length>60)fail('too_many_pantry_lots');
  const pantry=[];
- for(const x of pantryInput){
-  if(!isRecord(x))fail('invalid_pantry_lot');
-  if(pantry.length>=60)fail('too_many_pantry_lots');
+ for(const rawLot of dense(pantryInput,'invalid_pantry',60)){
+  const x=snapshot(rawLot,PANTRY_FIELDS,'invalid_pantry_lot');
   const i=ingredients.get(x.ingredient);if(!i)fail('unknown_pantry_ingredient');const expires=dateMs(x.expiresOn);
   pantry.push({ingredient:i.id,amount:quantity(x,i),expiresOn:x.expiresOn,expires});
  }
  const catalog=new Map(),unavailable=[];
  for(const store of stores.values()){
   safeInt(store.minimumPiasters,'invalid_minimum',0,100_000_000);safeInt(store.deliveryPiasters,'invalid_delivery',0,100_000_000);
-  const offersInput=opt(store.offers,[]);
-  if(!Array.isArray(offersInput))fail('invalid_store_offers');
   const offers=new Map(), seen=new Set();
-  for(const x of offersInput){
-   if(!isRecord(x))fail('invalid_store_offer');
+  for(const rawOffer of dense(opt(store.offers,[]),'invalid_store_offers',100)){
+   const x=snapshot(rawOffer,OFFER_FIELDS,'invalid_store_offer');
    const i=ingredients.get(x.ingredient);if(!i)fail('unknown_offer_ingredient');
    if(seen.has(i.id))fail('duplicate_store_offer');seen.add(i.id);
    if(x.packAmount==null||x.unit==null||x.pricePiasters==null||!x.observedOn||!x.validThrough){unavailable.push({store:store.id,ingredient:i.id,reason:'incomplete_offer'});continue}
@@ -97,7 +156,7 @@ function validModel(input){
  }
  exclusions.sort((a,b)=>compareCodePoints(a.recipe,b.recipe));
  unavailable.sort((a,b)=>compareCodePoints(a.store,b.store)||compareCodePoints(a.ingredient,b.ingredient)||compareCodePoints(a.reason,b.reason));
- return {asOf,maxAge,people,budget,ingredients,eligible,slots,pantry,catalog,exclusions,unavailable,equipment,allowTwoStores:input.allowTwoStores===true};
+ return {asOf,asOfText:input.asOf,maxAge,people,budget,ingredients,eligible,slots,pantry,catalog,exclusions,unavailable,equipment,allowTwoStores:input.allowTwoStores===true};
 }
 const add=(m,k,n)=>m.set(k,(m.get(k)||0)+n);
 function prepareNeed(model,choices){
@@ -162,9 +221,12 @@ function optimizeCarts(model,shopping,counter){
 const rank=(a,b)=>a.totalPiasters-b.totalPiasters||compareSequences(a.plan.map(x=>x.recipe),b.plan.map(x=>x.recipe))||a.carts.length-b.carts.length||compareSequences(a.carts.map(c=>c.store),b.carts.map(c=>c.store));
 function recordTop(list,c){list.push(c);list.sort(rank);if(list.length>3)list.pop()}
 export function solveMealBudget(input){
- const m=validModel(input),bySlot=m.slots.map(s=>[...m.eligible.values()].filter(r=>r.meals.has(s.meal)).sort((a,b)=>compareCodePoints(a.id,b.id)));
+ // A throwing proxy trap is malformed input with one stable code, never a
+ // caller-visible arbitrary exception; our own stable codes pass through.
+ let m;try{m=validModel(input)}catch(error){if(error&&error.code===error.message&&/^[a-z][a-z0-9_]*$/.test(error.code))throw error;fail('invalid_input')}
+ const bySlot=m.slots.map(s=>[...m.eligible.values()].filter(r=>r.meals.has(s.meal)).sort((a,b)=>compareCodePoints(a.id,b.id)));
  const diagnostics={excludedRecipes:m.exclusions,unavailableOffers:m.unavailable,missingSlots:m.slots.filter((_,i)=>!bySlot[i].length).map(({date,meal})=>({date,meal})),missingIngredients:[],missingInputs:false,evaluatedMenus:0,splitNodes:0,searchComplete:true};
- const base={asOf:input.asOf,budgetPiasters:m.budget,people:m.people,requestedSlots:m.slots.map(({date,meal})=>({date,meal})),diagnostics,syntheticOnly:true};
+ const base={asOf:m.asOfText,budgetPiasters:m.budget,people:m.people,requestedSlots:m.slots.map(({date,meal})=>({date,meal})),diagnostics,syntheticOnly:true};
  // One result shape for every status: unknown amounts are null, never absent or a misleading 0.
  const finish=(status,classification,best,bestSingle,bestSplit,alternatives,minimumFeasiblePiasters,budgetGapPiasters,guidance)=>({...base,status,classification,best,bestSingle,bestSplit,alternatives,minimumFeasiblePiasters,budgetGapPiasters,guidance});
  if(diagnostics.missingSlots.length)return finish('no_feasible_menu','infeasible',null,null,null,[],null,null,['change_equipment_or_meal_scope','never_relax_allergy']);

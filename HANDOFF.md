@@ -131,6 +131,36 @@ to keep this branch always up to date on GitHub with a clear status note.
    Still not proven: real screenshots/print preview/SW lifecycle
    (no renderer/browser on this VM); CSV builders not yet wired into web UI.
 
+10. Round 6 (Ahmed: max workers, own improvements, push incrementally;
+    6 parallel lanes A–F integrated by coordinator in 4 commits,
+    cross-reviewed; lane E first worker errored on restart drain, retry
+    lane completed): A CSV export wired into UI — plan + shopping
+    download buttons, fictional-labelled AR/EN, single UTF-8 BOM,
+    errors surfaced, SW v3→v4; B planner flows — Enter advances/adds
+    instead of dead-ending, pantry draft/expired-lot guards, per-field
+    validation, Arabic-Indic digit parser, no-feasible exits; C engine/
+    catalog fail-open hardening — plain-data snapshots (getters/prototype
+    pollution/unknown fields/sparse arrays rejected with stable codes),
+    allergen token normalisation, candidate cloning; D a11y/i18n —
+    lang-toggle voice, localized meta/title, real RTL offline fallback
+    document, tab focus, progress aria-valuetext, invalid-checkbox cue,
+    search digit/Persian folds, zero dead dict keys; E share/print —
+    fictional print header hoisted to every result tab, beforeprint opens
+    details + restores after, tick state prints, fictional share titles,
+    manifest icons still deliberately [] (no mark invented); F catalog
+    browse — tools card, «المختارة بس» chip with count (session-only,
+    never deselects), honest empty state, hidden-selected count, live
+    meal counts, ingredient previews, calm recipe cards in identity.
+    Coordinator merges: labels() union (D + F meal counts + B pantry
+    status), recipe row (F preview + B draft baseline), share titles
+    (A CSV buttons + E fictional titles), D test updated for preview in
+    aria-describedby. Demo regenerated once per integration commit,
+    final 310,569 bytes, zero serviceWorker refs. `npm test`
+    **283/283**; dom-snapshot CHECKS PASSED (text evidence, not a
+    screenshot). Still not proven: real screenshots, real-browser CSV
+    download/Excel rendering, print preview, SW lifecycle (no
+    browser/renderer on this VM).
+
 ## Remains / next steps (in order)
 1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new
    shopping actions + pending two-column layout; fix anything it shows.

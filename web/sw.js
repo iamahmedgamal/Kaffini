@@ -10,6 +10,7 @@
 // activate deletes the old kaffini-shell-* caches, so a shell update lands
 // atomically instead of mixing a new index.html with stale modules.
 // v3 also purges anything v2 runtime-cached outside the shell allowlist.
+// v4: CSV download buttons wired into web/app.mjs (round 6 lane A).
 //
 // RUNTIME-CACHE RULE: only the exact precached shell paths below, with no
 // query string, may ever be written to or served from the cache. Shared,
@@ -18,7 +19,7 @@
 // served (network-first, precached shell offline) but its query string is
 // never stored. src/share-list.mjs / src/share-plan.mjs are shell *code*
 // modules the page imports, not shared content.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -78,11 +79,21 @@ self.addEventListener('activate', event => {
 });
 
 function offlineResponse() {
+  // A real document, not bare text: Arabic-first lang/dir/title for
+  // assistive tech, with the English line tagged as English LTR.
+  // (VERSION bump is the integrator's, with the precached-file changes.)
   return new Response(
-    'كفّيني مش متاح من غير اتصال دلوقتي، والنسخة المحفوظة مش موجودة.\n' +
-    'Kaffini is offline and no saved shell is available yet.\n',
+    '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="color-scheme" content="light dark">' +
+    '<title>كفّيني · مش متاح من غير اتصال</title></head>' +
+    '<body style="font-family:system-ui,sans-serif;background:#F9F2E3;color:#20251D;padding:24px">' +
+    '<h1>كفّيني مش متاح من غير اتصال دلوقتي</h1>' +
+    '<p>النسخة المحفوظة مش موجودة على الجهاز ده لسه. جرّب تاني لما الاتصال يرجع.</p>' +
+    '<p lang="en" dir="ltr">Kaffini is offline and no saved shell is available yet. ' +
+    'Try again when the connection returns.</p></body></html>\n',
     {status: 503,
-     headers: {'Content-Type': 'text/plain; charset=utf-8',
+     headers: {'Content-Type': 'text/html; charset=utf-8',
                'Cache-Control': 'no-store'}});
 }
 

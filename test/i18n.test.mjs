@@ -24,7 +24,9 @@ test('no phrase()/dictionary pair mixes Arabic into English or Latin words into 
   assert.ok(pairs.length > 100);
   for (const [, ar, en] of pairs) {
     assert.doesNotMatch(en, arabic, `Arabic leaked into EN string: ${en}`);
-    assert.doesNotMatch(ar, /[A-Za-z]{3,}/, `Latin word leaked into AR string: ${ar}`);
+    // CSV is a file-format name, kept Latin in Arabic labels (round 6).
+    assert.doesNotMatch(ar.replace(/\bCSV\b/g, ''), /[A-Za-z]{3,}/,
+      `Latin word leaked into AR string: ${ar}`);
   }
 });
 
@@ -43,7 +45,10 @@ test('numbers and money are locale-formatted with grouping; dates carry the year
   assert.match(app, /\$\('budget'\)\.value=formatEgp\(/);
   // Shared/copied text gets the localized date, not a raw ISO date.
   assert.equal((app.match(/asOf:formatDay\(r\.asOf\)/g) || []).length, 2);
-  assert.doesNotMatch(app, /asOf:r\.asOf/);
+  // CSV export (round 6) is the deliberate exception: the two builders get
+  // the raw ISO date so the download filename and fixture-date basis stay
+  // machine-readable. Exactly those two call sites, no more.
+  assert.equal((app.match(/asOf:r\.asOf/g) || []).length, 2);
 });
 
 test('counted nouns carry Arabic dual/few/many and English one/other forms', () => {

@@ -21,9 +21,9 @@ over a bounded fictional fixture — or says honestly why it cannot
 deployed or launched. Current status and handoff notes live in
 [HANDOFF.md](HANDOFF.md).
 
-## Current state (round 5 complete on `muse/working`)
+## Current state (round 6 complete on `muse/working`)
 
-- `npm test`: **228/228 pass** (144 at round 4 + 84 round-5 lane tests) (deterministic Node unit/invariant suite,
+- `npm test`: **283/283 pass** (228 at round 5 + 55 round-6 lane tests) (deterministic Node unit/invariant suite,
   no dependencies, no network).
 - Default fictional example: 180.00 EGP budget → **158.00 EGP fictional
   minimum**, 4/4 requested meals; a 1.00 EGP budget returns the same 4/4

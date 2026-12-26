@@ -27,7 +27,10 @@ const RECIPE_FIELDS=new Set(['id','ar','en','meals','equipment','servings','cook
 const ITEM_FIELDS=new Set(['ingredient','amount','unit']);
 const POLICY_FIELDS=new Set(['quantity','servings','water','leftovers','price','nutrition','allergens','fava']);
 const SOURCE_FIELDS=new Set(['allergens','g6pd','leftovers','reheat','rice','poultry']);
-const isRecord=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return false;const p=Object.getPrototypeOf(v);return p===Object.prototype||p===null};
+// Plain object only, by prototype-chain shape rather than identity so a
+// plain object cloned in another realm (structuredClone across a vm/bundle
+// boundary) still counts; class/Date/Map instances never do.
+const isRecord=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return false;const p=Object.getPrototypeOf(v);return p===null||Object.getPrototypeOf(p)===null};
 const isId=v=>typeof v==='string'&&v.length<=40&&ID.test(v)&&!FORBIDDEN.has(v);
 const isIntIn=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const isText=(v,max)=>typeof v==='string'&&v.length>0&&v.length<=max&&v.trim()===v&&!UNSAFE_TEXT.test(v);
@@ -64,15 +67,52 @@ function snapshot(value,fields,id,add){
 }
 const arrayShapeOk=(value,id,field,add)=>{
  if(!Array.isArray(value))return false;
- // Extra own keys on an array are hidden data, not catalog entries.
+ // Extra own keys on an array are hidden data, not catalog entries. Holes and
+ // accessor elements are malformed too: every/some skip holes, so a sparse
+ // allergens/meals/equipment list used to validate as if complete, and an
+ // accessor element could return one entry for validation and another later.
+ let seen=0;
  for(const key of Reflect.ownKeys(value)){
   if(key==='length')continue;
-  if(typeof key==='string'&&FORBIDDEN.has(key))add({code:'forbidden_key',id,field:key});
-  else if(typeof key!=='string'||!/^(0|[1-9]\d*)$/.test(key)||Number(key)>=value.length)add({code:'unknown_field',id,field});
+  if(typeof key==='string'&&FORBIDDEN.has(key)){add({code:'forbidden_key',id,field:key});continue}
+  if(typeof key!=='string'||!/^(0|[1-9]\d*)$/.test(key)||Number(key)>=value.length){add({code:'unknown_field',id,field});continue}
+  const descriptor=Object.getOwnPropertyDescriptor(value,key);
+  if(!descriptor||!('value' in descriptor)||!descriptor.enumerable)add({code:'invalid_field',id,field});
+  else seen++;
  }
+ if(seen!==value.length)add({code:'invalid_field',id,field});
  return true;
 };
-const idListOk=(value,max)=>Array.isArray(value)&&value.length<=max&&value.every(isId)&&new Set(value).size===value.length;
+// Dense own-data array (no holes, accessor elements or extra keys), as a copy
+// read exactly once; null when malformed. Used for every list the adapter
+// accepts from a caller, not just the catalog document itself.
+const denseList=(value,max)=>{
+ if(!Array.isArray(value)||value.length>max)return null;
+ const out=new Array(value.length);let seen=0;
+ for(const key of Reflect.ownKeys(value)){
+  if(key==='length')continue;
+  if(typeof key!=='string'||!/^(0|[1-9]\d*)$/.test(key)||Number(key)>=value.length)return null;
+  const descriptor=Object.getOwnPropertyDescriptor(value,key);
+  if(!descriptor||!('value' in descriptor)||!descriptor.enumerable)return null;
+  out[Number(key)]=descriptor.value;seen++;
+ }
+ return seen===value.length?out:null;
+};
+// Elements via descriptors only (undefined for holes/accessors, which
+// arrayShapeOk has already reported): validation itself never invokes a getter.
+const descriptorList=value=>{
+ if(!Array.isArray(value))return [];
+ const out=new Array(value.length);
+ for(let i=0;i<value.length;i++){
+  const descriptor=Object.getOwnPropertyDescriptor(value,i);
+  out[i]=descriptor&&'value' in descriptor&&descriptor.enumerable?descriptor.value:undefined;
+ }
+ return out;
+};
+const idListOk=(value,max)=>{
+ const list=denseList(value,max);
+ return list!==null&&list.every(isId)&&new Set(list).size===list.length;
+};
 /**
  * Structural catalog validation, run before any candidate/scope work.
  * Duplicate ingredient/recipe/item ids and duplicate Arabic/English names
@@ -125,7 +165,7 @@ function validate(catalog,add){
   add({code:'invalid_catalog',id:null,field:'schemaVersion'});
  if(top.dataMode!==CATALOG_DATA_MODE)
   add({code:'invalid_catalog',id:null,field:'dataMode'});
- if(!(Array.isArray(top.language)&&top.language.length===2&&top.language.includes('ar')&&top.language.includes('en')))
+ if(!(denseList(top.language,2)?.length===2&&top.language.includes('ar')&&top.language.includes('en')))
   add({code:'invalid_catalog',id:null,field:'language'});
  if(top.ingredients.length===0)add({code:'invalid_catalog',id:null,field:'ingredients'});
  if(top.recipes.length===0)add({code:'invalid_catalog',id:null,field:'recipes'});
@@ -143,7 +183,7 @@ function validate(catalog,add){
  if(ingredientsTooLarge)add({code:'catalog_too_large',id:null,field:'ingredients'});
  if(recipesTooLarge)add({code:'catalog_too_large',id:null,field:'recipes'});
  const ingredients=new Map(),ingredientNames={ar:new Map(),en:new Map()};
- if(!ingredientsTooLarge)for(const raw of top.ingredients){
+ if(!ingredientsTooLarge)for(const raw of descriptorList(top.ingredients)){
   const ingredient=snapshot(raw,INGREDIENT_FIELDS,isId(raw?.id)?raw.id:null,add);
   if(!ingredient||!isId(ingredient.id)){add({code:'invalid_ingredient_id',id:typeof raw?.id==='string'&&raw.id.length<=40?raw.id:null});continue}
   const duplicateIngredient=ingredients.has(ingredient.id);
@@ -169,7 +209,7 @@ function validate(catalog,add){
    add({code:'invalid_ingredient',id:ingredient.id,field:'packageLabelRequired'});
  }
  const recipeIds=new Set(),recipeNames={ar:new Map(),en:new Map()};
- if(!recipesTooLarge)for(const raw of top.recipes){
+ if(!recipesTooLarge)for(const raw of descriptorList(top.recipes)){
   const recipe=snapshot(raw,RECIPE_FIELDS,isId(raw?.id)?raw.id:null,add);
   if(!recipe||!isId(recipe.id)){add({code:'invalid_recipe_id',id:typeof raw?.id==='string'&&raw.id.length<=40?raw.id:null});continue}
   const duplicateRecipe=recipeIds.has(recipe.id);
@@ -183,7 +223,7 @@ function validate(catalog,add){
   }
   if(!isIntIn(recipe.servings,1,12))add({code:'invalid_servings',id:recipe.id});
   if(!ROLES.has(recipe.recipeRole))add({code:'invalid_recipe',id:recipe.id,field:'recipeRole'});
-  if(!Array.isArray(recipe.meals)||recipe.meals.length===0||recipe.meals.length>3||recipe.meals.some(m=>!MEALS.has(m))||new Set(recipe.meals).size!==recipe.meals.length)
+  if(!denseList(recipe.meals,3)||recipe.meals.length===0||recipe.meals.some(m=>!MEALS.has(m))||new Set(recipe.meals).size!==recipe.meals.length)
    add({code:'invalid_recipe',id:recipe.id,field:'meals'});
   if(!(idListOk(recipe.equipment,16)&&recipe.equipment.every(x=>EQUIPMENT.has(x))))
    add({code:'invalid_recipe',id:recipe.id,field:'equipment'});
@@ -205,7 +245,7 @@ function validate(catalog,add){
   {
    const steps=snapshot(recipe.steps,new Set(['ar','en']),recipe.id,add);
    const stepOk=(s,lang)=>isText(s,MAX_STEP)&&(lang==='ar'?/\p{Script=Arabic}/u.test(s):/[A-Za-z]/.test(s));
-   const stepsOk=steps&&['ar','en'].every(lang=>Array.isArray(steps[lang])&&steps[lang].length>=1&&steps[lang].length<=50&&steps[lang].every(s=>stepOk(s,lang)))&&steps.ar.length===steps.en.length;
+   const stepsOk=steps&&['ar','en'].every(lang=>denseList(steps[lang],50)&&steps[lang].length>=1&&steps[lang].every(s=>stepOk(s,lang)))&&steps.ar.length===steps.en.length;
    if(!stepsOk)add({code:'invalid_recipe',id:recipe.id,field:'steps'});
   }
   if(!idListOk(recipe.knownAllergens,32))add({code:'invalid_recipe',id:recipe.id,field:'knownAllergens'});
@@ -215,7 +255,7 @@ function validate(catalog,add){
    add({code:'invalid_items',id:recipe.id});continue;
   }
   const seenItems=new Set();let allKnown=!ingredientsTooLarge;const items=[];
-  for(const rawItem of recipe.items){
+  for(const rawItem of descriptorList(recipe.items)){
    const item=snapshot(rawItem,ITEM_FIELDS,recipe.id,add);
    if(!item){add({code:'invalid_item',id:recipe.id});allKnown=false;continue}
    items.push(item);
@@ -250,14 +290,32 @@ function validate(catalog,add){
   }
  }
 }
+// Same token form as the engine, so a declared allergy/equipment/dislike
+// cannot miss its catalog match through case, fullwidth letters, combining
+// marks, zero-width/bidi characters, or space/hyphen vs underscore spelling.
+const token=value=>value.normalize('NFKD')
+ .replace(/[\u0300-\u036f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'')
+ .trim().toLowerCase().replace(/[\s-]+/g,'_');
 function preferenceSet(preferences,field){
- const value=preferences[field];
- if(value===undefined)return new Set();
- if(!Array.isArray(value)||value.length>100||value.some(x=>typeof x!=='string'||x.trim()===''||x.trim().length>40||UNSAFE_TEXT.test(x)))
-  fail('invalid_catalog_preferences');
- return new Set(value.map(x=>x.trim().toLowerCase()));
+ // Own enumerable data only: an inherited/polluted-prototype value never
+ // supplies equipment or allergies, and an accessor is never invoked.
+ const descriptor=Object.getOwnPropertyDescriptor(preferences,field);
+ if(!descriptor)return new Set();
+ if(!('value' in descriptor)||!descriptor.enumerable)fail('invalid_catalog_preferences');
+ if(descriptor.value===undefined)return new Set();
+ // Dense-checked: some/map skip holes, so allergies:[,] used to read as
+ // "no allergies declared" and fail open.
+ const list=denseList(descriptor.value,100);
+ if(!list||list.some(x=>typeof x!=='string'||x.length>40))fail('invalid_catalog_preferences');
+ const out=new Set();
+ for(const x of list){
+  const t=token(x);
+  if(!t||t.length>40||UNSAFE_TEXT.test(t))fail('invalid_catalog_preferences');
+  out.add(t);
+ }
+ return out;
 }
-export function catalogCandidates(catalog,preferences={}){
+function catalogCandidatesImpl(catalog,preferences={}){
  validateCatalog(catalog);
  if(!isRecord(preferences)||Reflect.ownKeys(preferences).some(k=>typeof k!=='string'||!['equipment','allergies','dislikes'].includes(k)))
   fail('invalid_catalog_preferences');
@@ -278,7 +336,10 @@ export function catalogCandidates(catalog,preferences={}){
   if(disliked.length)reasons.push('disliked_ingredient');
   if(known.length)reasons.push('declared_allergen');
   if(unknown.length)reasons.push('unknown_allergen');
-  return {recipe:r,eligible:reasons.length===0,reasons:[...new Set(reasons)],missingEquipment,disliked,known,unknown};
+  // Each candidate owns its recipe copy: mutating it must not corrupt the
+  // shared catalog for the next caller. Validation above has already proven
+  // every field/element is own plain data, so the clone invokes no getter.
+  return {recipe:structuredClone(r),eligible:reasons.length===0,reasons:[...new Set(reasons)],missingEquipment,disliked,known,unknown};
  });
 }
 const isDate=v=>{
@@ -286,12 +347,21 @@ const isDate=v=>{
  const ms=Date.parse(v+'T00:00:00Z');
  return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===v;
 };
-export function catalogScope(catalog,selectedIds,preferences,slots){
- if(!Array.isArray(selectedIds)||selectedIds.length>1000||selectedIds.some(id=>typeof id!=='string'||id.length>40||UNSAFE_TEXT.test(id)))
+function catalogScopeImpl(catalog,rawSelectedIds,preferences,rawSlots){
+ // Dense own-data snapshots, read once: a sparse selection/slot list used to
+ // slip past some/filter (slots:[,] reported ok with no slot covered), and an
+ // accessor date/meal could change between validation and the uncovered list.
+ const selectedIds=denseList(rawSelectedIds,1000);
+ if(!selectedIds||selectedIds.some(id=>typeof id!=='string'||id.length>40||UNSAFE_TEXT.test(id)))
   fail('invalid_catalog_selection');
- if(!Array.isArray(slots)||slots.length>100||slots.some(s=>!isRecord(s)||Reflect.ownKeys(s).some(k=>k!=='date'&&k!=='meal')||!isDate(s.date)||!MEALS.has(s.meal)))
-  fail('invalid_catalog_slots');
- const candidates=catalogCandidates(catalog,preferences),map=new Map(candidates.map(c=>[c.recipe.id,c]));
+ const slotList=denseList(rawSlots,100);
+ if(!slotList)fail('invalid_catalog_slots');
+ const slots=slotList.map(s=>{
+  const snap=snapshot(s,new Set(['date','meal']),null,()=>{});
+  if(!snap||Object.keys(snap).length!==2||Reflect.ownKeys(s).length!==2||!isDate(snap.date)||!MEALS.has(snap.meal))fail('invalid_catalog_slots');
+  return {date:snap.date,meal:snap.meal};
+ });
+ const candidates=catalogCandidatesImpl(catalog,preferences),map=new Map(candidates.map(c=>[c.recipe.id,c]));
  const invalid=[],seen=new Set();
  for(const id of selectedIds){
   if(seen.has(id)){invalid.push({id,reason:'duplicate_selection'});continue}seen.add(id);
@@ -304,11 +374,42 @@ export function catalogScope(catalog,selectedIds,preferences,slots){
  eligibleCount:candidates.filter(c=>c.eligible).length,candidates,selected,invalid,uncovered,
  ok:selectedIds.length>0&&selectedIds.length<=MAX_CANDIDATES&&!invalid.length&&slots.length>0&&!uncovered.length};
 }
-export function applyCatalogScope(base,catalog,selectedIds){
- if(!isRecord(base))fail('invalid_catalog_base');
- const report=catalogScope(catalog,selectedIds,{equipment:base.equipment,allergies:base.allergies,dislikes:base.dislikes},base.slots);
+const BASE_FIELDS=new Set(['asOf','maxPriceAgeDays','people','budgetPiasters','equipment','allergies','dislikes','allowTwoStores','ingredients','recipes','slots','pantry','stores']);
+function applyCatalogScopeImpl(base,catalog,rawSelectedIds){
+ // Snapshot the base once, known fields only: a getter must not declare no
+ // allergies for the scope check and ['sesame'] for the model (or the reverse),
+ // and an unknown/typo'd field must not ride into the engine model.
+ const snap=snapshot(base,BASE_FIELDS,null,()=>{});
+ if(!snap||Object.keys(snap).length!==Reflect.ownKeys(base).length)fail('invalid_catalog_base');
+ const selectedIds=denseList(rawSelectedIds,1000);
+ if(!selectedIds)fail('invalid_catalog_selection');
+ const report=catalogScopeImpl(catalog,selectedIds,{equipment:snap.equipment,allergies:snap.allergies,dislikes:snap.dislikes},snap.slots);
  if(!report.ok){const error=new Error('catalog_scope_invalid');error.code='catalog_scope_invalid';error.report=report;throw error}
  // Preserve all user constraints, never replace missing expanded-catalog pricing with initial fixture offers.
  // All catalog ingredients (canonical, exact source); only explicitly selected <=12 main recipes.
- return {model:{...base,ingredients:structuredClone(catalog.ingredients),recipes:report.selected.map(c=>structuredClone(c.recipe)),stores:[],allowTwoStores:false},scope:{selectedIds:[...selectedIds],count:report.count,mainCount:report.mainCount,lightCount:report.lightCount,priceMode:'unpriced_catalog',dataMode:catalog.dataMode}};
+ // Constraint arrays are cloned from the same snapshot the scope check used,
+ // so later mutation of the caller's base cannot rewrite the model.
+ let pantry;try{pantry=structuredClone(snap.pantry)}catch{fail('invalid_catalog_base')}
+ const model={asOf:snap.asOf,maxPriceAgeDays:snap.maxPriceAgeDays,people:snap.people,budgetPiasters:snap.budgetPiasters,
+  equipment:structuredClone(snap.equipment),allergies:structuredClone(snap.allergies),dislikes:structuredClone(snap.dislikes),
+  slots:structuredClone(snap.slots),pantry,
+  ingredients:structuredClone(catalog.ingredients),recipes:report.selected.map(c=>structuredClone(c.recipe)),stores:[],allowTwoStores:false};
+ return {model,scope:{selectedIds:[...selectedIds],count:report.count,mainCount:report.mainCount,lightCount:report.lightCount,priceMode:'unpriced_catalog',dataMode:catalog.dataMode}};
+}
+
+// A throwing proxy trap in caller-supplied preferences/selection/slots/base
+// is malformed input with one stable code, never a raw arbitrary exception;
+// catalog_invalid and catalog_scope_invalid (with its report) pass through.
+const stable=(fn,code)=>{try{return fn()}catch(error){
+ if(error&&(error.code===error.message||error.code==='catalog_invalid'))throw error;
+ fail(code);
+}};
+export function catalogCandidates(catalog,preferences={}){
+ return stable(()=>catalogCandidatesImpl(catalog,preferences),'invalid_catalog_preferences');
+}
+export function catalogScope(catalog,selectedIds,preferences,slots){
+ return stable(()=>catalogScopeImpl(catalog,selectedIds,preferences,slots),'invalid_catalog_scope');
+}
+export function applyCatalogScope(base,catalog,selectedIds){
+ return stable(()=>applyCatalogScopeImpl(base,catalog,selectedIds),'invalid_catalog_base');
 }

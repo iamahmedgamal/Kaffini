@@ -62,6 +62,27 @@ to keep this branch always up to date on GitHub with a clear status note.
   `test/premium-browser.mjs` where Chromium+Playwright exist before calling
   the visuals verified.
 
+8. Round 4 (Ahmed: max workers divided, own improvements, push
+   incrementally, nothing local-only; 8 parallel lanes A–H integrated by
+   coordinator): budget scenarios (`src/budget-scenarios.mjs`, wired into
+   ledger as details panel, fictional-labelled AR/EN); +8 draft recipes
+   (32 total, 31 mains/1 light, 33 ingredients, existing ingredients only,
+   not kitchen-validated); i18n money grouping, Intl plurals/ListFormat,
+   year in dates, localized share dates, no slug fallbacks; a11y skip
+   link, wizard-step markup fix, 320px/200% em breakpoint, ≥48px targets,
+   forced-colors + prefers-contrast, print tightening; PWA manifest +
+   versioned offline SW (icons intentionally empty — no logo invented,
+   install prompt needs Ahmed-approved icons; SW lifecycle unproven, no
+   browser); catalog/fixtures validation hardening (allowlists, forbidden
+   keys, duplicate-name normalization, size bounds, frozen fixtures);
+   share text WhatsApp formatting, tick progress, reconciliation equations
+   only when true, sanitization + 3500-char caps; README/dom-snapshot
+   evidence refresh. Coordinator wiring: counts 23→31 mains everywhere,
+   scenarios in build-demo + SW precache (cache v2), demo regenerated
+   (209,247 bytes, zero serviceWorker refs). `npm test` **144/144**.
+   Still not proven: real screenshots/print preview/SW lifecycle (no
+   renderer/browser on this VM).
+
 7. Round 3 (Ahmed approved running/editing/testing Kaffini on Muse's cloud
    VM despite the execution-risk scan, and ordered incremental pushes so
    nothing lives only locally; 6 parallel lanes: engine, catalog, web
@@ -107,3 +128,4 @@ to keep this branch always up to date on GitHub with a clear status note.
 - Merge `muse/working` (or the premium branch) into `main`, and when.
 - Whether planner choices may persist on-device, and the privacy wording.
 - Any real store/data source, domain, or launch step.
+- PWA icon (192px + 512px) approval for install prompt; none invented.

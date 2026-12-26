@@ -1,12 +1,68 @@
 /** Bounded explicit adapter. Never silently truncate a catalog or mix original store prices into expanded recipes. */
 export const MAX_CANDIDATES=12;
-const set=v=>new Set((v??[]).map(x=>String(x).trim().toLowerCase()));
-const isId=v=>typeof v==='string'&&v.trim()!==''&&v.trim()===v;
+export const MAX_CATALOG_INGREDIENTS=500;
+export const MAX_CATALOG_RECIPES=500;
+export const MAX_RECIPE_ITEMS=50;
+const MAX_ISSUES=100,MAX_NAME=120,MAX_STEP=500,MAX_TEXT=500,MAX_AMOUNT=1_000_000;
+const UNITS=new Set(['g','ml','unit']),MEALS=new Set(['breakfast','lunch','dinner']),ROLES=new Set(['main','light']);
+const FORBIDDEN=new Set(['__proto__','constructor','prototype']);
+const ID=/^[a-z][a-z0-9_-]{0,39}$/;
+const UNSAFE_TEXT=/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+const TOP_FIELDS=new Set(['schemaVersion','dataMode','language','ingredients','recipes','policy','sources']);
+const INGREDIENT_FIELDS=new Set(['id','ar','en','unit','allergens','state','packageLabelRequired']);
+const RECIPE_FIELDS=new Set(['id','ar','en','meals','equipment','servings','cookMinutesEstimate','waterMl','items','steps','recipeRole','knownAllergens','unknownAllergenIngredientIds','checkActualLabels','crossContactUnknown','containsFava','nutrition','nutritionStatus','price','priceStatus','leftoverDays','leftoverPolicy','provenance']);
+const ITEM_FIELDS=new Set(['ingredient','amount','unit']);
+const POLICY_FIELDS=new Set(['quantity','servings','water','leftovers','price','nutrition','allergens','fava']);
+const SOURCE_FIELDS=new Set(['allergens','g6pd','leftovers','reheat','rice','poultry']);
+const isRecord=v=>{if(!v||typeof v!=='object'||Array.isArray(v))return false;const p=Object.getPrototypeOf(v);return p===Object.prototype||p===null};
+const isId=v=>typeof v==='string'&&v.length<=40&&ID.test(v)&&!FORBIDDEN.has(v);
+const isIntIn=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+const isText=(v,max)=>typeof v==='string'&&v.length>0&&v.length<=max&&v.trim()===v&&!UNSAFE_TEXT.test(v);
+const isName=(v,lang)=>isText(v,MAX_NAME)&&(lang==='ar'?/\p{Script=Arabic}/u.test(v):/[A-Za-z]/.test(v));
+// Duplicate-name key: case/whitespace/diacritic/tatweel variants of one name are one name.
+const nameKey=v=>v.normalize('NFKC').replace(/[\u0640\u064b-\u0652\u0670]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
 const sameList=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
+const fail=code=>{const error=new TypeError(code);error.code=code;throw error};
+/**
+ * Own enumerable data properties only, as a plain snapshot. Inherited values
+ * (including a polluted Object.prototype), accessors, symbol keys and
+ * non-enumerable fields never count as catalog data; they are reported.
+ * Returns null for a non-record. Unknown/forbidden keys are reported here so
+ * no caller ever recurses into, spreads, or merges an unvetted object.
+ */
+function snapshot(value,fields,id,add){
+ if(!isRecord(value))return null;
+ const out=Object.create(null); // reads below must not see a polluted Object.prototype either
+ for(const key of Reflect.ownKeys(value)){
+  if(typeof key!=='string'){add({code:'unknown_field',id,field:'symbol'});continue}
+  if(FORBIDDEN.has(key)){add({code:'forbidden_key',id,field:key});continue}
+  if(!fields.has(key)){add({code:'unknown_field',id,field:key});continue}
+  const descriptor=Object.getOwnPropertyDescriptor(value,key);
+  if(!descriptor||!('value' in descriptor)||!descriptor.enumerable){add({code:'invalid_field',id,field:key});continue}
+  out[key]=descriptor.value;
+ }
+ return out;
+}
+const arrayShapeOk=(value,id,field,add)=>{
+ if(!Array.isArray(value))return false;
+ // Extra own keys on an array are hidden data, not catalog entries.
+ for(const key of Reflect.ownKeys(value)){
+  if(key==='length')continue;
+  if(typeof key==='string'&&FORBIDDEN.has(key))add({code:'forbidden_key',id,field:key});
+  else if(typeof key!=='string'||!/^(0|[1-9]\d*)$/.test(key)||Number(key)>=value.length)add({code:'unknown_field',id,field});
+ }
+ return true;
+};
+const idListOk=(value,max)=>Array.isArray(value)&&value.length<=max&&value.every(isId)&&new Set(value).size===value.length;
 /**
  * Structural catalog validation, run before any candidate/scope work.
- * Duplicate ingredient/recipe/item ids are an error, never last-wins.
- * Servings must be a positive integer and every item amount a finite number > 0.
+ * Duplicate ingredient/recipe/item ids and duplicate Arabic/English names
+ * (after normalization) are an error, never last-wins. Unknown fields and
+ * prototype-pollution keys are rejected at every level; collection, string
+ * and numeric ranges are bounded so a hostile or corrupt catalog cannot
+ * exhaust memory or produce an unbounded issue list (capped, with an
+ * 'issues_truncated' marker). Servings must be an integer in the engine's
+ * 1..12 range and every item amount a finite number in (0, 1e6].
  * Derived allergen fields are cross-checked against the ingredients actually used:
  * knownAllergens = sorted unique union of declared allergens,
  * unknownAllergenIngredientIds = items whose ingredient allergens are null (item order),
@@ -18,53 +74,16 @@ const sameList=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((x,i)=>x===
  * issue, and .issues listing every issue in deterministic input order.
  */
 export function validateCatalog(catalog){
- const issues=[];
- if(!catalog||typeof catalog!=='object'||!Array.isArray(catalog.ingredients)||!Array.isArray(catalog.recipes))
-  issues.push({code:'invalid_catalog',id:null});
- else{
-  const ingredients=new Map();
-  for(const ingredient of catalog.ingredients){
-   if(!ingredient||typeof ingredient!=='object'||!isId(ingredient.id)){issues.push({code:'invalid_ingredient_id',id:ingredient?.id??null});continue}
-   if(ingredients.has(ingredient.id))issues.push({code:'duplicate_ingredient_id',id:ingredient.id});
-   else ingredients.set(ingredient.id,ingredient);
-   const allergens=ingredient.allergens;
-   if(allergens!==null&&(!Array.isArray(allergens)||allergens.some(a=>!isId(a)||a!==a.trim().toLowerCase())||new Set(allergens).size!==allergens.length))
-    issues.push({code:'invalid_allergens',id:ingredient.id});
-  }
-  const recipeIds=new Set();
-  for(const recipe of catalog.recipes){
-   if(!recipe||typeof recipe!=='object'||!isId(recipe.id)){issues.push({code:'invalid_recipe_id',id:recipe?.id??null});continue}
-   if(recipeIds.has(recipe.id))issues.push({code:'duplicate_recipe_id',id:recipe.id});
-   else recipeIds.add(recipe.id);
-   if(!Number.isInteger(recipe.servings)||recipe.servings<=0)issues.push({code:'invalid_servings',id:recipe.id});
-   for(const field of ['equipment','meals'])if(!Array.isArray(recipe[field]))issues.push({code:'invalid_recipe',id:recipe.id,field});
-   if(!Array.isArray(recipe.items)||recipe.items.length===0){issues.push({code:'invalid_items',id:recipe.id});continue}
-   const seenItems=new Set();let allKnown=true;
-   for(const item of recipe.items){
-    const ingredientId=item?.ingredient;
-    if(seenItems.has(ingredientId))issues.push({code:'duplicate_recipe_item',id:recipe.id,ingredient:ingredientId??null});
-    else seenItems.add(ingredientId);
-    if(typeof item?.amount!=='number'||!Number.isFinite(item.amount)||item.amount<=0)
-     issues.push({code:'invalid_quantity',id:recipe.id,ingredient:ingredientId??null});
-    if(!ingredients.has(ingredientId))allKnown=false;
-   }
-   if(allKnown){
-    const known=new Set(),unknown=[];
-    for(const item of recipe.items){
-     const allergens=ingredients.get(item.ingredient).allergens;
-     if(allergens===null){if(!unknown.includes(item.ingredient))unknown.push(item.ingredient)}
-     else if(Array.isArray(allergens))for(const a of allergens)known.add(a);
-    }
-    const expectedKnown=[...known].sort();
-    if(!sameList(recipe.knownAllergens,expectedKnown))
-     issues.push({code:'allergen_derived_mismatch',id:recipe.id,field:'knownAllergens',expected:expectedKnown,actual:recipe.knownAllergens??null});
-    if(!sameList(recipe.unknownAllergenIngredientIds,unknown))
-     issues.push({code:'allergen_derived_mismatch',id:recipe.id,field:'unknownAllergenIngredientIds',expected:unknown,actual:recipe.unknownAllergenIngredientIds??null});
-    const expectedFava=recipe.items.some(item=>item.ingredient==='fava');
-    if(recipe.containsFava!==expectedFava)
-     issues.push({code:'allergen_derived_mismatch',id:recipe.id,field:'containsFava',expected:expectedFava,actual:recipe.containsFava??null});
-   }
-  }
+ const issues=[];let truncated=false;
+ const add=issue=>{
+  if(truncated)return;
+  if(issues.length>=MAX_ISSUES){issues.push({code:'issues_truncated',id:null});truncated=true;return}
+  issues.push(issue);
+ };
+ try{validate(catalog,add)}catch(error){
+  // A throwing getter/proxy trap is malformed input, not a caller-visible
+  // arbitrary exception. Our own issues are already collected by then.
+  if(!issues.length)add({code:'invalid_catalog',id:null});
  }
  if(issues.length){
   const error=new Error(`catalog_invalid:${issues[0].code}:${issues[0].id??''}`);
@@ -72,9 +91,139 @@ export function validateCatalog(catalog){
  }
  return true;
 }
-export function catalogCandidates(catalog,{equipment=[],allergies=[],dislikes=[]}={}){
+function validate(catalog,add){
+ const top=snapshot(catalog,TOP_FIELDS,null,add);
+ if(!top||!arrayShapeOk(top.ingredients,null,'ingredients',add)||!arrayShapeOk(top.recipes,null,'recipes',add)){
+  add({code:'invalid_catalog',id:null});return;
+ }
+ if(top.schemaVersion!==undefined&&!(typeof top.schemaVersion==='string'&&/^[a-z0-9][a-z0-9._-]{0,79}$/i.test(top.schemaVersion)))
+  add({code:'invalid_catalog',id:null,field:'schemaVersion'});
+ if(top.dataMode!==undefined&&!(typeof top.dataMode==='string'&&top.dataMode.length<=80&&/^[a-z][a-z0-9_-]*$/.test(top.dataMode)))
+  add({code:'invalid_catalog',id:null,field:'dataMode'});
+ if(top.language!==undefined&&!(Array.isArray(top.language)&&top.language.length>=1&&top.language.length<=2&&top.language.every(x=>x==='ar'||x==='en')&&new Set(top.language).size===top.language.length))
+  add({code:'invalid_catalog',id:null,field:'language'});
+ for(const [field,fields,check] of [
+  ['policy',POLICY_FIELDS,v=>isText(v,MAX_TEXT)],
+  ['sources',SOURCE_FIELDS,v=>{if(!isText(v,MAX_TEXT))return false;try{const url=new URL(v);return url.protocol==='https:'&&!url.username&&!url.password}catch{return false}}],
+ ]){
+  if(top[field]===undefined)continue;
+  const record=snapshot(top[field],fields,null,add);
+  if(!record){add({code:'invalid_catalog',id:null,field});continue}
+  for(const key of Object.keys(record))if(!check(record[key]))add({code:'invalid_catalog',id:null,field:`${field}.${key}`});
+ }
+ const ingredientsTooLarge=top.ingredients.length>MAX_CATALOG_INGREDIENTS;
+ const recipesTooLarge=top.recipes.length>MAX_CATALOG_RECIPES;
+ if(ingredientsTooLarge)add({code:'catalog_too_large',id:null,field:'ingredients'});
+ if(recipesTooLarge)add({code:'catalog_too_large',id:null,field:'recipes'});
+ const ingredients=new Map(),ingredientNames={ar:new Map(),en:new Map()};
+ if(!ingredientsTooLarge)for(const raw of top.ingredients){
+  const ingredient=snapshot(raw,INGREDIENT_FIELDS,isId(raw?.id)?raw.id:null,add);
+  if(!ingredient||!isId(ingredient.id)){add({code:'invalid_ingredient_id',id:typeof raw?.id==='string'&&raw.id.length<=40?raw.id:null});continue}
+  const duplicateIngredient=ingredients.has(ingredient.id);
+  if(duplicateIngredient)add({code:'duplicate_ingredient_id',id:ingredient.id});
+  else ingredients.set(ingredient.id,ingredient);
+  // A shadow duplicate id is one identity error; its names are not also
+  // reported as duplicate names against the entry it shadows.
+  for(const lang of duplicateIngredient?[]:['ar','en']){
+   if(!isName(ingredient[lang],lang)){add({code:'invalid_ingredient',id:ingredient.id,field:lang});continue}
+   const key=nameKey(ingredient[lang]);
+   if(ingredientNames[lang].has(key))add({code:'duplicate_ingredient_name',id:ingredient.id,field:lang});
+   else ingredientNames[lang].set(key,ingredient.id);
+  }
+  if(!UNITS.has(ingredient.unit))add({code:'invalid_ingredient',id:ingredient.id,field:'unit'});
+  if(ingredient.state!==undefined&&!isId(ingredient.state))add({code:'invalid_ingredient',id:ingredient.id,field:'state'});
+  if(ingredient.packageLabelRequired!==undefined&&typeof ingredient.packageLabelRequired!=='boolean')
+   add({code:'invalid_ingredient',id:ingredient.id,field:'packageLabelRequired'});
+  const allergens=ingredient.allergens;
+  if(allergens!==null&&!idListOk(allergens,32))add({code:'invalid_allergens',id:ingredient.id});
+ }
+ const recipeIds=new Set(),recipeNames={ar:new Map(),en:new Map()};
+ if(!recipesTooLarge)for(const raw of top.recipes){
+  const recipe=snapshot(raw,RECIPE_FIELDS,isId(raw?.id)?raw.id:null,add);
+  if(!recipe||!isId(recipe.id)){add({code:'invalid_recipe_id',id:typeof raw?.id==='string'&&raw.id.length<=40?raw.id:null});continue}
+  const duplicateRecipe=recipeIds.has(recipe.id);
+  if(duplicateRecipe)add({code:'duplicate_recipe_id',id:recipe.id});
+  else recipeIds.add(recipe.id);
+  for(const lang of duplicateRecipe?[]:['ar','en']){
+   if(!isName(recipe[lang],lang)){add({code:'invalid_recipe',id:recipe.id,field:lang});continue}
+   const key=nameKey(recipe[lang]);
+   if(recipeNames[lang].has(key))add({code:'duplicate_recipe_name',id:recipe.id,field:lang});
+   else recipeNames[lang].set(key,recipe.id);
+  }
+  if(!isIntIn(recipe.servings,1,12))add({code:'invalid_servings',id:recipe.id});
+  if(!ROLES.has(recipe.recipeRole))add({code:'invalid_recipe',id:recipe.id,field:'recipeRole'});
+  if(!Array.isArray(recipe.meals)||recipe.meals.length===0||recipe.meals.length>3||recipe.meals.some(m=>!MEALS.has(m))||new Set(recipe.meals).size!==recipe.meals.length)
+   add({code:'invalid_recipe',id:recipe.id,field:'meals'});
+  if(!idListOk(recipe.equipment,16))add({code:'invalid_recipe',id:recipe.id,field:'equipment'});
+  if(recipe.cookMinutesEstimate!==undefined&&!isIntIn(recipe.cookMinutesEstimate,0,1440))
+   add({code:'invalid_recipe',id:recipe.id,field:'cookMinutesEstimate'});
+  if(recipe.waterMl!==undefined&&!isIntIn(recipe.waterMl,0,100_000))add({code:'invalid_recipe',id:recipe.id,field:'waterMl'});
+  if(recipe.leftoverDays!==undefined&&!isIntIn(recipe.leftoverDays,0,1))add({code:'invalid_recipe',id:recipe.id,field:'leftoverDays'});
+  // Fictional/unpriced catalog: a smuggled price or nutrition claim is invalid data, not a feature.
+  if(recipe.price!==undefined&&recipe.price!==null)add({code:'invalid_recipe',id:recipe.id,field:'price'});
+  if(recipe.nutrition!==undefined&&recipe.nutrition!==null)add({code:'invalid_recipe',id:recipe.id,field:'nutrition'});
+  if(recipe.priceStatus!==undefined&&recipe.priceStatus!=='not_provided')add({code:'invalid_recipe',id:recipe.id,field:'priceStatus'});
+  if(recipe.nutritionStatus!==undefined&&recipe.nutritionStatus!=='unavailable')add({code:'invalid_recipe',id:recipe.id,field:'nutritionStatus'});
+  if(recipe.checkActualLabels!==undefined&&recipe.checkActualLabels!==true)add({code:'invalid_recipe',id:recipe.id,field:'checkActualLabels'});
+  if(recipe.crossContactUnknown!==undefined&&recipe.crossContactUnknown!==true)add({code:'invalid_recipe',id:recipe.id,field:'crossContactUnknown'});
+  for(const field of ['leftoverPolicy','provenance'])
+   if(recipe[field]!==undefined&&!(typeof recipe[field]==='string'&&recipe[field].length<=80&&/^[a-z][a-z0-9_-]*$/.test(recipe[field])))
+    add({code:'invalid_recipe',id:recipe.id,field});
+  if(recipe.steps!==undefined){
+   const steps=snapshot(recipe.steps,new Set(['ar','en']),recipe.id,add);
+   const stepsOk=steps&&['ar','en'].every(lang=>Array.isArray(steps[lang])&&steps[lang].length>=1&&steps[lang].length<=50&&steps[lang].every(s=>isText(s,MAX_STEP)))&&steps.ar.length===steps.en.length;
+   if(!stepsOk)add({code:'invalid_recipe',id:recipe.id,field:'steps'});
+  }
+  if(!idListOk(recipe.knownAllergens,32))add({code:'invalid_recipe',id:recipe.id,field:'knownAllergens'});
+  if(!idListOk(recipe.unknownAllergenIngredientIds,MAX_RECIPE_ITEMS))add({code:'invalid_recipe',id:recipe.id,field:'unknownAllergenIngredientIds'});
+  if(typeof recipe.containsFava!=='boolean')add({code:'invalid_recipe',id:recipe.id,field:'containsFava'});
+  if(!arrayShapeOk(recipe.items,recipe.id,'items',add)||recipe.items.length===0||recipe.items.length>MAX_RECIPE_ITEMS){
+   add({code:'invalid_items',id:recipe.id});continue;
+  }
+  const seenItems=new Set();let allKnown=!ingredientsTooLarge;const items=[];
+  for(const rawItem of recipe.items){
+   const item=snapshot(rawItem,ITEM_FIELDS,recipe.id,add);
+   if(!item){add({code:'invalid_item',id:recipe.id});allKnown=false;continue}
+   items.push(item);
+   if(!isId(item.ingredient))add({code:'invalid_item',id:recipe.id,field:'ingredient',ingredient:typeof item.ingredient==='string'&&item.ingredient.length<=40?item.ingredient:null});
+   if(seenItems.has(item.ingredient))add({code:'duplicate_recipe_item',id:recipe.id,ingredient:item.ingredient??null});
+   else seenItems.add(item.ingredient);
+   if(typeof item.amount!=='number'||!Number.isFinite(item.amount)||item.amount<=0||item.amount>MAX_AMOUNT)
+    add({code:'invalid_quantity',id:recipe.id,ingredient:item.ingredient??null});
+   if(!UNITS.has(item.unit))add({code:'invalid_item',id:recipe.id,field:'unit',ingredient:item.ingredient??null});
+   if(!ingredients.has(item.ingredient))allKnown=false;
+  }
+  if(allKnown&&items.length===recipe.items.length){
+   const known=new Set(),unknown=[];
+   for(const item of items){
+    const allergens=ingredients.get(item.ingredient).allergens;
+    if(allergens===null){if(!unknown.includes(item.ingredient))unknown.push(item.ingredient)}
+    else if(Array.isArray(allergens))for(const a of allergens)if(isId(a))known.add(a);
+   }
+   const expectedKnown=[...known].sort();
+   if(!sameList(recipe.knownAllergens,expectedKnown))
+    add({code:'allergen_derived_mismatch',id:recipe.id,field:'knownAllergens',expected:expectedKnown,actual:Array.isArray(recipe.knownAllergens)?recipe.knownAllergens:null});
+   if(!sameList(recipe.unknownAllergenIngredientIds,unknown))
+    add({code:'allergen_derived_mismatch',id:recipe.id,field:'unknownAllergenIngredientIds',expected:unknown,actual:Array.isArray(recipe.unknownAllergenIngredientIds)?recipe.unknownAllergenIngredientIds:null});
+   const expectedFava=items.some(item=>item.ingredient==='fava');
+   if(recipe.containsFava!==expectedFava)
+    add({code:'allergen_derived_mismatch',id:recipe.id,field:'containsFava',expected:expectedFava,actual:typeof recipe.containsFava==='boolean'?recipe.containsFava:null});
+  }
+ }
+}
+function preferenceSet(preferences,field){
+ const value=preferences[field];
+ if(value===undefined)return new Set();
+ if(!Array.isArray(value)||value.length>100||value.some(x=>typeof x!=='string'||x.trim()===''||x.trim().length>40||UNSAFE_TEXT.test(x)))
+  fail('invalid_catalog_preferences');
+ return new Set(value.map(x=>x.trim().toLowerCase()));
+}
+export function catalogCandidates(catalog,preferences={}){
  validateCatalog(catalog);
- const equip=set(equipment),allergy=set(allergies),dislike=set(dislikes),ingredients=new Map(catalog.ingredients.map(x=>[x.id,x]));
+ if(!isRecord(preferences)||Reflect.ownKeys(preferences).some(k=>typeof k!=='string'||!['equipment','allergies','dislikes'].includes(k)))
+  fail('invalid_catalog_preferences');
+ const equip=preferenceSet(preferences,'equipment'),allergy=preferenceSet(preferences,'allergies'),dislike=preferenceSet(preferences,'dislikes');
+ const ingredients=new Map(catalog.ingredients.map(x=>[x.id,x]));
  return catalog.recipes.map(r=>{
   const reasons=[];
   if(r.recipeRole!=='main')reasons.push('light_not_full_meal');
@@ -85,7 +234,7 @@ export function catalogCandidates(catalog,{equipment=[],allergies=[],dislikes=[]
    const i=ingredients.get(item.ingredient);
    if(!i||i.unit!==item.unit){reasons.push('invalid_ingredient');continue}
    if(dislike.has(i.id))disliked.push(i.id);
-   if(allergy.size){if(i.allergens===null)unknown.push(i.id);else if(i.allergens.some(a=>allergy.has(a.trim().toLowerCase())))known.push(i.id)}
+   if(allergy.size){if(i.allergens===null)unknown.push(i.id);else if(i.allergens.some(a=>allergy.has(a)))known.push(i.id)}
   }
   if(disliked.length)reasons.push('disliked_ingredient');
   if(known.length)reasons.push('declared_allergen');
@@ -93,10 +242,18 @@ export function catalogCandidates(catalog,{equipment=[],allergies=[],dislikes=[]
   return {recipe:r,eligible:reasons.length===0,reasons:[...new Set(reasons)],missingEquipment,disliked,known,unknown};
  });
 }
+const isDate=v=>{
+ if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+ const ms=Date.parse(v+'T00:00:00Z');
+ return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===v;
+};
 export function catalogScope(catalog,selectedIds,preferences,slots){
+ if(!Array.isArray(selectedIds)||selectedIds.length>1000||selectedIds.some(id=>typeof id!=='string'||id.length>40||UNSAFE_TEXT.test(id)))
+  fail('invalid_catalog_selection');
+ if(!Array.isArray(slots)||slots.length>100||slots.some(s=>!isRecord(s)||Reflect.ownKeys(s).some(k=>k!=='date'&&k!=='meal')||!isDate(s.date)||!MEALS.has(s.meal)))
+  fail('invalid_catalog_slots');
  const candidates=catalogCandidates(catalog,preferences),map=new Map(candidates.map(c=>[c.recipe.id,c]));
  const invalid=[],seen=new Set();
- if(!Array.isArray(selectedIds))throw new TypeError('invalid_catalog_selection');
  for(const id of selectedIds){
   if(seen.has(id)){invalid.push({id,reason:'duplicate_selection'});continue}seen.add(id);
   const c=map.get(id);if(!c)invalid.push({id,reason:'unknown_recipe'});else if(!c.eligible)invalid.push({id,reason:'ineligible_recipe',reasons:c.reasons});
@@ -109,9 +266,10 @@ export function catalogScope(catalog,selectedIds,preferences,slots){
  ok:selectedIds.length>0&&selectedIds.length<=MAX_CANDIDATES&&!invalid.length&&slots.length>0&&!uncovered.length};
 }
 export function applyCatalogScope(base,catalog,selectedIds){
+ if(!isRecord(base))fail('invalid_catalog_base');
  const report=catalogScope(catalog,selectedIds,{equipment:base.equipment,allergies:base.allergies,dislikes:base.dislikes},base.slots);
  if(!report.ok){const error=new Error('catalog_scope_invalid');error.code='catalog_scope_invalid';error.report=report;throw error}
  // Preserve all user constraints, never replace missing expanded-catalog pricing with initial fixture offers.
- // All 33 ingredients (canonical, exact source); only explicitly selected <=12 main recipes.
+ // All catalog ingredients (canonical, exact source); only explicitly selected <=12 main recipes.
  return {model:{...base,ingredients:structuredClone(catalog.ingredients),recipes:report.selected.map(c=>structuredClone(c.recipe)),stores:[],allowTwoStores:false},scope:{selectedIds:[...selectedIds],count:report.count,mainCount:report.mainCount,lightCount:report.lightCount,priceMode:'unpriced_catalog',dataMode:catalog.dataMode}};
 }

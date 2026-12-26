@@ -220,3 +220,161 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .print-header strong{display:block;font-size:1.05rem;margin-bottom:4px}
 .print-header p{margin:0}
 @media print{.remaining-only .cart-row.picked{display:flex!important}.print-header[hidden]{display:none!important}}
+
+/* Round 4 lane D: accessibility depth + planner polish. Identity unchanged
+   (olive #324B32 / cream #F9F2E3 / tomato #B94135); every text pair below
+   stays >= AA and every control boundary >= 3:1, asserted in
+   test/a11y-static.test.mjs. Breakpoints for the narrow rules are in em so
+   they also respond to a larger user font size (200% text resize), not
+   only to a narrow viewport or browser zoom. */
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html{scroll-padding-top:1rem;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-wrap:break-word}
+img,svg,video,canvas,progress{max-width:100%}
+h1,h2,h3,.brand-name,button,summary{overflow-wrap:anywhere;text-wrap:balance}
+::selection{background:var(--soft);color:var(--soft-ink)}
+
+/* Skip link: first tab stop, off-screen until focused, then a full target. */
+.skip-link{position:absolute;inset-block-start:.5rem;inset-inline-start:.5rem;z-index:20;display:inline-flex;align-items:center;min-height:48px;padding:.75rem 1rem;background:var(--action-bg);color:var(--action-ink);border:2px solid var(--control-line);border-radius:8px;font-weight:700;transform:translateY(-200%)}
+.skip-link:focus-visible{transform:none;outline:3px solid var(--focus);outline-offset:2px}
+
+/* Focus: one visible ring for every focusable thing, programmatic targets
+   included. #result gets the ring itself instead of only its ledger child,
+   so the pending panel shows focus too; no double ring. */
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+main:focus{outline:none}
+main:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+#result:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#result:focus-visible .budget-ledger{outline:none}
+[tabindex="-1"]{scroll-margin-top:1rem}
+
+/* Touch targets: every interactive element is at least 48px tall; checkbox
+   and radio inputs are exempt only because their whole label is the target. */
+button,select,summary,.check,.recipe-choice,.pickup,
+input:not([type=checkbox]):not([type=radio]){min-height:48px}
+.pickup{min-width:48px}
+button,summary,select,label.check,label.recipe-choice,label.pickup{touch-action:manipulation}
+.check{padding-block:.5rem;padding-inline:.25rem}
+.check>span,.recipe-copy{min-width:0;overflow-wrap:anywhere}
+.slot-day .check{flex:1 1 6rem}
+.wizard-progress button,.result-nav button{padding-inline:.35rem}
+
+/* Disabled wizard steps were opacity-dimmed to 2.77:1 (light). Disabled
+   controls are exempt from AA, but the step names still have to be read to
+   understand the planner, so keep full-strength muted text (5.67:1 light,
+   10.02:1 dark); the active step is told apart by colour, weight and rule. */
+button:disabled,.wizard-progress button:disabled{opacity:1;color:var(--muted);cursor:not-allowed}
+input:disabled,select:disabled{color:var(--muted);cursor:not-allowed}
+.recipe-choice:has(input:disabled){color:var(--muted)}
+
+/* Invalid fields: thicker tomato border, not colour alone. */
+input[aria-invalid="true"],select[aria-invalid="true"]{border:2px solid var(--accent)}
+#form-error{font-weight:650}
+
+/* Text resize: remaining fixed-px font sizes become rem so 200% text
+   settings scale them too; inputs stay >= 1rem so mobile browsers do not
+   auto-zoom on focus. */
+.badge{font-size:.78rem;overflow-wrap:anywhere}
+.wizard-progress bdi{font-size:.95rem}
+.slot-day strong{font-size:.92rem}
+.cart-title strong{font-size:1rem}
+legend{font-size:.92rem}
+.ledger-label{font-size:.78rem}
+input:not([type=checkbox]):not([type=radio]),select{font-size:1rem;line-height:1.35}
+.shopping-total{overflow-wrap:anywhere}
+.receipt-total strong{overflow-wrap:anywhere}
+.metric-row span{min-width:0;overflow-wrap:anywhere}
+.lot-row button{flex:0 1 auto;margin-inline-start:auto}
+.pantry-receipt-row>div{min-width:0;overflow-wrap:anywhere}
+.cart-title bdi,.pantry-receipt-row bdi{overflow-wrap:anywhere}
+progress{height:.55rem;border:1px solid var(--control-line);border-radius:999px}
+.budget-ledger progress{border-color:currentColor}
+/* Ledger facts: rem floor that scales with text and can never exceed the
+   card, instead of a fixed 104px that squeezes large type. */
+.ledger-facts{grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr))}
+
+/* 320px / 200% zoom / large text: stack instead of squeeze. 24em = 384px
+   at the default font size, earlier when the user font is larger. */
+@media(max-width:24em){
+  header{flex-wrap:wrap;gap:.75rem}
+  .header-title,.header-actions{flex:1 1 100%}
+  .header-actions{justify-content:stretch}
+  .header-actions .appearance-label,.header-actions button{flex:1 1 7rem;width:auto}
+  .header-actions select{width:100%;max-width:none}
+  .header-actions button{white-space:normal;overflow-wrap:anywhere}
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .wizard-actions{flex-wrap:wrap}
+  .wizard-actions button{flex:1 1 8rem}
+  .lot-entry button{width:100%;margin-inline-end:0}
+  .ledger-actions button,.shopping-actions button,.result-actions button{flex:1 1 9rem}
+  .result-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meal-row,.cart-row,.metric-row,.lot-row,.pantry-receipt-row{flex-wrap:wrap}
+  .premium-meal>div:first-child{flex:1 1 11rem}
+  .meal-meta{flex:1 1 7rem;max-width:100%}
+  .cart-row bdi{max-width:100%}
+  .receipt-total strong{min-width:0;white-space:normal}
+  .shopping-total{font-size:2rem}
+  .budget-ledger{padding:1rem}
+  .basket-receipt{padding:.85rem}
+}
+
+/* More contrast requested: same olive/cream family, stronger shades. */
+@media(prefers-contrast:more){
+  :root{--muted:#3F473C;--control-line:#43543E;--line:#8A7F63}
+  :root[data-theme=dark]{--muted:#DCE8D2;--control-line:#B9D2A8;--line:#7E9377}
+  button,input:not([type=checkbox]),select,fieldset,details{border-width:2px}
+  :focus-visible{outline-width:4px}
+}
+
+/* Forced colours (Windows High Contrast): hand every surface, boundary and
+   state to system colours. Nothing opts out of the forced palette,
+   and active/primary/warning states are carried by Highlight, border
+   weight and border style, never by the olive/tomato fills alone. */
+@media(forced-colors:active){
+  body,header,main,footer,form,.panel,.budget-ledger,.basket-receipt,
+  .hint,.badge,.alternatives-ledger,.print-header{background:Canvas;color:CanvasText}
+  a{color:LinkText}
+  .skip-link{background:Canvas;color:LinkText;border-color:ButtonText}
+  button{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}
+  input:not([type=checkbox]):not([type=radio]),select{background:Field;color:FieldText;border:1px solid ButtonText}
+  input[type=checkbox],input[type=radio]{accent-color:Highlight}
+  fieldset,details,.basket-receipt,.print-header{border:1px solid CanvasText}
+  .primary,.budget-ledger .ledger-primary,.budget-ledger.over .ledger-primary{
+    background:Highlight;color:HighlightText;border-color:Highlight}
+  .wizard-progress button.active,.result-nav button.active{
+    color:ButtonText;border-bottom:3px solid Highlight}
+  .budget-ledger{border:2px solid CanvasText}
+  .budget-ledger.over,.budget-ledger.unavailable{border-inline-start:6px double CanvasText}
+  .hint{border:1px solid CanvasText;border-inline-start:4px solid CanvasText}
+  .hint.warning{border-inline-start:5px double CanvasText}
+  .badge{border:1px solid CanvasText}
+  .badge.warning{border-width:2px}
+  .ledger-label{border-color:CanvasText}
+  input[aria-invalid="true"],select[aria-invalid="true"]{border:3px solid CanvasText}
+  button:disabled,input:disabled,select:disabled,
+  .wizard-progress button:disabled,.recipe-choice:has(input:disabled){
+    color:GrayText;border-color:GrayText;opacity:1}
+  progress{border:1px solid CanvasText;accent-color:Highlight}
+  ::selection{background:Highlight;color:HighlightText}
+  :focus-visible,main:focus-visible,#result:focus-visible,
+  .budget-ledger button:focus-visible,.result-nav button:focus-visible{
+    outline:3px solid Highlight;outline-offset:2px}
+  .result-nav button:focus-visible{outline-offset:-3px}
+}
+
+/* Print: paper gets content, not controls. The planner form, skip link and
+   every button/input/select stay off the receipt; rows and totals do not
+   split across pages. Palette forcing lives in the round-3 print block. */
+@page{margin:12mm}
+@media print{
+  .skip-link,aside,button,input,select,.wizard-progress{display:none!important}
+  body{font-size:11pt;line-height:1.45}
+  main{padding:0}
+  h2,h3{break-after:avoid}
+  .budget-ledger,.basket-receipt,.print-header,.cart-row,.receipt-total,
+  .metric-row,.meal-row,.pantry-receipt-row{break-inside:avoid}
+  p,li{orphans:3;widows:3}
+  a{color:#20251D;text-decoration:none}
+  *{box-shadow:none!important;text-shadow:none!important}
+}

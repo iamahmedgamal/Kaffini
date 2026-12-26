@@ -24,6 +24,7 @@ const modules=[
   'src/share-list.mjs',
   'src/share-plan.mjs',
   'src/cost-breakdown.mjs',
+  'src/budget-scenarios.mjs',
   'web/app.mjs',
 ];
 const bundle=(await Promise.all(modules.map(async rel=>
@@ -31,10 +32,17 @@ const bundle=(await Promise.all(modules.map(async rel=>
 if(bundle.includes('</script'))throw new Error('bundle would break out of its script tag');
 
 const [html,css]=await Promise.all([read('web/index.html'),read('web/style.css')]);
+// The standalone file must stay self-contained: the PWA manifest link and
+// the service-worker registration only make sense served over http(s), so
+// both are stripped here (registration is also protocol-guarded in the
+// page itself, so file:// would never register even if this regressed).
 const standalone=html
+  .replace('<link rel="manifest" href="./manifest.webmanifest">','')
+  .replace(/<script id="kaffini-sw-register">[\s\S]*?<\/script>/,'')
   .replace('<link rel="stylesheet" href="./style.css">','<style>\n'+css+'\n</style>')
   .replace('<script type="module" src="./app.mjs"></script>','<script type="module">\n'+bundle+'\n</script>');
-if(standalone===html||standalone.includes('./style.css')||standalone.includes('./app.mjs'))
+if(standalone===html||standalone.includes('./style.css')||standalone.includes('./app.mjs')
+  ||standalone.includes('manifest.webmanifest')||standalone.includes('serviceWorker.register'))
   throw new Error('standalone demo still references external files');
 await fs.writeFile(path.join(root,'meal-budget-demo.html'),standalone);
 console.log('meal-budget-demo.html regenerated:',standalone.length,'bytes');

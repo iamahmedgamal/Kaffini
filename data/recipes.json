@@ -2244,6 +2244,701 @@
       "leftoverDays": 0,
       "leftoverPolicy": "manual_only_confirm_safe_storage",
       "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "fava_parsley_patties",
+      "ar": "أقراص فول بالبقدونس والعيش",
+      "en": "Fava and parsley patties with bread",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 25,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "fava",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 8,
+          "unit": "g"
+        },
+        {
+          "ingredient": "flour",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اهرِس الفول المطبوخ والمصفّى مع البقدونس والبصل والثوم والكمون والملح والدقيق لحد ما يمسك.",
+          "شكّل أقراص صغيرة وسيبها ترتاح دقايق قبل التحمير.",
+          "حمّرها في الزيت على نار متوسطة من الناحيتين وقدّمها مع الطماطم والعيش."
+        ],
+        "en": [
+          "Mash the cooked drained fava with parsley, onion, garlic, cumin, salt and flour until it holds together.",
+          "Shape small patties and let them rest for a few minutes before frying.",
+          "Fry in oil over medium heat on both sides and serve with tomato and bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "fava",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": true,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "eggah_parsley_tomato",
+      "ar": "عجة بيض بالبقدونس والطماطم",
+      "en": "Parsley and tomato eggah",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 20,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "egg",
+          "amount": 4,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 240,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "flour",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل في الزيت لحد ما يطرى، وضيف الطماطم وسيبها تتسبك شوية.",
+          "اخفق البيض مع الدقيق والبقدونس والملح وصبّه فوق الطماطم.",
+          "غطّي الطاسة على نار هادية لحد ما البيض يستوي كله، وقدّمها مع العيش."
+        ],
+        "en": [
+          "Soften the onion in oil, add tomato and let it thicken slightly.",
+          "Whisk eggs with flour, parsley and salt, then pour over the tomato.",
+          "Cover over low heat until the eggs are fully set, and serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "mashed_potato_egg_yogurt",
+      "ar": "بطاطس مهروسة بالبيض والزبادي",
+      "en": "Mashed potato with egg and yogurt",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 25,
+      "waterMl": 900,
+      "items": [
+        {
+          "ingredient": "potato",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "ingredient": "egg",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "yogurt",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق البطاطس والبيض في الميه لحد ما البطاطس تطرى والبيض يستوي كله.",
+          "اهرِس البطاطس وهي سخنة مع الزبادي والملح، وقطّع البيض المسلوق فوقها.",
+          "رشّ البقدونس وقدّمها مع الخيار والعيش."
+        ],
+        "en": [
+          "Boil the potatoes and eggs in the water until the potatoes are tender and the eggs are fully cooked.",
+          "Mash the hot potatoes with yogurt and salt, then slice the boiled eggs over the top.",
+          "Scatter parsley and serve with cucumber and bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "tuna_lemon_salad_bread",
+      "ar": "تونة بالليمون والخيار وعيش",
+      "en": "Tuna, lemon and cucumber with bread",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [],
+      "servings": 2,
+      "cookMinutesEstimate": 10,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "tuna",
+          "amount": 240,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 1,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "صفّي التونة المطبوخة وفتّتها بالشوكة في طبق واسع.",
+          "ضيف الليمون والخيار والطماطم والبصل والبقدونس والملح وقلّب براحة.",
+          "قدّمها على طول مع العيش."
+        ],
+        "en": [
+          "Drain the cooked tuna and flake it with a fork in a wide bowl.",
+          "Add lemon, cucumber, tomato, onion, parsley and salt, and toss gently.",
+          "Serve straight away with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "fish",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "stuffed_zucchini_rice",
+      "ar": "محشي كوسة بالرز والصلصة",
+      "en": "Rice-stuffed zucchini in tomato sauce",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 50,
+      "waterMl": 350,
+      "items": [
+        {
+          "ingredient": "zucchini",
+          "amount": 800,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قوّر الكوسة واخلط الأرز الني مع البصل والبقدونس والثوم وجزء من الطماطم والزيت والملح.",
+          "احشي الكوسة من غير ما تضغط الحشو، ورصّها في حلة فوق باقي الطماطم.",
+          "ضيف الميه وسيبها على نار هادية لحد ما الأرز والكوسة يستووا."
+        ],
+        "en": [
+          "Hollow the zucchini and mix raw rice with onion, parsley, garlic, part of the tomato, oil and salt.",
+          "Fill the zucchini without packing the rice, and arrange them in a pot over the remaining tomato.",
+          "Add the water and simmer over low heat until the rice and zucchini are tender."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "yellow_koshari_eggs",
+      "ar": "كشري أصفر بالبيض المسلوق",
+      "en": "Yellow koshari with boiled eggs",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 900,
+      "items": [
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "red_lentils",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "egg",
+          "amount": 4,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 8,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق البيض في جزء من الميه لحد ما يستوي كله، وسيبه يبرد قبل التقشير.",
+          "شوّح البصل في الزيت، ضيف الأرز والعدس الأصفر والكمون والملح وباقي الميه وسيبه يستوي.",
+          "اعمل صلصة طماطم بالثوم على جنب، وقدّمها فوق الكشري مع البيض المسلوق."
+        ],
+        "en": [
+          "Boil the eggs in part of the water until fully cooked, then let them cool before peeling.",
+          "Soften the onion in oil, add rice, red lentils, cumin, salt and the remaining water, and cook until tender.",
+          "Make a garlic tomato sauce on the side and serve it over the koshari with the boiled eggs."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chicken_molokhia_rice",
+      "ar": "ملوخية بالفراخ ورز",
+      "en": "Chicken molokhia with rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 50,
+      "waterMl": 1100,
+      "items": [
+        {
+          "ingredient": "chicken",
+          "amount": 520,
+          "unit": "g"
+        },
+        {
+          "ingredient": "molokhia",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع الفراخ بأدوات منفصلة ونضّفها بعد الاستخدام، واسلقها في الميه مع جزء من الملح.",
+          "اطبخ الأرز في جزء من ميه سلق الفراخ، وتأكد أن الفراخ وصلت 74°C داخليًا بترمومتر.",
+          "ضيف الملوخية لميه السلق من غير غليان جامد، وطشّ الثوم المحمّر في الزيت مع الكمون وقدّمها مع الأرز والفراخ."
+        ],
+        "en": [
+          "Prepare chicken on separate tools and clean them after use, then simmer it in the water with part of the salt.",
+          "Cook the rice in part of the chicken cooking liquid, and verify the chicken reaches 74°C internally with a thermometer.",
+          "Stir molokhia into the cooking liquid without a hard boil, add garlic browned in oil with cumin, and serve with rice and chicken."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "oven_chicken_pasta_tomato",
+      "ar": "صينية مكرونة بالفراخ والطماطم",
+      "en": "Oven pasta with chicken and tomato",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "oven",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 55,
+      "waterMl": 1300,
+      "items": [
+        {
+          "ingredient": "pasta",
+          "amount": 340,
+          "unit": "g"
+        },
+        {
+          "ingredient": "chicken",
+          "amount": 480,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق المكرونة في الميه لحد قرب السوا وصفّيها.",
+          "قطّع الفراخ بأدوات منفصلة ونضّفها بعد الاستخدام، وقلّبها مع المكرونة والطماطم والفلفل والبصل والثوم والزيت والملح في صينية.",
+          "دخّلها الفرن لحد ما الصلصة تتسبك وتأكد أن الفراخ وصلت 74°C داخليًا بترمومتر."
+        ],
+        "en": [
+          "Boil the pasta in the water until nearly tender, then drain it.",
+          "Prepare chicken on separate tools and clean them after use, then toss it with pasta, tomato, pepper, onion, garlic, oil and salt in a tray.",
+          "Bake until the sauce thickens and verify the chicken reaches 74°C internally with a thermometer."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
     }
   ],
   "policy": {

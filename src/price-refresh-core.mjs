@@ -305,33 +305,56 @@ const SIZE_UNITS = [
   [/(\d+(?:\.\d+)?)\s*(?:ml|milliliters?|millilitres?|ملليلتر|مليلتر|مل)(?![a-z\u0600-\u06FF])/gi, 'volume', 1],
   [/(\d+(?:\.\d+)?)\s*(?:pcs|pieces?|units?|قطعة|قطع|حبة|بيضات|بيضة)(?![a-z\u0600-\u06FF])/gi, 'count', 1],
 ];
+function normalizeSizeText(text) {
+  return String(text ?? '')
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/٫/g, '.')
+    // Only the unambiguous decimal-comma form, never a thousands guess.
+    .replace(/(\d),(\d{1,2})(?=\s*(?:kg|g|l|ml|كجم|كيلو|جرام|جم|لتر|مل)(?![a-z\p{L}]))/giu, '$1.$2')
+    .replace(/[×✕]/g, 'x').replace(/[–—−]/g, '-');
+}
 export function statedPackSizes(text) {
   const sizes = [];
-  const normalised = String(text ?? '')
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  const normalised = normalizeSizeText(text);
   for (const [re, dimension, factor] of SIZE_UNITS) {
     for (const m of normalised.matchAll(re)) {
+      // Never reinterpret a tail of malformed, negatively signed, or
+      // grouped numbers as a standalone valid quantity.
+      const before = normalised[m.index-1] ?? '';
+      if (/[\d.,٬-]/.test(before)) continue;
       const base = Number(m[1]) * factor;
-      if (base > 0) sizes.push({ dimension, base });
+      if (Number.isFinite(base) && base > 0) sizes.push({ dimension, base });
     }
   }
   return sizes;
 }
 
+// The refresh path handles only simple explicitly equivalent quantities.
+// Catalog display can retain complex packs, but automated price replacement
+// must not assume which promotional bundle, range or pricing denominator
+// a source means. Never use a tolerance to equate distinct retail packs.
+function verifiedSimpleSizes(text) {
+  const normalised = normalizeSizeText(text);
+  if (/\d\s*(?:to|إلى|الى|حتى)\s*\d|[\d]\s*[,٬+\/-]\s*\d|\d\s*x\s*\d|\d[^\d]{0,18}x\s*\d|\d[^\d]{0,18}\+|\d[^\d]{0,18}\/\s*\d/i.test(normalised)) return null;
+  const values = new Map();
+  for (const {dimension,base} of statedPackSizes(normalised)) {
+    if (values.has(dimension) && Math.abs(values.get(dimension)-base)>1e-8) return null;
+    values.set(dimension,base);
+  }
+  return values.size ? values : null;
+}
 function packSizesConflict(recordedText, candidateName) {
-  const recorded = statedPackSizes(recordedText);
-  const candidate = statedPackSizes(candidateName);
-  if (!recorded.length || !candidate.length) return false;
-  // Conflict only when both state the same dimension and no stated
-  // size agrees (within 2% for 999g/1kg-style labelling).
-  return recorded.some((r) => candidate.some((c) => c.dimension === r.dimension)
-    && !candidate.some((c) => c.dimension === r.dimension
-      && Math.abs(c.base - r.base) <= Math.max(1, r.base * 0.02)));
+  const recorded = verifiedSimpleSizes(recordedText);
+  const candidate = verifiedSimpleSizes(candidateName);
+  return !recorded || !candidate || recorded.size !== candidate.size
+    || [...recorded].some(([dimension,base]) => !candidate.has(dimension)
+      || Math.abs(base-candidate.get(dimension)) > 1e-8);
 }
 
 // Confident match only: most of the recorded product's significant tokens
 // must appear in the page product's name (and at least two, unless the
-// recorded name has just one), the stated pack size must not conflict,
+// recorded name has just one), the simple explicit pack dimensions and quantity must match exactly,
 // and the winner must be unambiguous — two equally-good candidates at
 // different prices refresh nothing. `pack` is the recorded row's pack.
 export function matchStructuredPrice(candidates, productName, pack = '') {

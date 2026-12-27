@@ -223,3 +223,34 @@ test('coverage: real dataset — 44/82 catalog, 38 missing, slice plan fits the 
   assert.equal(coverage.refreshPlan.fullPassWithinWeek, true);
   assert.match(coverageMarkdown(coverage), /turmeric/);
 });
+
+test('automatic refresh requires explicit exact equivalent pack size, not token match', () => {
+  const match = (recorded, candidate, recordedName='Al Doha Rice') =>
+    matchStructuredPrice([{name:candidate,priceEgp:40}],recordedName,recorded);
+  for (const [recorded, candidate] of [
+    ['1 kg','Al Doha Rice'], ['1 kg','Al Doha Rice 1 L'],
+    ['1 kg','Al Doha Rice 990 g'], ['1 kg','Al Doha Rice 1 kg + 500 g'],
+    ['400 g','Al Doha Rice 400 g x 3'], ['400 g','Al Doha Rice 400gx3'], ['400 g','Al Doha Rice 3 × 400 g'],
+    ['1 kg','Al Doha Rice 1-2 kg'], ['1 kg','Al Doha Rice 1,000 g'],
+    ['1 kg','Al Doha Rice -1 kg'], ['1 kg','Al Doha Rice −1 kg'], ['2 kg','Al Doha Rice 1 to 2 kg'], ['1 kg','Al Doha Rice 1 kg / 0.2 kg'],
+    ['1 kg','Al Doha Rice 1 kg 30 pieces'], ['', 'Al Doha Rice 1 kg'],
+    ['1 kg','Al Doha Rice 0.99 kg'],
+  ]) assert.equal(match(recorded,candidate),null,recorded+' vs '+candidate);
+  assert.equal(match('1 kg','Al Doha Rice 1000 g').priceEgp,40);
+  assert.equal(match('1.5 kg','Al Doha Rice 1,5 kg').priceEgp,40);
+  assert.equal(match('1 kg','Al Doha Rice ١٠٠٠ جم').priceEgp,40);
+  assert.equal(match('1 kg','Al Doha Rice ۱۰۰۰ جم').priceEgp,40);
+  assert.equal(match('0.2 kg','Al Doha Rice ٢٠٠ جم').priceEgp,40);
+  assert.equal(match('1 kg','Al Doha Rice 1 kg','Al Doha Rice 5 kg'),null);
+});
+
+test('mismatched source pack preserves original stale observation and price', async () => {
+  const original=row({observedAt:'2026-10-01',extractedAt:'2026-10-01'});
+  const base=doc([original]);
+  const out=await runPriceRefresh({doc:base,today:TODAY,
+    policy:policy(fakeFetch({[original.sourceUrl]:resp(200,jsonLdOffer(
+      {'@type':'Offer',price:40,priceCurrency:'EGP'}, 'Al Doha Rice 1 L'))}))});
+  assert.equal(out.doc.prices[0].observedAt,original.observedAt);
+  assert.equal(out.doc.prices[0].priceEgp,original.priceEgp);
+  assert.equal(out.doc.prices[0].extractedAt,original.extractedAt);
+});

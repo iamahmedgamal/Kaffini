@@ -1,6 +1,6 @@
 # Egyptian price evidence, separate from checkout — review only
 
-**Checked 27 December 2026.** No new retailer scraping, account, service, deployment, scheduled refresh or outbound communication. The existing live Worker, stored snapshots, registry and cron were not changed. This is a separate local, additive review tool at `web/price-intake.html`; serve the repository from localhost. It is not wired into the main planner or native distribution yet.
+**Checked 27 December 2026.** No new retailer scraping, account, service, deployment, scheduled refresh or outbound communication. The existing live Worker, stored snapshots, registry and cron were not changed. This is a separate local, additive review tool at `web/price-intake.html`; serve the repository from localhost. The companion Settings intake now compares existing Shopping needs from a completed trial plan. Native integration remains pending.
 
 ## What was actually available
 
@@ -14,7 +14,7 @@ The CSV header is fixed and fields are allowlisted. This accepts **price-only** 
 
 `ingredient_id,seller_id,area,observed_on,pack_amount,pack_unit,price_egp,currency,evidence_type`
 
-Use catalog ingredient IDs and canonical units `g/kg/ml/l/unit`, EGP only, exact positive pack price, `receipt` or `catalog`. Input limits 128 KB and 500 rows. No free-text fields. Duplicate same pack and observation date is rejected; latest date for same seller/area/ingredient/pack supersedes earlier. >7-day observations are ignored in the basket. If any need is missing, full subtotal is null. Whole packs are rounded once after grouping duplicate ingredient needs. Comparison is single-seller or least-price lines across sellers **before delivery**. No stock, min-order, checkout or savings guarantee; no automated ordering and no integration into the synthetic demo totals or remote extracted snapshot rows.
+Use catalog ingredient IDs and canonical units `g/kg/ml/l/unit`, EGP only, exact positive pack price, `receipt` or `catalog`. Input limits 128 KB and 500 rows. No free-text fields. Duplicate same pack and observation date is rejected; latest date for same seller/area/ingredient/pack supersedes earlier. >7-day observations are ignored in the basket. If any need is missing, full subtotal is null. Whole packs are rounded once after grouping duplicate ingredient needs. Comparison is single-seller or least-price lines across sellers **before delivery**. No stock, min-order, checkout or savings guarantee; no automated ordering and comparison displays separately from synthetic demo totals and never modifies remote extracted snapshot rows.
 
 ## Review gates
 

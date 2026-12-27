@@ -178,6 +178,7 @@ async function main() {
     'src/cheaper-swap.mjs',
     'src/core-flow.mjs',
     'src/price-book.mjs',
+    'src/receipt-price-import.mjs',
     'src/price-api-core.mjs',
     'src/price-api-client.mjs',
     'src/ai-layer.mjs',

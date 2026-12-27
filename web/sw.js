@@ -61,7 +61,7 @@
 // v13: approved exact logo asset files and manifest.
 // v14: 19 exact local photo thumbnails and module.
 // v16: studio equipment illustrations and compact guided settings shell.
-const VERSION = 'v16';
+const VERSION = 'v17';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -111,6 +111,7 @@ const PRECACHE = [
   '../src/cheaper-swap.mjs',
   '../src/core-flow.mjs',
   '../src/price-book.mjs',
+  '../src/receipt-price-import.mjs',
   '../src/price-api-core.mjs',
   '../src/price-api-client.mjs',
   '../src/ai-layer.mjs',

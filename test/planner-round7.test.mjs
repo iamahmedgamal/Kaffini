@@ -86,7 +86,7 @@ test('switching dataset refreshes pantry and dislike names to that dataset', () 
   // Overlapping ids have dataset-specific names (rice vs dry white rice);
   // lot rows and dislike labels used to keep the previous dataset's names
   // until a language switch, mismatching recipe ingredient previews.
-  const listener = app.slice(app.indexOf("$('planner').addEventListener('input'"));
+  const listener = app.slice(app.indexOf("const plannerInput=e=>"));
   assert.match(listener, /if\(e\.target\.id==='dataset'\)\{renderLots\(\);/);
   assert.match(listener, /const src=expanded\(\)\?\(expandedNames\[i\.id\]\|\|i\):i,span=\$\('dislike_'\+i\.id\)\.nextElementSibling/);
   assert.match(listener, /span\.dataset\.ar=src\.ar;span\.dataset\.en=src\.en;span\.textContent=src\[lang\]/);

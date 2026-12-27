@@ -2,6 +2,9 @@
 // Cloudflare Workers free tier, zero cost (Ahmed 2026-12-27).
 //
 // Routes:
+//   GET  /                      Kaffini app shell (KV 'app/index.html')
+//   GET  /style.css /app.mjs /manifest.webmanifest /sw.js /src/*.mjs
+//                               app assets from KV 'app/<path>' (allowlist)
 //   GET  /api/health            liveness + dataset/AI/refresh summary
 //   GET  /api/prices            ?ingredient=&seller=&includeStale=&limit=&asOf=
 //   GET  /api/prices/manifest   counts/sellers/ingredients + datasetVersion
@@ -9,7 +12,10 @@
 //   POST /api/photo-calories/analyze   multipart photo -> {items, photoDeleted}
 //   DELETE /api/photo-calories/analyze/:photoId  idempotent deletion confirm
 // HEAD mirrors GET headers; OPTIONS answers CORS preflight; anything
-// else is a JSON 404, wrong method a JSON 405. There is no public
+// else is a JSON 404, wrong method a JSON 405. App assets are the
+// exact web/ + src/ files from the repo, uploaded to KV at deploy
+// time from the pushed SHA; a missing KV object is an honest 404,
+// never a fabricated page. There is no public
 // write route for prices: only the cron (below) writes, to KV only.
 //
 // Price data precedence, highest first — first source that yields at
@@ -870,6 +876,50 @@ export function createPriceWorker(deps = {}) {
     }, 200, {}, request);
   }
 
+
+  // App shell assets (Ahmed 2026-12-27: the live root is the app, not
+  // an API 404). Exact allowlist only — no directory listing, no
+  // arbitrary KV key is reachable from the web.
+  const APP_ASSETS = {
+    '/': 'app/index.html',
+    '/index.html': 'app/index.html',
+    '/style.css': 'app/style.css',
+    '/app.mjs': 'app/app.mjs',
+    '/manifest.webmanifest': 'app/manifest.webmanifest',
+    '/sw.js': 'app/sw.js',
+  };
+  const APP_CONTENT_TYPES = {
+    '.html': 'text/html; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
+  };
+  async function handleAppAsset(request, env, path) {
+    const key = APP_ASSETS[path] ??
+      (/^\/src\/[a-z-]+\.mjs$/.test(path) ? 'app' + path : null);
+    if (!key) return null;
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return errorResponse(request, env, 405, 'method_not_allowed',
+        'App assets are read-only: use GET.', 'GET, HEAD');
+    }
+    let body = null;
+    try { body = await env?.PRICES_KV?.get(key); } catch { body = null; }
+    if (typeof body !== 'string' || body.length === 0) {
+      return errorResponse(request, env, 404, 'not_found',
+        'App asset not published yet.');
+    }
+    const ext = key.slice(key.lastIndexOf('.'));
+    const headers = {
+      'content-type': APP_CONTENT_TYPES[ext] ?? 'application/octet-stream',
+      'cache-control': (ext === '.html' || path === '/sw.js')
+        ? 'no-cache' : 'public, max-age=3600',
+      'x-content-type-options': 'nosniff',
+    };
+    return new Response(request.method === 'HEAD' ? null : body,
+      {status: 200, headers});
+  }
+
   async function handleFetch(request, env = {}, ctx = {}) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -903,6 +953,8 @@ export function createPriceWorker(deps = {}) {
       return handlePhotoDelete(env, photoId, request);
     }
     if (!routes.includes(path)) {
+      const asset = await handleAppAsset(request, env, path);
+      if (asset) return asset;
       return errorResponse(request, env, 404, 'not_found',
         `No such route. Available: ${routes.join(', ')}`);
     }

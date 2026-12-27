@@ -52,6 +52,11 @@ const dict={
  calSearchTitle:['دوّر على صنف','Search an item'],calSearch:['اسم الأكل بالعربي أو الإنجليزي','Food name in Arabic or English'],
  calPhotoTitle:['صوّر طبقك','Photograph your plate'],calPhoto:['اختار صورة الطبق','Choose a plate photo'],calLogTitle:['وجباتك','Your meals'],
  persistOptIn:['احفظ اختياراتي على الجهاز ده','Save my choices on this device'],persistPrivacy:['الحفظ اختياري ومقفول افتراضيًا. لو فعّلته، اختيارات المخطط هتتخزن في متصفح الجهاز ده بس، ومش هتتبعت لأي مكان ولا في حساب. تقدر تمسحها في أي وقت من هنا.','Saving is optional and off by default. If you turn it on, planner choices are stored only in the browser on this device, never sent anywhere, with no account. You can erase them here at any time.'],persistClear:['امسح الاختيارات المحفوظة','Erase saved choices'],
+ navHome:['الرئيسية','Home'],navPlan:['الخطة','Plan'],navShopping:['التسوق','Shopping'],navCalories:['السعرات','Calories'],navRecipes:['وصفات','Recipes'],
+ homeEyebrow:['أكل البيت على قد الميزانية','Home food that fits the budget'],homeTitle:['خطط أكلك، واعرف هتصرف كام قبل ما تشتري','Plan your food and know the cost before you shop'],homeSub:['ميزانية وعدد أشخاص ووجبات، وكفّيني يركّب خطة وقائمة شراء. أسعار البائعين لقطات بتاريخها ومصدرها، وخطة التجربة أسعارها خيالية ومكتوب عليها كده.','Budget, people and meals — Kaffini builds a plan and a shopping list. Seller prices are dated snapshots with sources; the trial plan uses labelled fictional prices.'],
+ homePlanCta:['اعمل خطتك','Build your plan'],homeRecipesCta:['شوف الوصفات','Browse recipes'],homeBudgetLabel:['ميزانيتك','Your budget'],homeRecipesNote:['وصفة مسودة أصلية','original recipe drafts'],homeCalValue:['صوّر طبقك','Snap a plate'],homeCalNote:['أو دوّر بالاسم، بمصدر مكتوب','or search by name, sources shown'],
+ recipesScreenNote:['اختار لحد 12 وصفة تدخل في خطتك. فتح الشاشة بيبدّل لنوع الوصفات الموسّع من غير أسعار، وتقدر ترجع للأسعار التجريبية من الاختيار اللي تحت. الوصفات مسودات مش مجرّبة في المطبخ، ومفيش ضمان حساسية.','Pick up to 12 recipes for your plan. Opening this screen switches to the expanded unpriced recipe type; switch back to trial prices below any time. These are untested drafts; no allergy guarantee.'],
+ shoppingEmptyNote:['لسه مفيش قائمة شراء. اعمل خطتك الأول، وقائمة التسوق هتظهر هنا.','No shopping list yet. Build your plan first and the list will appear here.'],
  footer:['الوصفات مسودات أصلية، ومش خطة غذائية أو نصيحة صحية.','Original recipe drafts; not a nutrition plan or health advice.']
 };
 let lang='ar';try{const storedLang=localStorage.getItem('kaffini-lang');if(['ar','en'].includes(storedLang))lang=storedLang}catch{}
@@ -352,8 +357,8 @@ function runSuggest(reroll){
 $('suggest-week').onclick=()=>runSuggest(false);
 $('suggest-again').onclick=()=>runSuggest(true);
 
-$('planner').addEventListener('input',e=>{if(e.target.id==='persist-optin')return;if(e.target.id.startsWith('recipe_')){const rid=e.target.id.slice(7);if(!e.target.checked&&catalogSelectedOnly)catalogDeselectGrace.add(rid);else catalogDeselectGrace.delete(rid)}if(e.target.id==='dataset')catalogDeselectGrace.clear();if(['pantry-ingredient','pantry-amount','pantry-expiry','catalog-search','catalog-meal-filter'].includes(e.target.id)){if(!['catalog-search','catalog-meal-filter'].includes(e.target.id)){setError();updateClearLot()}return}
- if(e.target.id.startsWith('recipe_')&&chosenRecipes().length>MAX_CANDIDATES){e.target.checked=false;invalidate();markInvalid('catalogLimit',[e.target]);return}invalidate();if(e.target.id==='dataset'){renderLots();for(const i of allIngredients){const src=expanded()?(expandedNames[i.id]||i):i,span=$('dislike_'+i.id).nextElementSibling;span.dataset.ar=src.ar;span.dataset.en=src.en;span.textContent=src[lang]}}});
+const plannerInput=e=>{if(e.target.id==='persist-optin')return;if(e.target.id.startsWith('recipe_')){const rid=e.target.id.slice(7);if(!e.target.checked&&catalogSelectedOnly)catalogDeselectGrace.add(rid);else catalogDeselectGrace.delete(rid)}if(e.target.id==='dataset')catalogDeselectGrace.clear();if(['pantry-ingredient','pantry-amount','pantry-expiry','catalog-search','catalog-meal-filter'].includes(e.target.id)){if(!['catalog-search','catalog-meal-filter'].includes(e.target.id)){setError();updateClearLot()}return}
+ if(e.target.id.startsWith('recipe_')&&chosenRecipes().length>MAX_CANDIDATES){e.target.checked=false;invalidate();markInvalid('catalogLimit',[e.target]);return}invalidate();if(e.target.id==='dataset'){renderLots();for(const i of allIngredients){const src=expanded()?(expandedNames[i.id]||i):i,span=$('dislike_'+i.id).nextElementSibling;span.dataset.ar=src.ar;span.dataset.en=src.en;span.textContent=src[lang]}}};$('planner').addEventListener('input',plannerInput);$('recipes-host')?.addEventListener('input',plannerInput);
 function row(label,value){return append(el('div',null,'metric-row'),el('span',label),el('bdi',value))}
 function panel(title){return append(el('section',null,'panel'),el('h2',title))}
 function formatDay(date){return new Intl.DateTimeFormat(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'))}
@@ -646,3 +651,68 @@ restorePlanner();$('pantry-expiry').value=inputDates[1];pantryDraftBase={ingredi
 
 $('api-retry').onclick=()=>refreshLiveApi();
 refreshLiveApi();
+
+// app-shell:start — bottom navigation screens (home/plan/shopping/
+// calories/recipes) over the existing planner, result tabs, calories
+// section and recipe catalog. No engine or data behaviour changes:
+// the catalog section is moved into the recipes screen (its input
+// events still reach plannerInput via #recipes-host), shopping is the
+// result's shopping tab, calories is the existing calories section.
+let appScreen='home';
+function homeStats(){
+ const budget=$('budget')?.value?.trim(),people=$('people')?.value?.trim();
+ $('home-budget-value').textContent=budget?phrase(budget+' جنيه',budget+' EGP'):phrase('حدّدها','Set it');
+ $('home-people-value').textContent=people?phrase('لـ'+people+' أشخاص','for '+people+' people'):'';
+ $('home-recipes-value').textContent=String(CATALOG.recipes.length);
+ $('home-prices-note').textContent=apiState.status==='live'
+  ?phrase('أسعار البائعين محدّثة من خدمة كفّيني: '+apiState.count+' سعر، كل سعر بمصدره وتاريخه.','Seller prices are live from the Kaffini service: '+apiState.count+' prices, each with its source and date.')
+  :phrase('بنعرض النسخة المحفوظة من أسعار البائعين، كل سعر بمصدره وتاريخه.','Showing the saved copy of seller prices, each with its source and date.');
+ $('app-nav').setAttribute('aria-label',phrase('أقسام كفّيني','Kaffini sections'));
+}
+function showScreen(name,focus=true){
+ appScreen=name;document.body.dataset.screen=name;
+ $('screen-home').hidden=name!=='home';
+ $('screen-recipes').hidden=name!=='recipes';
+ if(name!=='shopping')$('screen-shopping-empty').hidden=true;
+ document.querySelectorAll('[data-screen-btn]').forEach(b=>{
+  const active=b.dataset.screenBtn===name;
+  b.classList.toggle('active',active);
+  b.setAttribute('aria-current',active?'page':'false');
+ });
+ if(name==='calories'){if(!caloriesOpen)showCalories(true)}
+ else if(caloriesOpen){caloriesOpen=false;applyCaloriesVisibility()}
+ if(name==='shopping'){
+  const tab=$('result-tab-shopping');
+  $('screen-shopping-empty').hidden=!!tab;
+  if(tab)tab.click();
+ }
+ if(name==='plan'&&!editing)$('result-tab-plan')?.click();
+ if(name==='recipes'&&$('dataset').value!=='expanded'){
+  $('dataset').value='expanded';
+  $('dataset').dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ if(name==='home')homeStats();
+ scrollTo(0,0);
+ if(focus){
+  const heading={home:'home-title',recipes:'recipes-screen-title',
+   shopping:$('result-tab-shopping')?null:'shopping-empty-title'}[name];
+  if(heading)$(heading)?.focus();
+ }
+}
+{
+ const catalogSection=document.querySelector('.catalog-mode');
+ if(catalogSection)$('recipes-host').append(catalogSection);
+ document.querySelectorAll('[data-screen-btn]').forEach(b=>
+  b.addEventListener('click',()=>showScreen(b.dataset.screenBtn)));
+ document.querySelectorAll('[data-goto]').forEach(b=>
+  b.addEventListener('click',()=>showScreen(b.dataset.goto)));
+ $('budget')?.addEventListener('input',homeStats);
+ $('people')?.addEventListener('input',homeStats);
+ new MutationObserver(homeStats).observe($('api-status'),
+  {childList:true,characterData:true,subtree:true});
+ new MutationObserver(()=>{homeStats();
+  if(appScreen==='shopping')$('screen-shopping-empty').hidden=!!$('result-tab-shopping')})
+  .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ showScreen('home',false);
+}
+// app-shell:end

@@ -901,6 +901,7 @@ html[lang="en"] .recipe-choice.deselect-grace .recipe-copy::after{content:"Desel
   .offline-note{display:none!important}
   .result-screen{break-before:page}
   .result-screen.plan-screen{break-before:auto}
+}
 /* Lane D screenshot audit (2026-12-27, real headless-shell captures
    AR/EN 320/390/1440 light/dark/print): filler and empty-surface fixes.
    Identity unchanged. */
@@ -921,10 +922,105 @@ summary{min-height:48px;padding-block:11px}
   .extracted-alternatives,.how-calculated,.compare-line{display:none!important}
 }
 
-</style></head><body>
+/* app-shell: premium mobile app frame — bottom navigation screens
+   (home/plan/shopping/calories/recipes), side rail on desktop.
+   Identity unchanged: olive, cream, tomato sparse. */
+header{position:sticky;top:0;z-index:30;max-width:none;align-items:center;
+ padding:12px max(16px,calc((100vw - 760px)/2));
+ background:color-mix(in srgb,var(--cream) 92%,transparent);
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand-name{font-size:1.45rem;margin:0}
+header h1{font-size:.85rem;font-weight:600;color:var(--muted);margin:2px 0 0}
+.lab-tag{display:inline-block;margin-top:2px}
+#calories-toggle{display:none}
+main{display:block;max-width:760px;padding:18px 16px 118px}
+footer{max-width:760px;padding:0 16px 108px}
+aside[hidden],#result[hidden]{display:none!important}
+#screen-home,#screen-recipes,#screen-shopping-empty{display:none}
+body[data-screen="home"] #screen-home{display:block}
+body[data-screen="recipes"] #screen-recipes{display:block}
+body[data-screen="shopping"] #screen-shopping-empty:not([hidden]){display:block}
+body[data-screen="home"] aside,body[data-screen="home"] #result,body[data-screen="home"] #calories,
+body[data-screen="recipes"] aside,body[data-screen="recipes"] #result,body[data-screen="recipes"] #calories,
+body[data-screen="shopping"] aside,body[data-screen="shopping"] #calories,
+body[data-screen="calories"] aside,body[data-screen="calories"] #result,
+body[data-screen="plan"] #calories{display:none!important}
+.home-hero{background:var(--ledger-bg);color:var(--ledger-ink);border-radius:22px;
+ padding:28px 24px;margin-bottom:14px}
+.home-eyebrow{color:color-mix(in srgb,var(--ledger-ink) 74%,transparent);font-size:.82rem;font-weight:700;margin:0 0 8px}
+.home-hero h2{font-size:1.65rem;line-height:1.35;margin:0 0 10px;max-width:22em}
+.home-sub{opacity:.92;margin:0 0 20px;max-width:34em}
+.home-cta{display:flex;gap:10px;flex-wrap:wrap}
+.home-cta button{min-height:52px;border-radius:14px;padding:12px 20px;margin:0;width:auto}
+.home-cta .primary{background:var(--ledger-ink);color:var(--ledger-bg);border-color:var(--ledger-ink)}
+.home-cta button:not(.primary){background:transparent;color:var(--ledger-ink);
+ border:1px solid color-mix(in srgb,var(--ledger-ink) 55%,transparent)}
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-card{display:grid;gap:3px;justify-items:start;text-align:start;align-content:start;
+ background:var(--paper);border:1px solid var(--line);border-radius:18px;
+ padding:16px 14px;min-height:104px;color:var(--ink)}
+.stat-label{font-size:.78rem;font-weight:700;color:var(--muted)}
+.stat-card strong{font-size:1.08rem;line-height:1.3;color:var(--green);overflow-wrap:anywhere}
+.stat-note{font-size:.78rem;color:var(--muted);line-height:1.45}
+.home-prices{background:var(--soft);color:var(--soft-ink);border-radius:14px;
+ padding:13px 16px;font-size:.88rem;margin:0}
+#screen-recipes>h2,#screen-shopping-empty>h2{font-size:1.45rem;margin-bottom:6px}
+#recipes-host .catalog-mode{background:var(--paper);border:1px solid var(--line);
+ border-radius:20px;padding:18px;margin-top:14px}
+#recipes-host .catalog-mode>h2{display:none}
+#screen-shopping-empty{background:var(--paper);border:1px solid var(--line);
+ border-radius:20px;padding:24px 20px}
+#screen-shopping-empty .primary{width:auto;margin-top:14px;border-radius:14px;padding:12px 22px}
+aside form{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px 18px}
+#result .panel{border-radius:18px}
+.result-header{border-radius:20px}
+#app-nav{position:fixed;inset-inline:0;bottom:0;z-index:40;display:flex;gap:2px;
+ background:var(--paper);border-top:1px solid var(--line);
+ padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+#app-nav button{flex:1 1 0;min-width:0;min-height:58px;display:grid;justify-items:center;
+ align-content:center;gap:3px;padding:7px 2px;border:0;border-radius:14px;
+ background:transparent;color:var(--muted);font-size:.74rem;font-weight:700}
+#app-nav button svg{width:23px;height:23px}
+#app-nav button.active{background:var(--soft);color:var(--soft-ink)}
+@media(max-width:350px){
+ main{padding:14px 10px 112px}
+ .home-hero{padding:22px 18px;border-radius:18px}
+ .home-hero h2{font-size:1.4rem}
+ .home-stats{gap:7px}
+ .stat-card{padding:13px 10px;min-height:96px}
+ .stat-card strong{font-size:1.02rem}
+ #app-nav button{font-size:.68rem}
+ header{padding-inline:12px}
+}
+@media(min-width:1024px){
+ body{padding-inline-start:96px}
+ #app-nav{inset-inline-start:0;inset-inline-end:auto;top:0;bottom:0;width:96px;
+  flex-direction:column;justify-content:center;gap:6px;border-top:0;
+  border-inline-end:1px solid var(--line);padding:16px 10px}
+ #app-nav button{flex:0 0 auto;min-height:72px;font-size:.78rem}
+ main{max-width:860px;padding-bottom:40px}
+ footer{max-width:860px;padding-bottom:32px}
+ header{padding-inline:max(24px,calc((100vw - 96px - 860px)/2))}
+ .home-hero{padding:38px 36px}
+ .home-hero h2{font-size:2rem}
+}
+@media print{
+ #app-nav,#screen-home,#screen-recipes,#screen-shopping-empty{display:none!important}
+ main{padding-bottom:0}
+}
+
+.api-strip{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.api-strip .api-status{flex:1 1 auto;margin:0}
+.api-strip #api-retry{flex:none;width:auto;margin:0}
+@media(max-width:680px){header h1{display:none}}
+main[data-state]{display:block;max-width:760px}
+.stat-card{justify-items:center;text-align:center}
+@media(min-width:1024px){main[data-state]{max-width:860px}}
+
+</style></head><body data-screen="home">
 <a class="skip-link" href="#main" data-ar="تخطَّ إلى المخطِّط" data-en="Skip to planner">تخطَّ إلى المخطِّط</a>
-<noscript><p>كفّيني محتاج جافاسكريبت علشان يشتغل، وخطة التجربة أسعارها خياليين ومكتوب عليها كده.</p><p lang="en" dir="ltr">Kaffini needs JavaScript to work; the trial plan uses labelled fictional prices.</p></noscript><header><div class="header-title"><strong class="brand-name" data-i18n="brand"></strong><h1 data-i18n="title"></h1><span class="lab-tag" data-i18n="lab"></span><p id="api-status" class="api-status" role="status"></p><button id="api-retry" type="button" hidden></button></div><div class="header-actions"><button id="calories-toggle" type="button" aria-pressed="false" aria-controls="calories" data-i18n="calories"></button><label class="appearance-label" for="appearance"><span class="visually-hidden" data-i18n="appearance"></span><select id="appearance"><option value="system" data-i18n="system"></option><option value="light" data-i18n="light"></option><option value="dark" data-i18n="dark"></option></select></label><button id="lang" type="button" lang="en" aria-label="التبديل إلى الإنجليزية">English</button><span id="lang-status" class="visually-hidden" role="status"></span></div></header>
-<main id="main" tabindex="-1"><p id="offline-note" class="hint warning offline-note" role="status" hidden></p><aside role="none"><form id="planner" novalidate aria-label="مخطط الوجبات">
+<noscript><p>كفّيني محتاج جافاسكريبت علشان يشتغل، وخطة التجربة أسعارها خياليين ومكتوب عليها كده.</p><p lang="en" dir="ltr">Kaffini needs JavaScript to work; the trial plan uses labelled fictional prices.</p></noscript><header><div class="header-title"><strong class="brand-name" data-i18n="brand"></strong><h1 data-i18n="title"></h1><span class="lab-tag" data-i18n="lab"></span></div><div class="header-actions"><button id="calories-toggle" type="button" aria-pressed="false" aria-controls="calories" data-i18n="calories"></button><label class="appearance-label" for="appearance"><span class="visually-hidden" data-i18n="appearance"></span><select id="appearance"><option value="system" data-i18n="system"></option><option value="light" data-i18n="light"></option><option value="dark" data-i18n="dark"></option></select></label><button id="lang" type="button" lang="en" aria-label="التبديل إلى الإنجليزية">English</button><span id="lang-status" class="visually-hidden" role="status"></span></div></header>
+<main id="main" tabindex="-1"><p id="offline-note" class="hint warning offline-note" role="status" hidden></p><div class="api-strip"><p id="api-status" class="api-status" role="status"></p><button id="api-retry" type="button" hidden></button></div><section id="screen-home" aria-labelledby="home-title"><div class="home-hero"><p class="home-eyebrow" data-i18n="homeEyebrow"></p><h2 id="home-title" tabindex="-1" data-i18n="homeTitle"></h2><p class="home-sub" data-i18n="homeSub"></p><div class="home-cta"><button type="button" class="primary" data-goto="plan" data-i18n="homePlanCta"></button><button type="button" data-goto="recipes" data-i18n="homeRecipesCta"></button></div></div><div class="home-stats"><button type="button" class="stat-card" data-goto="plan"><span class="stat-label" data-i18n="homeBudgetLabel"></span><strong id="home-budget-value"></strong><span class="stat-note" id="home-people-value"></span></button><button type="button" class="stat-card" data-goto="recipes"><span class="stat-label" data-i18n="navRecipes"></span><strong id="home-recipes-value"></strong><span class="stat-note" data-i18n="homeRecipesNote"></span></button><button type="button" class="stat-card" data-goto="calories"><span class="stat-label" data-i18n="navCalories"></span><strong data-i18n="homeCalValue"></strong><span class="stat-note" data-i18n="homeCalNote"></span></button></div><p class="home-prices" id="home-prices-note" role="status"></p></section><section id="screen-recipes" hidden aria-labelledby="recipes-screen-title"><h2 id="recipes-screen-title" tabindex="-1" data-i18n="navRecipes"></h2><p class="muted" data-i18n="recipesScreenNote"></p><div id="recipes-host"></div></section><section id="screen-shopping-empty" hidden aria-labelledby="shopping-empty-title"><h2 id="shopping-empty-title" tabindex="-1" data-i18n="navShopping"></h2><p class="muted" data-i18n="shoppingEmptyNote"></p><button type="button" class="primary" data-goto="plan" data-i18n="homePlanCta"></button></section><aside role="none"><form id="planner" novalidate aria-label="مخطط الوجبات">
 <nav class="wizard-progress" id="wizard-progress" aria-label="خطوات التخطيط"><button data-step="0" type="button" id="wizard-tab-0" class="active" aria-current="step" aria-controls="wizard-step-0"><bdi>1</bdi><span data-i18n="step1"></span></button><button data-step="1" type="button" id="wizard-tab-1" aria-controls="wizard-step-1" disabled><bdi>2</bdi><span data-i18n="step2"></span></button><button data-step="2" type="button" id="wizard-tab-2" aria-controls="wizard-step-2" disabled><bdi>3</bdi><span data-i18n="step3"></span></button></nav>
 <p id="step-count" class="visually-hidden" role="status"></p><p id="form-error" class="hint warning" role="alert" tabindex="-1" hidden></p>
 <div class="wizard-step" data-view="0" id="wizard-step-0" role="group" aria-labelledby="wizard-tab-0">
@@ -962,7 +1058,7 @@ summary{min-height:48px;padding-block:11px}
 <h3 id="cal-log-title" data-i18n="calLogTitle"></h3>
 <div id="cal-log"></div>
 </section>
-</section></main><footer data-i18n="footer"></footer><script type="module">
+</section></main><nav id="app-nav" aria-label="أقسام كفّيني"><button type="button" data-screen-btn="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span data-i18n="navHome"></span></button><button type="button" data-screen-btn="plan" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span data-i18n="navPlan"></span></button><button type="button" data-screen-btn="shopping" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><span data-i18n="navShopping"></span></button><button type="button" data-screen-btn="calories" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20c-4 0-7-3-7-7 0-3 2-5.5 4.5-6.5C10 8 11 9 12 9c.5-2 2-4 4.5-4.5C16 7 17 8.5 18 9.5 19 10.6 19 12 19 13c0 4-3 7-7 7Z"/></svg><span data-i18n="navCalories"></span></button><button type="button" data-screen-btn="recipes" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h13v18H6z"/><path d="M6 3v18"/><path d="M10 8h5M10 12h5"/></svg><span data-i18n="navRecipes"></span></button></nav><footer data-i18n="footer"></footer><script type="module">
 // ---- src/engine.mjs ----
 const {normalizeQuantity,egpToPiasters,formatEgp,solveMealBudget}=(()=>{
 /**
@@ -11186,6 +11282,11 @@ const dict={
  calSearchTitle:['دوّر على صنف','Search an item'],calSearch:['اسم الأكل بالعربي أو الإنجليزي','Food name in Arabic or English'],
  calPhotoTitle:['صوّر طبقك','Photograph your plate'],calPhoto:['اختار صورة الطبق','Choose a plate photo'],calLogTitle:['وجباتك','Your meals'],
  persistOptIn:['احفظ اختياراتي على الجهاز ده','Save my choices on this device'],persistPrivacy:['الحفظ اختياري ومقفول افتراضيًا. لو فعّلته، اختيارات المخطط هتتخزن في متصفح الجهاز ده بس، ومش هتتبعت لأي مكان ولا في حساب. تقدر تمسحها في أي وقت من هنا.','Saving is optional and off by default. If you turn it on, planner choices are stored only in the browser on this device, never sent anywhere, with no account. You can erase them here at any time.'],persistClear:['امسح الاختيارات المحفوظة','Erase saved choices'],
+ navHome:['الرئيسية','Home'],navPlan:['الخطة','Plan'],navShopping:['التسوق','Shopping'],navCalories:['السعرات','Calories'],navRecipes:['وصفات','Recipes'],
+ homeEyebrow:['أكل البيت على قد الميزانية','Home food that fits the budget'],homeTitle:['خطط أكلك، واعرف هتصرف كام قبل ما تشتري','Plan your food and know the cost before you shop'],homeSub:['ميزانية وعدد أشخاص ووجبات، وكفّيني يركّب خطة وقائمة شراء. أسعار البائعين لقطات بتاريخها ومصدرها، وخطة التجربة أسعارها خيالية ومكتوب عليها كده.','Budget, people and meals — Kaffini builds a plan and a shopping list. Seller prices are dated snapshots with sources; the trial plan uses labelled fictional prices.'],
+ homePlanCta:['اعمل خطتك','Build your plan'],homeRecipesCta:['شوف الوصفات','Browse recipes'],homeBudgetLabel:['ميزانيتك','Your budget'],homeRecipesNote:['وصفة مسودة أصلية','original recipe drafts'],homeCalValue:['صوّر طبقك','Snap a plate'],homeCalNote:['أو دوّر بالاسم، بمصدر مكتوب','or search by name, sources shown'],
+ recipesScreenNote:['اختار لحد 12 وصفة تدخل في خطتك. فتح الشاشة بيبدّل لنوع الوصفات الموسّع من غير أسعار، وتقدر ترجع للأسعار التجريبية من الاختيار اللي تحت. الوصفات مسودات مش مجرّبة في المطبخ، ومفيش ضمان حساسية.','Pick up to 12 recipes for your plan. Opening this screen switches to the expanded unpriced recipe type; switch back to trial prices below any time. These are untested drafts; no allergy guarantee.'],
+ shoppingEmptyNote:['لسه مفيش قائمة شراء. اعمل خطتك الأول، وقائمة التسوق هتظهر هنا.','No shopping list yet. Build your plan first and the list will appear here.'],
  footer:['الوصفات مسودات أصلية، ومش خطة غذائية أو نصيحة صحية.','Original recipe drafts; not a nutrition plan or health advice.']
 };
 let lang='ar';try{const storedLang=localStorage.getItem('kaffini-lang');if(['ar','en'].includes(storedLang))lang=storedLang}catch{}
@@ -11486,8 +11587,8 @@ function runSuggest(reroll){
 $('suggest-week').onclick=()=>runSuggest(false);
 $('suggest-again').onclick=()=>runSuggest(true);
 
-$('planner').addEventListener('input',e=>{if(e.target.id==='persist-optin')return;if(e.target.id.startsWith('recipe_')){const rid=e.target.id.slice(7);if(!e.target.checked&&catalogSelectedOnly)catalogDeselectGrace.add(rid);else catalogDeselectGrace.delete(rid)}if(e.target.id==='dataset')catalogDeselectGrace.clear();if(['pantry-ingredient','pantry-amount','pantry-expiry','catalog-search','catalog-meal-filter'].includes(e.target.id)){if(!['catalog-search','catalog-meal-filter'].includes(e.target.id)){setError();updateClearLot()}return}
- if(e.target.id.startsWith('recipe_')&&chosenRecipes().length>MAX_CANDIDATES){e.target.checked=false;invalidate();markInvalid('catalogLimit',[e.target]);return}invalidate();if(e.target.id==='dataset'){renderLots();for(const i of allIngredients){const src=expanded()?(expandedNames[i.id]||i):i,span=$('dislike_'+i.id).nextElementSibling;span.dataset.ar=src.ar;span.dataset.en=src.en;span.textContent=src[lang]}}});
+const plannerInput=e=>{if(e.target.id==='persist-optin')return;if(e.target.id.startsWith('recipe_')){const rid=e.target.id.slice(7);if(!e.target.checked&&catalogSelectedOnly)catalogDeselectGrace.add(rid);else catalogDeselectGrace.delete(rid)}if(e.target.id==='dataset')catalogDeselectGrace.clear();if(['pantry-ingredient','pantry-amount','pantry-expiry','catalog-search','catalog-meal-filter'].includes(e.target.id)){if(!['catalog-search','catalog-meal-filter'].includes(e.target.id)){setError();updateClearLot()}return}
+ if(e.target.id.startsWith('recipe_')&&chosenRecipes().length>MAX_CANDIDATES){e.target.checked=false;invalidate();markInvalid('catalogLimit',[e.target]);return}invalidate();if(e.target.id==='dataset'){renderLots();for(const i of allIngredients){const src=expanded()?(expandedNames[i.id]||i):i,span=$('dislike_'+i.id).nextElementSibling;span.dataset.ar=src.ar;span.dataset.en=src.en;span.textContent=src[lang]}}};$('planner').addEventListener('input',plannerInput);$('recipes-host')?.addEventListener('input',plannerInput);
 function row(label,value){return append(el('div',null,'metric-row'),el('span',label),el('bdi',value))}
 function panel(title){return append(el('section',null,'panel'),el('h2',title))}
 function formatDay(date){return new Intl.DateTimeFormat(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'))}
@@ -11780,6 +11881,71 @@ restorePlanner();$('pantry-expiry').value=inputDates[1];pantryDraftBase={ingredi
 
 $('api-retry').onclick=()=>refreshLiveApi();
 refreshLiveApi();
+
+// app-shell:start — bottom navigation screens (home/plan/shopping/
+// calories/recipes) over the existing planner, result tabs, calories
+// section and recipe catalog. No engine or data behaviour changes:
+// the catalog section is moved into the recipes screen (its input
+// events still reach plannerInput via #recipes-host), shopping is the
+// result's shopping tab, calories is the existing calories section.
+let appScreen='home';
+function homeStats(){
+ const budget=$('budget')?.value?.trim(),people=$('people')?.value?.trim();
+ $('home-budget-value').textContent=budget?phrase(budget+' جنيه',budget+' EGP'):phrase('حدّدها','Set it');
+ $('home-people-value').textContent=people?phrase('لـ'+people+' أشخاص','for '+people+' people'):'';
+ $('home-recipes-value').textContent=String(CATALOG.recipes.length);
+ $('home-prices-note').textContent=apiState.status==='live'
+  ?phrase('أسعار البائعين محدّثة من خدمة كفّيني: '+apiState.count+' سعر، كل سعر بمصدره وتاريخه.','Seller prices are live from the Kaffini service: '+apiState.count+' prices, each with its source and date.')
+  :phrase('بنعرض النسخة المحفوظة من أسعار البائعين، كل سعر بمصدره وتاريخه.','Showing the saved copy of seller prices, each with its source and date.');
+ $('app-nav').setAttribute('aria-label',phrase('أقسام كفّيني','Kaffini sections'));
+}
+function showScreen(name,focus=true){
+ appScreen=name;document.body.dataset.screen=name;
+ $('screen-home').hidden=name!=='home';
+ $('screen-recipes').hidden=name!=='recipes';
+ if(name!=='shopping')$('screen-shopping-empty').hidden=true;
+ document.querySelectorAll('[data-screen-btn]').forEach(b=>{
+  const active=b.dataset.screenBtn===name;
+  b.classList.toggle('active',active);
+  b.setAttribute('aria-current',active?'page':'false');
+ });
+ if(name==='calories'){if(!caloriesOpen)showCalories(true)}
+ else if(caloriesOpen){caloriesOpen=false;applyCaloriesVisibility()}
+ if(name==='shopping'){
+  const tab=$('result-tab-shopping');
+  $('screen-shopping-empty').hidden=!!tab;
+  if(tab)tab.click();
+ }
+ if(name==='plan'&&!editing)$('result-tab-plan')?.click();
+ if(name==='recipes'&&$('dataset').value!=='expanded'){
+  $('dataset').value='expanded';
+  $('dataset').dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ if(name==='home')homeStats();
+ scrollTo(0,0);
+ if(focus){
+  const heading={home:'home-title',recipes:'recipes-screen-title',
+   shopping:$('result-tab-shopping')?null:'shopping-empty-title'}[name];
+  if(heading)$(heading)?.focus();
+ }
+}
+{
+ const catalogSection=document.querySelector('.catalog-mode');
+ if(catalogSection)$('recipes-host').append(catalogSection);
+ document.querySelectorAll('[data-screen-btn]').forEach(b=>
+  b.addEventListener('click',()=>showScreen(b.dataset.screenBtn)));
+ document.querySelectorAll('[data-goto]').forEach(b=>
+  b.addEventListener('click',()=>showScreen(b.dataset.goto)));
+ $('budget')?.addEventListener('input',homeStats);
+ $('people')?.addEventListener('input',homeStats);
+ new MutationObserver(homeStats).observe($('api-status'),
+  {childList:true,characterData:true,subtree:true});
+ new MutationObserver(()=>{homeStats();
+  if(appScreen==='shopping')$('screen-shopping-empty').hidden=!!$('result-tab-shopping')})
+  .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ showScreen('home',false);
+}
+// app-shell:end
 
 })();
 </script></body></html>

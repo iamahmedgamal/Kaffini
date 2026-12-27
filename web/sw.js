@@ -13,6 +13,8 @@
 // v4: CSV download buttons wired into web/app.mjs (round 6 lane A).
 // v5: round 7 (9 lanes) precached-file changes + worker hardening.
 // v7: round 8 integrated (precache +6 modules, catalog 40, web changes).
+// v11: app-shell bottom navigation (home/plan/shopping/calories/
+// recipes screens) in precached index/app/style; VERSION bumps.
 // v10: closure-audit web fixes (honest API wording, live-row bounds,
 // 48px alternatives target, manifest/index wording).
 // v9: integrator union (live API + calories/photo + lane I/D/H/J
@@ -55,7 +57,7 @@
 // (precached file changed, VERSION bumps per the rule above).
 // v8: audit lane H — allergy checkboxes completed in web/app.mjs and
 // actual-body size guard below; precached files changed, so VERSION bumps.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 

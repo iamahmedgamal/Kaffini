@@ -571,3 +571,41 @@ nothing missing. Read the final section first for current heads/blockers.
 - Remains honest: 342 recipes to 500, 38 catalog ingredients without
   extracted rows, first cron slice unobserved, device/Ahmed screenshots,
   Meta vision license/live probe, icon approval, kitchen validation.
+
+## App shell (2026-12-27, base main 0106cc89)
+- Ahmed verbatim: the HTML demo is primitive, not an application.
+  Kaffini is now a real app shell: bottom navigation
+  الرئيسية/الخطة/التسوق/السعرات/وصفات (Home/Plan/Shopping/Calories/
+  Recipes), side rail on desktop, home hero + budget/recipes/calories
+  cards, slim sticky app bar. Existing engine/data/API wiring reused:
+  plan = wizard + result tabs, shopping = result shopping tab (honest
+  empty state before a plan), calories = existing search/photo
+  section, recipes = catalog moved into its own screen (opening it
+  switches to the expanded unpriced recipe type, labelled in the
+  screen note, dataset select stays visible to switch back).
+- Live root serves the app: Worker allowlist routes /, /index.html,
+  /style.css, /app.mjs, /manifest.webmanifest, /sw.js, /src/*.mjs
+  from KV keys app/<path> (uploaded at deploy from the pushed SHA);
+  missing asset = honest JSON 404. /api/*, sliced cron
+  17 4,10,16,22 * * 1,4 UTC, AI and photo routes unchanged.
+- SW v11, demo 1,060,133 bytes regenerated, tests 863/863
+  (TMPDIR outside repo; +3 app-shell tests, version/size/dataset
+  pins updated honestly for the shell).
+- This commit is on main base 0106cc89; Cloudflare deploy (KV app
+  assets + Worker) and live verification of root/health/prices/AI
+  follow from this pushed SHA. Successor: ls-remote main for the
+  exact head and curl the live root before claiming it serves.
+- Remains honest: device/Ahmed screenshots + verdict, first cron
+  slice unobserved until Mon 2026-12-28, 342 recipes to 500, 38
+  catalog ingredients without extracted rows, Meta vision
+  license/live probe, icon approval (icons still []), kitchen
+  validation, privacy/terms pages, custom domain decision.
+- Screenshot proof (real Chromium headless-shell, local serve):
+  24 captures — home AR/EN x light/dark x 320/390, screen tour
+  shopping-empty/plan/step2/result/shopping/calories/recipes AR
+  light + EN dark 390, home/plan 1440 side rail — 0 horizontal
+  overflow, 0 page errors, frames reviewed by eye. The matrix
+  caught: an unclosed @media print block in style.css (everything
+  after it, incl. lane-D screen fixes, was print-only) — closed;
+  recipes screen hidden by the global [hidden] rule — showScreen
+  now toggles hidden; desktop main grid specificity — fixed.

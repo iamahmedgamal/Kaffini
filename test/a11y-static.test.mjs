@@ -79,7 +79,7 @@ const contrast = (a, b) => {
 // ---- markup contract --------------------------------------------------------
 
 test('skip link is the first focusable element and targets a focusable main', () => {
-  const body = html.slice(html.indexOf('<body>'));
+  const body = html.slice(html.indexOf('<body'));
   const first = body.match(/<(a|button|input|select|summary)\b[^>]*>/);
   assert.ok(first, 'no focusable element in body');
   assert.match(first[0], /class="skip-link"/, 'first focusable element is not the skip link');

@@ -29,14 +29,18 @@ Current status and handoff notes live in [HANDOFF.md](HANDOFF.md).
 ## Current state (integrator round + closure audit, 2026-12-27)
 
 
-- `npm test`: **860/860 pass** (deterministic Node unit/invariant suite,
+- `npm test`: **863/863 pass** (deterministic Node unit/invariant suite,
 
   no dependencies, no network; TMPDIR outside the repo).
 - Live API wired into the web UI (seller prices + AI explain, saved-copy
   fallback), calories search/photo screens, photo-vision endpoint in
   the Worker, 158-recipe catalog, 291 extracted price rows, seller
   basket as the result hero over the fictional total, real today/
-  tomorrow plan dates, opt-in planner persistence, SW v10, demo 1,045,361 bytes.
+  tomorrow plan dates, opt-in planner persistence, SW v11, demo 1,060,133 bytes.
+- App shell (2026-12-27): bottom navigation screens
+  الرئيسية/الخطة/التسوق/السعرات/وصفات (Home/Plan/Shopping/Calories/
+  Recipes), side rail on desktop, served at the live Worker root
+  from KV app assets; /api/*, cron and AI unchanged.
 - Screenshot matrix proven 2026-12-27: 74 real headless-shell captures
   (6 states x AR/EN x light/dark x 320/390/1440 + print), 0 horizontal
   overflow, 0 contrast failures. Device/Ahmed screenshots still owed.

@@ -51,3 +51,29 @@ The following are representative licensed photographs, not proof that the pictur
 - **./photos/ingredient-parsley.webp** — Liat Portal (file description); HaJunkiyada (Commons author field); [File:Liat Portal for Foodie Disorder - Parsley.jpg](https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Parsley.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
 
 - **./photos/ingredient-salt.webp** — IgorCalzone1; [File:Salz in Schale.jpg](https://commons.wikimedia.org/wiki/File:Salz_in_Schale.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+### Second expanded photo batch — 2026-12-27
+
+These are representative dish and ingredient images individually licensed; not evidence of exact draft-recipe preparation, cooking safety, milk pasteurization or specific product brand. Public-domain originals are identified on the source page.
+
+- **./photos/ingredient-white-cabbage.webp** — Marc-Lautenbacher; [File:A halved head of white cabbage.jpg](https://commons.wikimedia.org/wiki/File:A_halved_head_of_white_cabbage.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-milk.webp** — Santeri Viinamäki; [File:Glass of milk.jpg](https://commons.wikimedia.org/wiki/File:Glass_of_milk.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-bell-pepper.webp** — Evan-Amos; [File:Green-Bell-Pepper.jpg](https://commons.wikimedia.org/wiki/File:Green-Bell-Pepper.jpg); [Public domain](https://creativecommons.org/publicdomain/mark/1.0/); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-black-pepper.webp** — Eliška Jindříšková; [File:Ground black pepper.jpg](https://commons.wikimedia.org/wiki/File:Ground_black_pepper.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/meal-hawawshi.webp** — Mohamed Moheyeldin; [File:Hawawshi Main 2 Mohamed Moheyeldin.jpg](https://commons.wikimedia.org/wiki/File:Hawawshi_Main_2_Mohamed_Moheyeldin.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-raw-chicken.webp** — Dnor; [File:Kycklingfilé.jpg](https://commons.wikimedia.org/wiki/File:Kycklingfil%C3%A9.jpg); [Public domain](https://creativecommons.org/publicdomain/mark/1.0/); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/meal-lentil-rice.webp** — Liat Portal (file description); HaJunkiyada (Commons author field); [File:Liat Portal for Foodie Disorder - Mujaddara.jpg](https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Mujaddara.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/meal-mesaqaa.webp** — Reem Al-Kashif; [File:Mesaqaa.jpg](https://commons.wikimedia.org/wiki/File:Mesaqaa.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/meal-stuffed-pepper.webp** — Wiki leylek; [File:Stuffed peppers with rice.jpg](https://commons.wikimedia.org/wiki/File:Stuffed_peppers_with_rice.jpg); [CC BY 4.0](https://creativecommons.org/licenses/by/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-zucchini.webp** — Evan-Amos; [File:Zucchini-Whole.jpg](https://commons.wikimedia.org/wiki/File:Zucchini-Whole.jpg); [Public domain](https://creativecommons.org/publicdomain/mark/1.0/); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/meal-cabbage-mahshi.webp** — نجاح العلم; [File:محشي كرنب اكل مصري تقليدي.jpg](https://commons.wikimedia.org/wiki/File:%D9%85%D8%AD%D8%B4%D9%8A_%D9%83%D8%B1%D9%86%D8%A8_%D8%A7%D9%83%D9%84_%D9%85%D8%B5%D8%B1%D9%8A_%D8%AA%D9%82%D9%84%D9%8A%D8%AF%D9%8A.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.

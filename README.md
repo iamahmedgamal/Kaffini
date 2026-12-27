@@ -409,6 +409,7 @@ fresh screenshot pass (see *Current state*).
 | `src/price-extract.mjs` | Extracted-price freshness/stale demotion |
 | `src/price-catalog.mjs` | Canonical ingredient→seller products, unit prices, basket split vs single |
 | `src/price-sources.mjs` / `scripts/extract-prices.mjs` | Seller registry, cadence/TTL, stop-on-block extraction framework |
+| `src/supermarket-offer-reference.mjs` / `scripts/import-supermarket-reference.mjs` | Offline dated Spinneys offer evidence; never planner/average input (docs/SPINNEYS-OFFER-REFERENCE.md) |
 | `src/price-refresh.mjs` | Manifest-on-open cache TTL/SWR/offline last-known |
 | `src/price-api-core.mjs` / `src/price-api-client.mjs` / `worker/` | Price API core, app client (own API), Cloudflare Worker (prices + `POST /api/ai` Workers AI + Mon/Thu refresh cron) |
 | `src/price-refresh-core.mjs` | Server-only refresh logic shared by Worker cron + Node runner (explicit-EGP structured only, pack-aware match, robots, stop-on-block, per-slice fetch budget; never in web bundle) |

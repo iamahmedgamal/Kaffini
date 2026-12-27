@@ -1,0 +1,10 @@
+# Spinneys Egypt: dated offer evidence (not live pricing)
+
+On 2026-12-27, two ordinary public HTTPS GETs returned HTTP 200. We manually transcribed five displayed product-card facts, not a full catalog. Server Date headers were 15:01:37 and 15:02:32 UTC, respectively. URLs and timestamps are included in the fixture. The seller displayed “Select Area” without an area selection; the website terms describe delivery by area. No promo end/start dates or stock confirmation were observed. The larger crossed-out amounts are displayed comparisons, not a sourced normal-price or market benchmark. The cheese quote is per 200 g by weight, not per kg despite its title. Rice form/origin, milk processing/fat compatibility, cheese subtype, flour and pasta form all require independent canonical validation.
+
+- [Weekly deals](https://www.spinneys-egypt.com/en/deals/week-deals)
+- [Grocery deals](https://www.spinneys-egypt.com/en/category/grocery/deals)
+- [Terms](https://spinneys-egypt.com/en/terms-and-conditions)
+- [Robots](https://www.spinneys-egypt.com/robots.txt): on observation, public deal pages were not disallowed; API/GraphQL and other restricted paths were not accessed. No published feed/reuse license was confirmed.
+
+Reproduce offline: `node scripts/import-supermarket-reference.mjs data/spinneys-offer-reference-20261227.json` and `node --test test/supermarket-offer-reference.test.mjs`. The importer accepts only manually captured cards in the explicit known product/source map, refuses mismatched denominations/duplicate products, and uses integer piasters and exact unit ratios. It performs no network requests. It is deliberately not connected to the planner, market average, price book, checkout, automation or UI. No freshness or availability is inferred. Before any recurring retrieval, verify current access terms and obtain a permitted reliable feed or explicit permission; preserve location/validity/stock and exact canonical matching, and stop at refusal. Do not auto-enable scraping, substitute these prices into market averages or treat them as checkout quotes.

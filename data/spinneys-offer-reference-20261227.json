@@ -1,0 +1,14 @@
+{
+  "schemaVersion":"spinneys-manual-observation-v1",
+  "observations":[
+    {"sourceUrl":"https://www.spinneys-egypt.com/en/deals/week-deals","observedAtUtc":"2026-12-27T15:01:37.000Z","deliveryAreaLabel":"Select Area","cards":[
+      {"title":"Rehana Flour Excellent - 1kg","productPath":"/en/product/rehana-fine-flour-1-kg-1kg","displayedPrices":"27.95 EGP 39.95 EGP"},
+      {"title":"Domty Low Salt Cheese - Kg","productPath":"/en/product/domty-low-salt-cheese-by-weight","displayedPrices":"31.90 EGP / 0.2 Kg 39.99 EGP / 0.2 Kg"},
+      {"title":"Almarai - Milk Half Cream - 1l","productPath":"/en/product/al-marai-milk-half-cream-1-l","displayedPrices":"56.25 EGP 57.25 EGP"}
+    ]},
+    {"sourceUrl":"https://www.spinneys-egypt.com/en/category/grocery/deals","observedAtUtc":"2026-12-27T15:02:32.000Z","deliveryAreaLabel":"Select Area","cards":[
+      {"title":"Al Saa Rice - 5 Kg","productPath":"/en/product/al-saa-rice-5-kg-spinneys","displayedPrices":"188.95 EGP 199.00 EGP"},
+      {"title":"Al Doha Elbow Pasta - 400 Gr","productPath":"/en/product/el-doha-elbow-pasta-400-gm-spinneys","displayedPrices":"25.95 EGP 27.95 EGP"}
+    ]}
+  ]
+}

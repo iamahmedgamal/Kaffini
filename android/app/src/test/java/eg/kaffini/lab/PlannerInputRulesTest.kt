@@ -14,10 +14,16 @@ class PlannerInputRulesTest {
   assertEquals("within_budget",second["status"].asString);assertEquals(first["minimumFeasiblePiasters"],second["minimumFeasiblePiasters"])
  }
  @Test fun noFakePriceOrDroppedSlots(){
-  val six=PlannerInputRules.days.take(6).map{"$it:breakfast"}.toSet()
+  val six=PlannerInputRules.days.flatMap{d->PlannerInputRules.meals.map{"$d:$it"}}.toSet()
   val unknown=JsonParser.parseString(OfflinePlanner.calculate(input("180",six,false))).asJsonObject
-  assertEquals(6,unknown.getAsJsonArray("requestedSlots").size());assertEquals("not_computable",unknown["classification"].asString);assertTrue(unknown["minimumFeasiblePiasters"].isJsonNull)
-  assertThrows(IllegalArgumentException::class.java){input("180",six+"2027-01-01:breakfast")}
+  assertEquals(21,unknown.getAsJsonArray("requestedSlots").size());assertEquals("not_computable",unknown["classification"].asString);assertTrue(unknown["minimumFeasiblePiasters"].isJsonNull)
+  assertThrows(IllegalArgumentException::class.java){input("180",six+"2027-01-02:breakfast")}
+ }
+ @Test fun completeWeeklyCandidate(){
+  val slots=PlannerInputRules.days.flatMap{d->PlannerInputRules.meals.map{"$d:$it"}}.toSet()
+  val r=JsonParser.parseString(OfflinePlanner.calculate(input("2000",slots))).asJsonObject
+  assertEquals(21,r.getAsJsonArray("requestedSlots").size());assertEquals(21,r.getAsJsonObject("best").getAsJsonArray("plan").size())
+  assertEquals("feasible",r["classification"].asString);assertTrue(r["minimumFeasiblePiasters"].isJsonNull);assertTrue(r["budgetGapPiasters"].isJsonNull)
  }
  @Test fun invalidInputsFailClosed(){
   for(s in listOf("","NaN","-1","1.555","1e3","1000000.01"))assertNull(PlannerInputRules.budget(s))

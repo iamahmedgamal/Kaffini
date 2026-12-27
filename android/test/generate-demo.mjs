@@ -4,7 +4,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 const root=path.resolve(process.argv[2]??'.'), out=path.resolve(process.argv[3]??'android/app/build/generated/demoAssets');
-const pins={'src/engine.mjs':'7e31f681abfe2e6cc7eaca3db29aa4c76fc5456f','src/fixtures.mjs':'a0e049c828c9ccbb5ad08d158757fc6350a28055','data/recipes.json':'db9eed1ff6ede97478ff2dc60b4d7373bd6264d2'};
+const pins={'src/engine.mjs':'b20668e01e121dbfc9d67cd676f6ab7ff8aac5f3','src/fixtures.mjs':'a0e049c828c9ccbb5ad08d158757fc6350a28055','data/recipes.json':'db9eed1ff6ede97478ff2dc60b4d7373bd6264d2'};
 function blob(data){return createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex')}
 for(const [name,sha] of Object.entries(pins)){const data=fs.readFileSync(path.join(root,name));assert.equal(blob(data),sha,'Review asset provenance drift: '+name)}
 const {demoInput,INGREDIENTS,RECIPES}=await import(pathToFileURL(root+'/src/fixtures.mjs'));const {solveMealBudget}=await import(pathToFileURL(root+'/src/engine.mjs'));

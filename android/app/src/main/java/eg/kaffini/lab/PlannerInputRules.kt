@@ -14,7 +14,7 @@ internal object PlannerInputRules {
         x.toBigDecimal().movePointRight(2).longValueExact().also{require(it in 0..100_000_000)}
     }.getOrNull()
     fun build(base:String,budgetRaw:String,people:Int,slots:Set<String>,devices:Set<String>,allergies:Set<String>,dislikes:Set<String>,pantry:String,split:Boolean,demoPrices:Boolean):String {
-        val piasters=requireNotNull(budget(budgetRaw));require(people in 1..12);require(slots.size in 1..6);require(equipment.containsAll(devices));require(allergens.containsAll(allergies))
+        val piasters=requireNotNull(budget(budgetRaw));require(people in 1..12);require(slots.size in 1..21);require(equipment.containsAll(devices));require(allergens.containsAll(allergies))
         val o=JsonParser.parseString(base).asJsonObject
         val ingredientUnits=o.getAsJsonArray("ingredients").associate{val item=it.asJsonObject;item["id"].asString to item["unit"].asString}
         require(ingredientUnits.keys.containsAll(dislikes))

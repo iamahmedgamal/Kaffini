@@ -192,7 +192,7 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
     fun toggle(s:String,id:String)=(values(s).let{if(id in it)it-id else it+id}).sorted().joinToString(",")
     val piasters=PlannerInputRules.budget(budget)
     val chosen=values(slots)
-    var dayCount by rememberSaveable{mutableStateOf(maxOf(2,initial.array("slots").maxOfOrNull{PlannerInputRules.days.indexOf(it.getString("date"))+1}?:2))}
+    var dayCount by rememberSaveable{mutableStateOf(if(!hasSaved)7 else maxOf(1,initial.array("slots").maxOfOrNull{PlannerInputRules.days.indexOf(it.getString("date"))+1}?:1))}
     val canReduce=dayCount>1&&chosen.none{it.startsWith(PlannerInputRules.days[dayCount-1]+":")}
     val pantryLots=JSONArray(pantry)
     Title(t(ar,"ظبّط ميزانية أكلك","Set your food budget"))
@@ -203,13 +203,15 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(t(ar,"عدد الناس","People"),Modifier.weight(1f),fontWeight=FontWeight.SemiBold);OutlinedButton(onClick={people--},enabled=people>1,modifier=Modifier.heightIn(min=48.dp)){Text("−")};Text(people.toString(),Modifier.padding(12.dp),fontSize=22.sp,fontWeight=FontWeight.Bold);OutlinedButton(onClick={people++},enabled=people<12,modifier=Modifier.heightIn(min=48.dp)){Text("+")}}
     HorizontalDivider()
     Heading(t(ar,"2. الوجبات اللي محتاجها","2. Meals you need"))
-    Text(t(ar,"اختار فترة من 1 لـ 7 أيام، وبحد أقصى 6 وجبات في المحرك الحالي. مش خطة 21 وجبة كاملة لسه.","Choose 1–7 days, up to 6 meals in the current solver. A complete 21-meal week is not supported yet."),fontSize=13.sp)
+    Text(t(ar,"اختار من يوم لـ 7 أيام، لحد 3 وجبات يومياً. الخطط الكبيرة بحث محدود؛ مش بنضمن إنها أرخص خطة ممكنة.","Choose 1–7 days, up to 3 meals per day. Larger plans use bounded search, not a guaranteed cheapest plan."),fontSize=13.sp)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(t(ar,"عدد الأيام","Days"),Modifier.weight(1f));OutlinedButton(onClick={dayCount--},enabled=canReduce){Text("−")};Text(dayCount.toString(),Modifier.padding(12.dp),fontSize=21.sp);OutlinedButton(onClick={dayCount++},enabled=dayCount<7){Text("+")}}
     if(dayCount>1&&!canReduce)Text(t(ar,"لو هتقلل الأيام، شيل وجبات آخر يوم بنفسك الأول.","To reduce days, first deselect meals on the final day."),fontSize=12.sp)
-    Text(t(ar,"المختار: ${chosen.size}/6 وجبات","Selected: ${chosen.size}/6 meals"),fontWeight=FontWeight.SemiBold)
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(t(ar,"المختار: ${chosen.size}/${dayCount*3} وجبات","Selected: ${chosen.size}/${dayCount*3} meals"),Modifier.weight(1f),fontWeight=FontWeight.SemiBold);TextButton(onClick={slots=PlannerInputRules.days.take(dayCount).flatMap{d->listOf("breakfast","lunch","dinner").map{"$d:$it"}}.joinToString(",")}){Text(t(ar,"اختيار الكل","All"))};TextButton(onClick={slots=""}){Text(t(ar,"مسح","Clear"))}}
     for(day in PlannerInputRules.days.take(dayCount)){
         Text(date(ar,day),fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
-        for(m in listOf("breakfast","lunch","dinner")){val key="$day:$m";CheckRow(meal(ar,m),key in chosen,enabled=key in chosen||chosen.size<6){slots=toggle(slots,key)}}
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+            for(m in listOf("breakfast","lunch","dinner")){val key="$day:$m";FilterChip(selected=key in chosen,onClick={slots=toggle(slots,key)},label={Text(meal(ar,m))},modifier=Modifier.weight(1f).heightIn(min=48.dp))}
+        }
     }
     HorizontalDivider()
     Heading(t(ar,"3. عندك إيه في المطبخ؟","3. Your kitchen"))
@@ -253,20 +255,23 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
     val classification=result.getString("classification")
     val budget=result.getLong("budgetPiasters")
     val best=result.optJSONObject("best")
-    val total=result.longOrNull("minimumFeasiblePiasters")
+    val provenTotal=result.longOrNull("minimumFeasiblePiasters")
+    val bounded=status=="search_limited"
+    val total=if(bounded)best?.longOrNull("totalPiasters") else provenTotal
     val slots=result.array("requestedSlots")
     val plan=best?.array("plan")?:emptyList()
     Title(t(ar,"الأسبوع ده","This week"))
     Surface(color=if(status=="within_budget")Olive else MaterialTheme.colorScheme.surfaceVariant,contentColor=if(status=="within_budget")Cream else MaterialTheme.colorScheme.onSurface,shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth()){
         Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(when(status){"within_budget"->t(ar,"داخل الميزانية","Within budget");"over_budget"->t(ar,"الميزانية مش كفاية","Over budget");"no_feasible_menu"->t(ar,"مفيش وجبات مناسبة للقيود","No eligible meals");"search_limited"->t(ar,"الحساب وصل لحد البحث","Search limit reached");else->t(ar,"لسه التكلفة مش معروفة","Cost unavailable")},fontWeight=FontWeight.Bold,color=if(status=="over_budget")MaterialTheme.colorScheme.error else LocalContentColor.current)
+            Text(when(status){"within_budget"->t(ar,"داخل الميزانية","Within budget");"over_budget"->t(ar,"الميزانية مش كفاية","Over budget");"no_feasible_menu"->t(ar,"مفيش وجبات مناسبة للقيود","No eligible meals");"search_limited"->if(classification=="feasible")t(ar,"لقينا خطة كاملة جوه الميزانية","Found a complete plan within budget")else t(ar,"لم نثبت خطة ضمن الميزانية","No proven plan within budget");else->t(ar,"لسه التكلفة مش معروفة","Cost unavailable")},fontWeight=FontWeight.Bold,color=if(status=="over_budget")MaterialTheme.colorScheme.error else LocalContentColor.current)
             Amount(total,ar)
+            if(bounded)Text(t(ar,"تكلفة الخطة اللي لقيناها، مش أقل تكلفة مؤكدة.","Candidate plan cost, not a proven minimum."),fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(classification=="infeasible"&&status!="over_budget")Text(t(ar,"القيود الحالية مش بتسمح بخطة كاملة.","Current constraints cannot produce a complete plan."),color=MaterialTheme.colorScheme.error)
             if(classification=="not_computable")Text(t(ar,"مفيش تكلفة مؤكدة للحالة دي.","No proven total for these inputs."),color=MaterialTheme.colorScheme.onSurfaceVariant)
             Text(t(ar,"ميزانيتك ${money(ar,budget)}","Budget: ${money(ar,budget)}"),fontSize=14.sp)
             if(total!=null){
                 val gap=Rules.gap(budget,total)!!
-                Text(if(gap>0)t(ar,"ناقصك ${money(ar,gap)}","Short by ${money(ar,gap)}") else t(ar,"فاضل ${money(ar,Rules.remaining(budget,total))}","Remaining ${money(ar,Rules.remaining(budget,total))}"),fontWeight=FontWeight.SemiBold)
+                Text(if(gap>0)if(bounded)t(ar,"الخطة دي أعلى بـ ${money(ar,gap)}","This candidate is over by ${money(ar,gap)}")else t(ar,"ناقصك ${money(ar,gap)}","Short by ${money(ar,gap)}") else t(ar,"فاضل ${money(ar,Rules.remaining(budget,total))}","Remaining ${money(ar,Rules.remaining(budget,total))}"),fontWeight=FontWeight.SemiBold)
                 Rules.progress(budget,total)?.let{p->Row(Modifier.fillMaxWidth().height(6.dp).background(if(status=="within_budget")Cream.copy(alpha=.22f) else MaterialTheme.colorScheme.outline)){Box(Modifier.fillMaxHeight().fillMaxWidth(p).background(if(status=="within_budget")Cream else MaterialTheme.colorScheme.error))}}
                 Text(t(ar,"${plan.size}/${slots.size} وجبات في المثال","${plan.size}/${slots.size} meals in demo"))
             }else Text(t(ar,"${slots.size} وجبات مطلوبة؛ مفيش سلة مسعّرة كاملة. السعر المفقود مش صفر.","${slots.size} requested meals; no priced basket. Missing prices are not zero."))
@@ -289,7 +294,8 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
 @Composable private fun Shopping(ar:Boolean,result:JSONObject,data:DemoData){
     Title(t(ar,"هتشتري إيه؟","Shopping receipt"))
     val best=result.optJSONObject("best")
-    if(best==null||result.getString("status")=="search_limited"){Text(t(ar,"مفيش سلة مؤكدة كاملة. راجع الاختيارات والأسعار والتوافر.","No proven complete basket; review choices, prices and availability."),color=MaterialTheme.colorScheme.error);return}
+    if(best==null){Text(t(ar,"مفيش سلة مؤكدة كاملة. راجع الاختيارات والأسعار والتوافر.","No proven complete basket; review choices, prices and availability."),color=MaterialTheme.colorScheme.error);return}
+    if(result.getString("status")=="search_limited")Banner(t(ar,"سلة الخطة اللي لقيناها؛ مش أقل سلة مؤكدة.","Basket for the candidate found; not a proven minimum."))
     val cmp=best.getJSONObject("comparison")
     Line(t(ar,"متجر واحد","One store"),money(ar,cmp.longOrNull("singlePiasters")))
     Line(t(ar,"متجرين","Two stores"),money(ar,cmp.longOrNull("twoStorePiasters")))

@@ -163,7 +163,7 @@ test('no-feasible / over-budget exits focus the control that fixes them', () => 
   // never an automatic dataset switch.
   assert.equal((app.match(/Change recipes/g) || []).length, 2);
   assert.equal((app.match(/editAtFocus\(1,'dataset'\)/g) || []).length, 2);
-  assert.equal((app.match(/\$\('dataset'\)\.value=(?!=)/g)||[]).length, 2, 'dataset set only by opt-in restore and the recipes screen (labelled in its note, select stays visible)');
+  assert.equal((app.match(/\$\('dataset'\)\.value=(?!=)/g)||[]).length, 1, 'dataset set only by opt-in restore; merely browsing recipes must not alter the plan');
   // Initial mode: city/store exit lands on the city select; budget exit too.
   assert.match(app, /Review city and store'\),\(\)=>editAtFocus\(0,'city'\)/);
   assert.match(app, /Review budget'\),\(\)=>editAtFocus\(0,'budget'\)/);

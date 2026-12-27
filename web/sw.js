@@ -57,7 +57,8 @@
 // (precached file changed, VERSION bumps per the rule above).
 // v8: audit lane H — allergy checkboxes completed in web/app.mjs and
 // actual-body size guard below; precached files changed, so VERSION bumps.
-const VERSION = 'v11';
+// v12: approved identity restoration; index/app/style precache changed.
+const VERSION = 'v12';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 

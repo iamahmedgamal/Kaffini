@@ -727,7 +727,7 @@ button:not(:disabled):active{box-shadow:inset 0 0 0 2px currentColor}
    the user has not asked for reduced motion (the round-5 guard also
    kills it under prefers-reduced-motion). */
 @media(prefers-reduced-motion:no-preference){
-  button,.recipe-choice,label.check,label.pickup{
+  button:not(:is(header button,.home-cta button,.api-strip button)),.recipe-choice,label.check,label.pickup{
     transition:background-color .12s ease,border-color .12s ease}
 }
 
@@ -1017,10 +1017,55 @@ main[data-state]{display:block;max-width:760px}
 .stat-card{justify-items:center;text-align:center}
 @media(min-width:1024px){main[data-state]{max-width:860px}}
 
+/* Approved Kaffini identity (plate/check + tomato spoon); editorial app shell.
+   Preserve all functional navigation and provider states; no invented imagery. */
+header{background:var(--action-bg);color:var(--action-ink);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;gap:12px}
+.header-title{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.brand-mark{width:48px;height:48px;flex:none}
+.brand-lockup{min-width:0}
+header .brand-name{color:var(--action-ink);font-size:1.5rem;line-height:1.1;letter-spacing:0;white-space:nowrap}
+header h1{color:var(--action-ink);opacity:.9}
+header .lab-tag{color:var(--action-ink);font-size:.74rem;letter-spacing:0;opacity:.9}
+header .header-actions button,header .header-actions select{background:var(--paper);color:var(--ink);border:1px solid var(--line);min-height:48px;border-radius:8px}
+#api-status:not(:empty){font-size:.82rem;line-height:1.5;background:var(--paper);color:var(--muted);border-radius:0;border-inline-start:3px solid var(--line);padding:8px 12px}
+#api-status[data-state=fallback]{border-inline-start-color:var(--tomato)}
+.api-strip{gap:8px;margin-bottom:16px}
+.api-strip #api-retry{padding-inline:12px;border-radius:8px}
+.home-hero{margin:0 0 18px;padding:22px 0 18px;background:transparent;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line)}
+.home-eyebrow{font-size:.82rem;color:var(--green);margin-bottom:5px;font-weight:700}
+.home-hero h2{font-size:clamp(1.55rem,4vw,2.25rem);max-width:20em;line-height:1.25;font-weight:800;margin:0 0 8px}
+.home-sub{font-size:.93rem;color:var(--muted);opacity:1;margin:0 0 18px;max-width:38em;line-height:1.5}
+.home-budget{margin-bottom:16px}
+.home-budget .stat-card{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-items:start;align-items:center;gap:4px 12px;background:var(--ledger-bg);color:var(--ledger-ink);border:0;border-radius:12px;padding:18px 16px;width:100%;min-height:88px;text-align:start}
+.home-budget .stat-label,.home-budget .stat-note{color:var(--ledger-ink);font-size:.85rem}
+.home-budget strong{grid-row:1/3;grid-column:2;color:var(--ledger-ink);font-size:clamp(1.35rem,4vw,2rem);text-align:end;max-width:10em}
+.home-cta button{border-radius:8px;padding:10px 14px;min-height:48px;flex:1}
+.home-cta .primary{background:var(--action-bg);border-color:var(--action-bg);color:var(--action-ink)}
+.home-cta button:not(.primary){background:var(--paper);color:var(--green);border-color:var(--line)}
+.home-stats{display:block;margin-bottom:14px}
+.home-stats .stat-card{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;justify-items:start;align-items:center;text-align:start;gap:4px 12px;min-height:72px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.home-stats .stat-label{font-size:1rem;color:var(--ink);font-weight:700}
+.home-stats .stat-card strong{grid-column:2;grid-row:1/3;max-width:12em;text-align:end;color:var(--green);font-size:1rem}
+.home-stats .stat-note{color:var(--muted);font-size:.85rem}
+.home-prices{display:none} /* same source status remains in the API strip; no duplicate filler */
+aside form,#result .panel,#recipes-host .catalog-mode,#screen-shopping-empty{border-radius:8px}
+.result-header{border-radius:12px}
+#app-nav button{border-radius:8px}
+#app-nav button.active{background:var(--action-bg);color:var(--action-ink)}
+@media(max-width:680px){header{position:static;padding:12px}.brand-mark{width:40px;height:40px}header .header-actions{gap:4px;max-width:48%;flex-wrap:wrap;justify-content:flex-end}header .header-actions select{max-width:100%;width:100%}header .appearance-label{min-width:75px;max-width:100%;margin:0}header .header-actions button{padding:6px 10px;white-space:nowrap}header .brand-name{font-size:1.28rem}.home-hero{padding-block:10px 16px}}
+@media(max-width:350px){header{gap:5px;padding:10px 9px}.header-title{gap:5px}.brand-mark{width:34px;height:34px}header .header-actions{flex:0 0 105px}.home-budget .stat-card{padding:14px 12px}.home-budget strong{font-size:1.4rem}#app-nav button{font-size:.72rem}}
+@media(min-width:1024px){.home-hero{padding:18px 0 22px}.home-stats .stat-card{padding-inline:8px}}
+@media print{header{background:white;color:var(--ink)}header .brand-name{color:var(--green)}}
+
+body[data-screen=home] main{padding-bottom:24px}
+body[data-screen=home] .home-eyebrow{display:none}
+#app-nav button span{white-space:nowrap;overflow-wrap:normal;text-wrap:normal}
+@media(max-width:350px){#app-nav button{font-size:clamp(.58rem,3.3vw,.72rem);padding-inline:1px}}
+
 </style></head><body data-screen="home">
 <a class="skip-link" href="#main" data-ar="تخطَّ إلى المخطِّط" data-en="Skip to planner">تخطَّ إلى المخطِّط</a>
-<noscript><p>كفّيني محتاج جافاسكريبت علشان يشتغل، وخطة التجربة أسعارها خياليين ومكتوب عليها كده.</p><p lang="en" dir="ltr">Kaffini needs JavaScript to work; the trial plan uses labelled fictional prices.</p></noscript><header><div class="header-title"><strong class="brand-name" data-i18n="brand"></strong><h1 data-i18n="title"></h1><span class="lab-tag" data-i18n="lab"></span></div><div class="header-actions"><button id="calories-toggle" type="button" aria-pressed="false" aria-controls="calories" data-i18n="calories"></button><label class="appearance-label" for="appearance"><span class="visually-hidden" data-i18n="appearance"></span><select id="appearance"><option value="system" data-i18n="system"></option><option value="light" data-i18n="light"></option><option value="dark" data-i18n="dark"></option></select></label><button id="lang" type="button" lang="en" aria-label="التبديل إلى الإنجليزية">English</button><span id="lang-status" class="visually-hidden" role="status"></span></div></header>
-<main id="main" tabindex="-1"><p id="offline-note" class="hint warning offline-note" role="status" hidden></p><div class="api-strip"><p id="api-status" class="api-status" role="status"></p><button id="api-retry" type="button" hidden></button></div><section id="screen-home" aria-labelledby="home-title"><div class="home-hero"><p class="home-eyebrow" data-i18n="homeEyebrow"></p><h2 id="home-title" tabindex="-1" data-i18n="homeTitle"></h2><p class="home-sub" data-i18n="homeSub"></p><div class="home-cta"><button type="button" class="primary" data-goto="plan" data-i18n="homePlanCta"></button><button type="button" data-goto="recipes" data-i18n="homeRecipesCta"></button></div></div><div class="home-stats"><button type="button" class="stat-card" data-goto="plan"><span class="stat-label" data-i18n="homeBudgetLabel"></span><strong id="home-budget-value"></strong><span class="stat-note" id="home-people-value"></span></button><button type="button" class="stat-card" data-goto="recipes"><span class="stat-label" data-i18n="navRecipes"></span><strong id="home-recipes-value"></strong><span class="stat-note" data-i18n="homeRecipesNote"></span></button><button type="button" class="stat-card" data-goto="calories"><span class="stat-label" data-i18n="navCalories"></span><strong data-i18n="homeCalValue"></strong><span class="stat-note" data-i18n="homeCalNote"></span></button></div><p class="home-prices" id="home-prices-note" role="status"></p></section><section id="screen-recipes" hidden aria-labelledby="recipes-screen-title"><h2 id="recipes-screen-title" tabindex="-1" data-i18n="navRecipes"></h2><p class="muted" data-i18n="recipesScreenNote"></p><div id="recipes-host"></div></section><section id="screen-shopping-empty" hidden aria-labelledby="shopping-empty-title"><h2 id="shopping-empty-title" tabindex="-1" data-i18n="navShopping"></h2><p class="muted" data-i18n="shoppingEmptyNote"></p><button type="button" class="primary" data-goto="plan" data-i18n="homePlanCta"></button></section><aside role="none"><form id="planner" novalidate aria-label="مخطط الوجبات">
+<noscript><p>كفّيني محتاج جافاسكريبت علشان يشتغل، وخطة التجربة أسعارها خياليين ومكتوب عليها كده.</p><p lang="en" dir="ltr">Kaffini needs JavaScript to work; the trial plan uses labelled fictional prices.</p></noscript><header><div class="header-title"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="11" fill="#324B32"/><path d="M18 44A21 21 0 1 1 45 16M49 28A21 21 0 0 1 46 44" fill="none" stroke="#F9F2E3" stroke-width="4.5" stroke-linecap="round"/><path d="m19 31 7 7 13-13" fill="none" stroke="#F9F2E3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 43c7-7 10-14 13-20-3-1-4-4-3-7 2-6 6-9 10-7s4 7 1 13c-2 4-5 5-7 5-4 9-9 15-14 19z" fill="#B94135"/><path d="M12 48h40c2 0 3 1 0 3-7 5-33 5-40 0-3-2-2-3 0-3Z" fill="#F9F2E3"/></svg><div class="brand-lockup"><strong class="brand-name" data-i18n="brand"></strong><h1 data-i18n="title"></h1><span class="lab-tag" data-i18n="lab"></span></div></div><div class="header-actions"><button id="calories-toggle" type="button" aria-pressed="false" aria-controls="calories" data-i18n="calories"></button><label class="appearance-label" for="appearance"><span class="visually-hidden" data-i18n="appearance"></span><select id="appearance"><option value="system" data-i18n="system"></option><option value="light" data-i18n="light"></option><option value="dark" data-i18n="dark"></option></select></label><button id="lang" type="button" lang="en" aria-label="التبديل إلى الإنجليزية">English</button><span id="lang-status" class="visually-hidden" role="status"></span></div></header>
+<main id="main" tabindex="-1"><p id="offline-note" class="hint warning offline-note" role="status" hidden></p><section id="screen-home" aria-labelledby="home-title"><div class="home-hero"><p class="home-eyebrow" data-i18n="homeEyebrow"></p><h2 id="home-title" tabindex="-1" data-i18n="homeTitle"></h2><p class="home-sub" data-i18n="homeSub"></p><div class="home-budget"><button type="button" class="stat-card" data-goto="plan"><span class="stat-label" data-i18n="homeBudgetLabel"></span><strong id="home-budget-value"></strong><span class="stat-note" id="home-people-value"></span></button></div><div class="home-cta"><button type="button" class="primary" data-goto="plan" data-i18n="homePlanCta"></button><button type="button" data-goto="recipes" data-i18n="homeRecipesCta"></button></div></div><div class="home-stats"><button type="button" class="stat-card" data-goto="recipes"><span class="stat-label" data-i18n="navRecipes"></span><strong id="home-recipes-value"></strong><span class="stat-note" data-i18n="homeRecipesNote"></span></button><button type="button" class="stat-card" data-goto="calories"><span class="stat-label" data-i18n="navCalories"></span><strong data-i18n="homeCalValue"></strong><span class="stat-note" data-i18n="homeCalNote"></span></button></div><p class="home-prices" id="home-prices-note" role="status"></p></section><div class="api-strip"><p id="api-status" class="api-status" role="status"></p><button id="api-retry" type="button" hidden></button></div><section id="screen-recipes" hidden aria-labelledby="recipes-screen-title"><h2 id="recipes-screen-title" tabindex="-1" data-i18n="navRecipes"></h2><p class="muted" data-i18n="recipesScreenNote"></p><div id="recipes-host"></div></section><section id="screen-shopping-empty" hidden aria-labelledby="shopping-empty-title"><h2 id="shopping-empty-title" tabindex="-1" data-i18n="navShopping"></h2><p class="muted" data-i18n="shoppingEmptyNote"></p><button type="button" class="primary" data-goto="plan" data-i18n="homePlanCta"></button></section><aside role="none"><form id="planner" novalidate aria-label="مخطط الوجبات">
 <nav class="wizard-progress" id="wizard-progress" aria-label="خطوات التخطيط"><button data-step="0" type="button" id="wizard-tab-0" class="active" aria-current="step" aria-controls="wizard-step-0"><bdi>1</bdi><span data-i18n="step1"></span></button><button data-step="1" type="button" id="wizard-tab-1" aria-controls="wizard-step-1" disabled><bdi>2</bdi><span data-i18n="step2"></span></button><button data-step="2" type="button" id="wizard-tab-2" aria-controls="wizard-step-2" disabled><bdi>3</bdi><span data-i18n="step3"></span></button></nav>
 <p id="step-count" class="visually-hidden" role="status"></p><p id="form-error" class="hint warning" role="alert" tabindex="-1" hidden></p>
 <div class="wizard-step" data-view="0" id="wizard-step-0" role="group" aria-labelledby="wizard-tab-0">
@@ -11282,10 +11327,10 @@ const dict={
  calSearchTitle:['دوّر على صنف','Search an item'],calSearch:['اسم الأكل بالعربي أو الإنجليزي','Food name in Arabic or English'],
  calPhotoTitle:['صوّر طبقك','Photograph your plate'],calPhoto:['اختار صورة الطبق','Choose a plate photo'],calLogTitle:['وجباتك','Your meals'],
  persistOptIn:['احفظ اختياراتي على الجهاز ده','Save my choices on this device'],persistPrivacy:['الحفظ اختياري ومقفول افتراضيًا. لو فعّلته، اختيارات المخطط هتتخزن في متصفح الجهاز ده بس، ومش هتتبعت لأي مكان ولا في حساب. تقدر تمسحها في أي وقت من هنا.','Saving is optional and off by default. If you turn it on, planner choices are stored only in the browser on this device, never sent anywhere, with no account. You can erase them here at any time.'],persistClear:['امسح الاختيارات المحفوظة','Erase saved choices'],
- navHome:['الرئيسية','Home'],navPlan:['الخطة','Plan'],navShopping:['التسوق','Shopping'],navCalories:['السعرات','Calories'],navRecipes:['وصفات','Recipes'],
- homeEyebrow:['أكل البيت على قد الميزانية','Home food that fits the budget'],homeTitle:['خطط أكلك، واعرف هتصرف كام قبل ما تشتري','Plan your food and know the cost before you shop'],homeSub:['ميزانية وعدد أشخاص ووجبات، وكفّيني يركّب خطة وقائمة شراء. أسعار البائعين لقطات بتاريخها ومصدرها، وخطة التجربة أسعارها خيالية ومكتوب عليها كده.','Budget, people and meals — Kaffini builds a plan and a shopping list. Seller prices are dated snapshots with sources; the trial plan uses labelled fictional prices.'],
+ navHome:['الرئيسية','Home'],navPlan:['الخطة','Plan'],navShopping:['التسوق','Shop'],navCalories:['السعرات','Calories'],navRecipes:['وصفات','Recipes'],
+ homeEyebrow:['أكل البيت على قد الميزانية','Home food that fits the budget'],homeTitle:['أكلك على قد ميزانيتك','Meals within your budget'],homeSub:['حدد الميزانية والوجبات. خطة التجربة بتكلفة خيالية، وأسعار البائعين مرصودة بتاريخها.','Set your budget and meals. Trial checkout is fictional; seller observations carry dates.'],
  homePlanCta:['اعمل خطتك','Build your plan'],homeRecipesCta:['شوف الوصفات','Browse recipes'],homeBudgetLabel:['ميزانيتك','Your budget'],homeRecipesNote:['وصفة مسودة أصلية','original recipe drafts'],homeCalValue:['صوّر طبقك','Snap a plate'],homeCalNote:['أو دوّر بالاسم، بمصدر مكتوب','or search by name, sources shown'],
- recipesScreenNote:['اختار لحد 12 وصفة تدخل في خطتك. فتح الشاشة بيبدّل لنوع الوصفات الموسّع من غير أسعار، وتقدر ترجع للأسعار التجريبية من الاختيار اللي تحت. الوصفات مسودات مش مجرّبة في المطبخ، ومفيش ضمان حساسية.','Pick up to 12 recipes for your plan. Opening this screen switches to the expanded unpriced recipe type; switch back to trial prices below any time. These are untested drafts; no allergy guarantee.'],
+ recipesScreenNote:['اختار نطاق الوصفات لو حابب تختار لحد 12 وصفة. فتح الشاشة مش بيغير خطتك. الوصفات مسودات مش مجرّبة في المطبخ، ومفيش ضمان حساسية.','Choose a recipe scope explicitly to select up to 12 recipes. Opening this screen does not change your plan. Drafts are not kitchen-tested or allergy guaranteed.'],
  shoppingEmptyNote:['لسه مفيش قائمة شراء. اعمل خطتك الأول، وقائمة التسوق هتظهر هنا.','No shopping list yet. Build your plan first and the list will appear here.'],
  footer:['الوصفات مسودات أصلية، ومش خطة غذائية أو نصيحة صحية.','Original recipe drafts; not a nutrition plan or health advice.']
 };
@@ -11895,7 +11940,7 @@ function homeStats(){
  $('home-people-value').textContent=people?phrase('لـ'+people+' أشخاص','for '+people+' people'):'';
  $('home-recipes-value').textContent=String(CATALOG.recipes.length);
  $('home-prices-note').textContent=apiState.status==='live'
-  ?phrase('أسعار البائعين محدّثة من خدمة كفّيني: '+apiState.count+' سعر، كل سعر بمصدره وتاريخه.','Seller prices are live from the Kaffini service: '+apiState.count+' prices, each with its source and date.')
+  ?phrase('رصد أسعار البائعين من خدمة كفّيني: '+apiState.count+' سعر، كل سعر بمصدره وتاريخه.','Dated seller observations from the Kaffini service: '+apiState.count+' prices, each with its source and date.')
   :phrase('بنعرض النسخة المحفوظة من أسعار البائعين، كل سعر بمصدره وتاريخه.','Showing the saved copy of seller prices, each with its source and date.');
  $('app-nav').setAttribute('aria-label',phrase('أقسام كفّيني','Kaffini sections'));
 }
@@ -11917,10 +11962,7 @@ function showScreen(name,focus=true){
   if(tab)tab.click();
  }
  if(name==='plan'&&!editing)$('result-tab-plan')?.click();
- if(name==='recipes'&&$('dataset').value!=='expanded'){
-  $('dataset').value='expanded';
-  $('dataset').dispatchEvent(new Event('input',{bubbles:true}));
- }
+ // Merely browsing recipes must not invalidate a calculated plan or change the recipe scope.
  if(name==='home')homeStats();
  scrollTo(0,0);
  if(focus){

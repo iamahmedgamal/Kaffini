@@ -24,7 +24,7 @@ https://kaffini-prices.ahmedgamalhq.workers.dev (Cloudflare free tier,
 $0; see HANDOFF for exact deploy proof). Extracted seller prices are
 real public-page snapshots with seller + source + date, never live
 truth; the trial checkout beside them stays fictional and labelled.
-Current status and handoff notes live in [HANDOFF.md](HANDOFF.md).
+Current status and handoff notes live in [HANDOFF.md](HANDOFF.md). Read the first section for the latest canonical review. The approved plate/check/spoon vector is [here](docs/approved-identity/mark.svg); the earlier initial-letter proposal is historical only. The isolated Android source preview is linked in the handoff; it is not a production APK.
 
 ## Current state (integrator round + closure audit, 2026-12-27)
 
@@ -36,7 +36,7 @@ Current status and handoff notes live in [HANDOFF.md](HANDOFF.md).
   fallback), calories search/photo screens, photo-vision endpoint in
   the Worker, 158-recipe catalog, 291 extracted price rows, seller
   basket as the result hero over the fictional total, real today/
-  tomorrow plan dates, opt-in planner persistence, SW v11, demo 1,060,133 bytes.
+  tomorrow plan dates, opt-in planner persistence, SW v12, demo 1,064,926 bytes.
 - App shell (2026-12-27): bottom navigation screens
   الرئيسية/الخطة/التسوق/السعرات/وصفات (Home/Plan/Shopping/Calories/
   Recipes), side rail on desktop, served at the live Worker root

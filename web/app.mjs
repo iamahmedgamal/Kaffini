@@ -52,10 +52,10 @@ const dict={
  calSearchTitle:['دوّر على صنف','Search an item'],calSearch:['اسم الأكل بالعربي أو الإنجليزي','Food name in Arabic or English'],
  calPhotoTitle:['صوّر طبقك','Photograph your plate'],calPhoto:['اختار صورة الطبق','Choose a plate photo'],calLogTitle:['وجباتك','Your meals'],
  persistOptIn:['احفظ اختياراتي على الجهاز ده','Save my choices on this device'],persistPrivacy:['الحفظ اختياري ومقفول افتراضيًا. لو فعّلته، اختيارات المخطط هتتخزن في متصفح الجهاز ده بس، ومش هتتبعت لأي مكان ولا في حساب. تقدر تمسحها في أي وقت من هنا.','Saving is optional and off by default. If you turn it on, planner choices are stored only in the browser on this device, never sent anywhere, with no account. You can erase them here at any time.'],persistClear:['امسح الاختيارات المحفوظة','Erase saved choices'],
- navHome:['الرئيسية','Home'],navPlan:['الخطة','Plan'],navShopping:['التسوق','Shopping'],navCalories:['السعرات','Calories'],navRecipes:['وصفات','Recipes'],
- homeEyebrow:['أكل البيت على قد الميزانية','Home food that fits the budget'],homeTitle:['خطط أكلك، واعرف هتصرف كام قبل ما تشتري','Plan your food and know the cost before you shop'],homeSub:['ميزانية وعدد أشخاص ووجبات، وكفّيني يركّب خطة وقائمة شراء. أسعار البائعين لقطات بتاريخها ومصدرها، وخطة التجربة أسعارها خيالية ومكتوب عليها كده.','Budget, people and meals — Kaffini builds a plan and a shopping list. Seller prices are dated snapshots with sources; the trial plan uses labelled fictional prices.'],
+ navHome:['الرئيسية','Home'],navPlan:['الخطة','Plan'],navShopping:['التسوق','Shop'],navCalories:['السعرات','Calories'],navRecipes:['وصفات','Recipes'],
+ homeEyebrow:['أكل البيت على قد الميزانية','Home food that fits the budget'],homeTitle:['أكلك على قد ميزانيتك','Meals within your budget'],homeSub:['حدد الميزانية والوجبات. خطة التجربة بتكلفة خيالية، وأسعار البائعين مرصودة بتاريخها.','Set your budget and meals. Trial checkout is fictional; seller observations carry dates.'],
  homePlanCta:['اعمل خطتك','Build your plan'],homeRecipesCta:['شوف الوصفات','Browse recipes'],homeBudgetLabel:['ميزانيتك','Your budget'],homeRecipesNote:['وصفة مسودة أصلية','original recipe drafts'],homeCalValue:['صوّر طبقك','Snap a plate'],homeCalNote:['أو دوّر بالاسم، بمصدر مكتوب','or search by name, sources shown'],
- recipesScreenNote:['اختار لحد 12 وصفة تدخل في خطتك. فتح الشاشة بيبدّل لنوع الوصفات الموسّع من غير أسعار، وتقدر ترجع للأسعار التجريبية من الاختيار اللي تحت. الوصفات مسودات مش مجرّبة في المطبخ، ومفيش ضمان حساسية.','Pick up to 12 recipes for your plan. Opening this screen switches to the expanded unpriced recipe type; switch back to trial prices below any time. These are untested drafts; no allergy guarantee.'],
+ recipesScreenNote:['اختار نطاق الوصفات لو حابب تختار لحد 12 وصفة. فتح الشاشة مش بيغير خطتك. الوصفات مسودات مش مجرّبة في المطبخ، ومفيش ضمان حساسية.','Choose a recipe scope explicitly to select up to 12 recipes. Opening this screen does not change your plan. Drafts are not kitchen-tested or allergy guaranteed.'],
  shoppingEmptyNote:['لسه مفيش قائمة شراء. اعمل خطتك الأول، وقائمة التسوق هتظهر هنا.','No shopping list yet. Build your plan first and the list will appear here.'],
  footer:['الوصفات مسودات أصلية، ومش خطة غذائية أو نصيحة صحية.','Original recipe drafts; not a nutrition plan or health advice.']
 };
@@ -665,7 +665,7 @@ function homeStats(){
  $('home-people-value').textContent=people?phrase('لـ'+people+' أشخاص','for '+people+' people'):'';
  $('home-recipes-value').textContent=String(CATALOG.recipes.length);
  $('home-prices-note').textContent=apiState.status==='live'
-  ?phrase('أسعار البائعين محدّثة من خدمة كفّيني: '+apiState.count+' سعر، كل سعر بمصدره وتاريخه.','Seller prices are live from the Kaffini service: '+apiState.count+' prices, each with its source and date.')
+  ?phrase('رصد أسعار البائعين من خدمة كفّيني: '+apiState.count+' سعر، كل سعر بمصدره وتاريخه.','Dated seller observations from the Kaffini service: '+apiState.count+' prices, each with its source and date.')
   :phrase('بنعرض النسخة المحفوظة من أسعار البائعين، كل سعر بمصدره وتاريخه.','Showing the saved copy of seller prices, each with its source and date.');
  $('app-nav').setAttribute('aria-label',phrase('أقسام كفّيني','Kaffini sections'));
 }
@@ -687,10 +687,7 @@ function showScreen(name,focus=true){
   if(tab)tab.click();
  }
  if(name==='plan'&&!editing)$('result-tab-plan')?.click();
- if(name==='recipes'&&$('dataset').value!=='expanded'){
-  $('dataset').value='expanded';
-  $('dataset').dispatchEvent(new Event('input',{bubbles:true}));
- }
+ // Merely browsing recipes must not invalidate a calculated plan or change the recipe scope.
  if(name==='home')homeStats();
  scrollTo(0,0);
  if(focus){

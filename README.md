@@ -529,3 +529,10 @@ included; no unapproved package/domain rename.
 
 ### Studio mobile polish
 One Settings destination for language/theme, guided meals → kitchen → filters, whole-card keyboard-accessible 4:3 appliance selections with visible round state and fixed mobile task actions above navigation. Six consistent generated generic illustrations, no named brands/retail models, original sheet and provenance in docs/brand. Existing exact food photographs preserved. Recipe preview remains read-only and does not change plan scope or cost.
+
+### Optional private price intake (review branch)
+
+- `src/receipt-price-import.mjs` — strict local price-only CSV import and whole-pack historical basket reference, no checkout assumptions.
+- `src/market-reference.mjs` — 17 dated WFP Egypt retail averages, deliberately segregated from retailer quotes.
+- `web/price-intake.html`, `web/price-intake.css`, `web/price-intake.mjs` — isolated Arabic/English local-only preview; no transmission, persistence or main planner integration.
+- `docs/PRIVATE-PRICE-INTAKE.md` — confirmed source coverage, licenses, input schema and limitations.

@@ -726,6 +726,15 @@ button:not(:disabled):active{box-shadow:inset 0 0 0 2px currentColor}
    the user has not asked for reduced motion (the round-5 guard also
    kills it under prefers-reduced-motion). */
 @media(prefers-reduced-motion:no-preference){
+ @keyframes kaffini-screen-in{from{opacity:0}to{opacity:1}}
+ @keyframes kaffini-step-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes kaffini-calc-turn{to{transform:rotate(360deg)}}
+ .wizard-step:not([hidden]){animation:kaffini-screen-in 160ms ease-out}
+ [data-preference-pane]:not([hidden]),.plan-day-section:not([hidden]){animation:kaffini-step-in 160ms ease-out}
+ .week-day-button{transition:background-color 140ms ease-out,color 140ms ease-out,transform 120ms ease-out,box-shadow 140ms ease-out}.week-day-button:active{transform:scale(.97)}
+ .photo-equipment{transition:transform 120ms ease-out,box-shadow 140ms ease-out,border-color 140ms ease-out}.photo-equipment:active{transform:scale(.985)}
+ .calc-progress::before{animation:kaffini-calc-turn .7s linear infinite}
+
   button:not(:is(header button,.home-cta button,.api-strip button,#screen-settings button)),.recipe-choice,label.check,label.pickup,#equipment-options .photo-equipment,.visual-recipe summary{
     transition:background-color .12s ease,border-color .12s ease}
 }
@@ -1175,3 +1184,14 @@ body[data-screen=recipes] .api-strip{display:none}
 
 /* One-week control: duration is explicit; selected meal count remains live. */
 .week-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:12px;margin-block:14px 8px}.week-controls button,.week-controls select{min-height:48px;width:100%}.week-controls label{min-width:0}.week-controls label span{display:block;margin-bottom:4px}.slot-day[hidden]{display:none!important}
+
+/* Compact weekly focus: true day groups remain present for full-plan/print. */
+.week-plan-sticky{position:sticky;top:var(--week-sticky-top,80px);z-index:12;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;isolation:isolate}.week-plan-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.week-plan-facts>div{min-width:0}.week-plan-facts small{font-size:.72rem;line-height:1.35;color:var(--muted)}.week-plan-facts strong{display:block;font-size:clamp(.9rem,3vw,1.15rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--ink)}.week-plan-note{margin-top:6px;color:var(--muted);font-size:.76rem}.week-day-strip{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 3px 8px;margin:8px -3px 0;scrollbar-width:thin}.week-day-button{flex:1 0 max(48px,calc((100% - 30px)/7));min-width:48px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;gap:1px;background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:8px}.week-day-button small{font-size:.72rem;line-height:1.2;color:inherit;white-space:nowrap}.week-day-button strong{font-size:1.05rem;line-height:1.25}.week-day-count{font-size:.72rem;font-weight:650;color:inherit}.week-day-button[aria-pressed=true]{background:var(--action-bg);color:var(--action-ink);border-color:var(--action-bg)}.week-day-button:focus-visible{outline-offset:-3px}.week-day-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding:3px 0 8px}.week-day-summary{font-size:.88rem;color:var(--muted);flex:1 1 150px;margin:0}.week-view-toggle{background:transparent;color:var(--green);padding:5px 10px;min-height:48px;white-space:normal;font-size:.84rem}.plan-day-section{min-width:0}.plan-day-section .plan-day{border-top:0;padding-top:8px;margin-top:4px}.meal-ledger .week-plan-sticky+ h2{margin-top:12px}.plan-day-section[hidden]{display:none!important}@media print{.week-plan-sticky{position:static}.week-day-strip,.week-day-header{display:none!important}.plan-day-section[hidden]{display:block!important}}
+
+.household-count-fields{margin-block:8px 12px}.household-count-fields input{font-weight:700;font-variant-numeric:tabular-nums}.price-coverage-step{padding-bottom:18px}.price-coverage-step>.purchase-details{margin-top:12px}.household-count-fields+ .muted{margin-top:8px}#household-total{color:var(--green);font-weight:650;margin-block:8px}
+
+/* Actual busy indicator and restrained elevation; motion rules are guarded above. */
+.week-plan-sticky{box-shadow:0 5px 10px -10px var(--ink)}.week-day-button[aria-pressed=true]{box-shadow:0 3px 7px color-mix(in srgb,var(--ink) 16%,transparent)}.photo-equipment:has(input:checked){box-shadow:0 6px 15px -11px var(--ink)}.calc-progress{display:flex;align-items:center;gap:10px;font-weight:650}.calc-progress::before{content:'';inline-size:20px;block-size:20px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--green);flex:none}@media(max-width:680px){.week-plan-sticky{top:0}}
+
+/* A compact native-like header and result controls, not a second wide form. */
+header .header-actions #settings-toggle{width:48px;padding:0;justify-content:center}header .header-actions #settings-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}header .header-actions #settings-toggle svg{width:24px;height:24px;flex:none}.result-nav button{min-width:0;padding-inline:4px;white-space:nowrap;overflow-wrap:normal;font-size:clamp(.72rem,2.9vw,.9rem)}@media(max-width:680px){main[data-state=result] .api-strip{margin-block:0 8px;gap:6px}main[data-state=result] #api-status:not(:empty){font-size:.72rem;line-height:1.35;padding:5px 6px;font-weight:600}main[data-state=result] .api-strip #api-retry{font-size:.78rem;padding-inline:8px;min-height:48px}body[data-screen=plan] main[data-state=pending]:not(.has-pending-return) #result{display:none}.week-plan-facts strong{font-size:clamp(.84rem,3.1vw,1.1rem)}.week-day-strip{margin-top:6px}.meal-ledger>p.muted{font-size:.78rem;line-height:1.4;margin-block:2px 5px}.meal-ledger .week-plan-sticky+h2{margin-block:8px 4px}}

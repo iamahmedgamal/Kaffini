@@ -93,7 +93,7 @@ test('valid saved record restores choices and re-arms opt-in', () => {
   api.restorePlanner();
   assert.equal(api.optIn, true);
   assert.equal(node('persist-optin').checked, true);
-  assert.equal(node('people').value, '3');
+  assert.equal(node('people').value, '3');assert.equal(node('children').value,'0');
   assert.equal(node('budget').value, '250');
   assert.equal(node('slot_0_lunch').checked, true);
   assert.equal(node('slot_0_dinner').checked, false);
@@ -130,7 +130,7 @@ test('savePlanner writes nothing while opt-in is off', () => {
   const saved = JSON.parse(store.get('kaffini-planner'));
   assert.equal(saved.v, 1);
   assert.deepEqual(Object.keys(saved).sort(),
-    ['allergies', 'budget', 'city', 'dataset', 'dislikes', 'durationDays', 'equipment',
+    ['allergies', 'budget', 'children', 'city', 'dataset', 'dislikes', 'durationDays', 'equipment',
      'pantry', 'people', 'recipes', 'slots', 'split', 'store', 'v']);
 });
 
@@ -169,7 +169,7 @@ test('offline wording in-app and in the SW fallback', () => {
   assert.match(app, /مفيش اتصال دلوقتي\. كفّيني شغال من النسخة المحفوظة على الجهاز/);
   assert.match(sw, /Choices you saved on /);
   assert.match(sw, /اختياراتك المحفوظة على الجهاز، لو كنت فعّلت الحفظ/);
-  assert.match(sw, /const VERSION = 'v17';/);
+  assert.match(sw, /const VERSION = 'v18';/);
 });
 
 test('icon proposal exists from identity, manifest still unwired', () => {

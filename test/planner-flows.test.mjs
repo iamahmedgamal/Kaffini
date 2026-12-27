@@ -59,14 +59,14 @@ test('validation errors name the field, range and an example, in AR and EN', () 
     assert.match(app, new RegExp(`${key}:\\['[^']*[\\u0600-\\u06ff][^']*','[^']*[A-Za-z][^']*'\\]`),
       `missing bilingual message: ${key}`);
   assert.doesNotMatch(app, /invalidBasic/, 'lumped people+budget error is gone');
-  assert.match(app, /markInvalid\('invalidPeople',\[\$\('people'\)\]\)/);
+  assert.match(app, /markInvalid\('invalidPeople',\[\$\('people'\),\$\('children'\)\]\)/);
   assert.match(app, /markInvalid\('invalidBudget',\[\$\('budget'\)\]\)/);
-  assert.match(app, /people<1\|\|people>12/);
+  assert.match(app, /adults\+children<1\|\|adults\+children>12/);
   assert.match(app, /budget>1000000/);
   // Help is one line; the ranges live in the error messages themselves.
   assert.match(app, /householdHelp:\['الإجمالي شامل العبوات والتوصيل التجريبيين\.'/);
   assert.match(app, /invalidPeople:\['[^']*1 إلى 12/);
-  assert.match(app, /People must be a whole number from 1 to 12/);
+  assert.match(app, /Adults and children must be whole numbers, totaling 1 to 12/);
 });
 
 test('Enter advances the wizard or adds the lot, never silently nothing', () => {

@@ -1,3 +1,7 @@
+Onboarding review: budget first, separate adults and children (each counts as one full serving; not nutrition advice), days/meals then restrictions then kitchen, city and optional store choice last. Old saved adult-only total restores as adults with 0 children.
+
+Weekly calendar review: SW v18, standalone 1,366,381 bytes. Select any planned day, show all days explicitly, and print/export all requested slots; sticky trial cost and coverage stay distinct from observed receipts. Native still uses its verified prior week layout.
+
 Imported-price planner review: SW v17, standalone 1,352,869 bytes. Private price-only local comparison from Settings for existing shopping needs; no change to synthetic calculation or checkout guarantee.
 
 Weekly planner review: SW v16; standalone 1,338,860 bytes. 1–7 days, all 21 slots optional, complete candidate only; no proven minimum after bounded search. Prices remain fictional checkout inputs and dated observations are not a live cart.

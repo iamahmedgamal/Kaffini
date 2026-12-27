@@ -127,7 +127,7 @@ test('viewport allows zoom; colour scheme and input modes are declared', () => {
   assert.match(html, /<meta name="color-scheme" content="light dark">/);
   assert.match(html, /<input id="people"[^>]*inputmode="numeric"/);
   assert.match(html, /<input id="budget"[^>]*inputmode="decimal"/);
-  assert.match(html, /<input id="people"[^>]*aria-describedby="household-help"/);
+  assert.match(html, /<input id="people"[^>]*aria-describedby="household-help household-serving-rule"/);
   assert.match(html, /<p class="muted" id="household-help"/);
   assert.match(html, /<html lang="ar" dir="rtl">/);
 });

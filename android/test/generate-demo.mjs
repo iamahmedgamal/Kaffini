@@ -15,3 +15,19 @@ const catalog=JSON.parse(fs.readFileSync(root+'/data/recipes.json'));assert.equa
 fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'demo.json'),JSON.stringify({base:'c251b46c1323e9731a97bce8e7f4fb7b2abeee6d',dataMode:'synthetic_only',ingredients:INGREDIENTS,recipes:RECIPES,scenarios},null,2)+'\n');
 fs.copyFileSync(root+'/data/recipes.json',path.join(out,'catalog.json'));console.log('PASS three current JS goldens + 158 exact catalog drafts; no retailer data included');
+
+// Canonical shared Web photo resources, not independently duplicated in source.
+const photoDir=path.join(root,'web/photos'), photoManifest=path.join(photoDir,'manifest.json');
+const target=path.join(out,'photos');
+assert.ok(target.startsWith(out+path.sep));
+fs.rmSync(target,{recursive:true,force:true});
+fs.mkdirSync(target,{recursive:true});
+if(fs.existsSync(photoManifest)){
+ const p=JSON.parse(fs.readFileSync(photoManifest,'utf8'));assert.equal(p.schemaVersion,'kaffini-photography-1');assert.ok(Array.isArray(p.assets)&&p.assets.length<=100);
+ const byId=new Map();for(const a of p.assets){assert.match(a.id,/^[a-z0-9-]+$/);assert.equal(a.file,'./photos/'+a.id+'.webp');assert.ok(!byId.has(a.id));assert.ok(a.author&&a.license&&a.licenseUrl&&a.sourcePage&&a.altAr&&a.altEn);
+ const bytes=fs.readFileSync(path.join(photoDir,a.id+'.webp'));assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);assert.equal(bytes.length,a.bytes);assert.ok(bytes.length>0&&bytes.length<=500000);assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+ fs.writeFileSync(path.join(target,a.id+'.webp'),bytes);byId.set(a.id,a);}
+ for(const [id,photo] of Object.entries(p.maps.recipes??{})){assert.ok(catalog.recipes.some(r=>r.id===id));assert.equal(byId.get(photo)?.catalogMapping?.kind,'recipes');assert.equal(byId.get(photo)?.catalogMapping?.id,id);assert.equal(byId.get(photo)?.representativeImage,true);}
+ for(const [id,photo] of Object.entries(p.maps.ingredients??{})){assert.ok(catalog.ingredients.some(r=>r.id===id));assert.equal(byId.get(photo)?.catalogMapping?.kind,'ingredients');assert.equal(byId.get(photo)?.catalogMapping?.id,id);}
+ fs.writeFileSync(path.join(out,'photos.json'),JSON.stringify(p,null,2)+'\n');console.log('PASS exact canonical photos '+p.assets.length+' / recipe maps '+Object.keys(p.maps.recipes??{}).length);
+}else{fs.writeFileSync(path.join(out,'photos.json'),JSON.stringify({schemaVersion:'kaffini-photography-1',maps:{recipes:{},ingredients:{}},assets:[]})+'\n');console.log('No canonical photo manifest: hide photos, no placeholder or network.');}

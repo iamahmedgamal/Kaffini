@@ -1,9 +1,11 @@
 package eg.kaffini.lab
 
 import android.os.Bundle
+import android.graphics.BitmapFactory
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -19,7 +22,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -63,7 +70,7 @@ class MainActivity:ComponentActivity(){
             Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()){
                 Row(Modifier.fillMaxWidth().heightIn(min=60.dp).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
                     if(route=="recipe")TextButton(onClick={route=recipeFrom},modifier=Modifier.heightIn(min=48.dp)){Text(t(ar,"رجوع","Back"))}
-                    else Text(t(ar,"كفّيني","Kaffini"),fontSize=26.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+                    else Row(verticalAlignment=Alignment.CenterVertically){Image(painterResource(if(dark)R.drawable.kaffini_mark_dark else R.drawable.kaffini_mark_light),contentDescription=null,modifier=Modifier.size(34.dp));Spacer(Modifier.width(7.dp));Text(t(ar,"كفّيني","Kaffini"),fontSize=24.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)}
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick={ar=!ar},modifier=Modifier.heightIn(min=48.dp)){Text(if(ar)"EN" else "ع")}
                     TextButton(onClick={dark=!dark},modifier=Modifier.heightIn(min=48.dp)){Text(if(dark)t(ar,"فاتح","Light")else t(ar,"داكن","Dark"))}
@@ -198,6 +205,7 @@ class MainActivity:ComponentActivity(){
     Title(r.label(ar))
     Text(t(ar,"${r.getInt("servings")} حصص تخطيطية","${r.getInt("servings")} planned servings"))
     Banner(t(ar,"وصفة تجريبية مش مراجعة في المطبخ. مفيش تغذية أو أسعار مؤكدة.","Draft recipe, not kitchen-tested. No verified nutrition or prices."))
+    if(from=="recipes")data.recipePhoto(id)?.let{RepresentativePhoto(it,ar)}
     if(r.optString("recipeRole")=="light")Text(t(ar,"خفيفة، مش وجبة كاملة","Light; not a complete meal"))
     Heading(t(ar,"المكونات","Ingredients"))
     r.array("items").forEach{i->val item=ig.getValue(i.getString("ingredient"));Line(item.label(ar),"${i.getInt("amount")} ${unit(ar,i.getString("unit"))}")}
@@ -205,4 +213,17 @@ class MainActivity:ComponentActivity(){
     if(steps!=null){Heading(t(ar,"الطريقة","Method"));steps.strings(if(ar)"ar" else "en").forEachIndexed{n,s->Text("${n+1}. $s",fontSize=16.sp,lineHeight=25.sp)};val known=r.strings("knownAllergens");if(known.isNotEmpty())Text(t(ar,"حساسيات المكونات المعروفة: ","Known allergens: ")+known.joinToString(", "){allergy(ar,it)})}
     else Text(t(ar,"الطريقة مش موجودة في عينة الأسعار. افتح دفتر الوصفات من الشريط.","Cooking method is not included in the priced fixture. See the recipe notebook."))
     Text(t(ar,"راجع الملصق الفعلي والتلوث المتبادل، دي مش ضمانة أمان للحساسية.","Check actual ingredient labels and cross-contact; this is not an allergy-safety guarantee."),fontSize=13.sp,color=MaterialTheme.colorScheme.error)
+}
+
+@Composable private fun RepresentativePhoto(asset:JSONObject,ar:Boolean){
+    val context=LocalContext.current
+    val id=asset.getString("id")
+    val bitmap=remember(id,context){runCatching{context.assets.open("photos/$id.webp").use{BitmapFactory.decodeStream(it)?.asImageBitmap()}}.getOrNull()}
+    if(bitmap!=null){
+        Image(bitmap,contentDescription=asset.getString(if(ar)"altAr" else "altEn"),modifier=Modifier.fillMaxWidth().height(176.dp),contentScale=ContentScale.Fit)
+        Text(t(ar,"صورة توضيحية حقيقية، مش نتيجة الوصفة بالظبط.","Real representative photo, not the exact finished recipe."),fontSize=13.sp,lineHeight=19.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        var credits by rememberSaveable(id){mutableStateOf(false)}
+        TextButton(onClick={credits=!credits},modifier=Modifier.heightIn(min=48.dp)){Text(t(ar,"حقوق الصورة ومصدرها","Photo credit and source"))}
+        if(credits)SelectionContainer{Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Text(asset.getString("author")+" · "+asset.getString("license"),fontSize=13.sp);Text(asset.getString("sourcePage"),fontSize=12.sp);Text(asset.getString("licenseUrl"),fontSize=12.sp);Text(asset.getString("modifications"),fontSize=12.sp)}}
+    }
 }

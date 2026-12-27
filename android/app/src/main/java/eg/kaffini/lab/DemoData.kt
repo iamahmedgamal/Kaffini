@@ -6,10 +6,13 @@ internal fun JSONObject.array(key:String):List<JSONObject> = optJSONArray(key)?.
 internal fun JSONObject.strings(key:String):List<String> = optJSONArray(key)?.let{a->(0 until a.length()).map{a.getString(it)}}?:emptyList()
 internal fun JSONObject.longOrNull(key:String):Long? = if(has(key)&&!isNull(key))getLong(key) else null
 internal fun JSONObject.label(ar:Boolean)=getString(if(ar)"ar" else "en")
-internal class DemoData(context:Context) {
+internal class DemoData(private val context:Context) {
     private fun load(name:String)=context.assets.open(name).bufferedReader().use { JSONObject(it.readText()) }
     val demo=load("demo.json")
     val catalog=load("catalog.json")
+    val photos=load("photos.json")
+    val photoAssets=photos.array("assets").associateBy{it.getString("id")}
+    fun recipePhoto(recipeId:String):JSONObject?=photos.optJSONObject("maps")?.optJSONObject("recipes")?.optString(recipeId)?.let{photoAssets[it]}
     val fixtureIngredients=demo.array("ingredients").associateBy{it.getString("id")}
     val catalogIngredients=catalog.array("ingredients").associateBy{it.getString("id")}
     val legacy=demo.array("recipes").associateBy{it.getString("id")}

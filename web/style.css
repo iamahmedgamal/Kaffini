@@ -726,7 +726,7 @@ button:not(:disabled):active{box-shadow:inset 0 0 0 2px currentColor}
    the user has not asked for reduced motion (the round-5 guard also
    kills it under prefers-reduced-motion). */
 @media(prefers-reduced-motion:no-preference){
-  button:not(:is(header button,.home-cta button,.api-strip button)),.recipe-choice,label.check,label.pickup{
+  button:not(:is(header button,.home-cta button,.api-strip button)),.recipe-choice,label.check,label.pickup,#equipment-options .photo-equipment,.visual-recipe summary{
     transition:background-color .12s ease,border-color .12s ease}
 }
 
@@ -1062,3 +1062,35 @@ body[data-screen=home] .home-eyebrow{display:none}
 @media(max-width:350px){#app-nav button{font-size:clamp(.58rem,3.3vw,.72rem);padding-inline:1px}}
 
 .brand-mark{object-fit:contain;aspect-ratio:259/218}
+
+/* Photo-only contextual thumbnails; text and selection remain primary. */
+.food-photo{display:block;object-fit:cover;border-radius:7px;background:var(--soft);max-width:100%;flex:none}
+.equipment-photo{width:100%;height:76px;object-fit:contain;background:var(--paper);grid-column:1/-1}
+#equipment-options{gap:10px}
+#equipment-options .photo-equipment{display:grid;grid-template-columns:22px minmax(0,1fr);min-height:112px;gap:7px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px;margin:0}
+#equipment-options .photo-equipment:has(input:checked){border:2px solid var(--green);padding:7px;background:var(--soft)}
+#equipment-options .photo-equipment input{justify-self:start}
+#equipment-options .photo-equipment span{overflow-wrap:anywhere}
+.ingredient-photo{width:36px;height:36px;object-fit:contain}
+.recipe-photo{width:76px;height:64px}
+.recipe-choice.has-photo .recipe-copy{flex:1;min-width:0}
+.photo-caption{font-size:.75rem;font-weight:600;color:var(--muted)}
+#visual-recipe-shelf{margin-block:20px;border-block-start:1px solid var(--line);padding-block-start:18px}
+.visual-recipe{padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0}
+.visual-recipe summary{display:flex;align-items:center;gap:12px;min-height:88px;padding:10px 0;position:relative}
+.visual-recipe summary::after{content:'+';margin-inline-start:auto;font-size:1.3rem;color:var(--green)}
+.visual-recipe[open] summary::after{content:'−'}
+.visual-recipe summary>div{flex:1;min-width:0}
+.shelf-photo{width:100px;height:72px}
+.visual-recipe-ingredients{padding:8px 12px;background:var(--paper);margin-block-end:10px}
+.visual-recipe-ingredients p{padding:4px 0;margin:0;border-block-end:1px solid var(--line)}
+.photo-category-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:16px}
+.category-photo{width:100%;height:82px}
+.photo-category-strip small{margin-block:5px;font-size:.8rem}
+#photo-credits{padding-inline:0;border:0;border-top:1px solid var(--line)}
+#photo-credit-list p{padding-block:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#photo-credit-list strong{display:block}
+#photo-credit-list a{display:inline-flex;min-height:48px;align-items:center;color:var(--green);margin-inline-end:8px}
+.premium-meal.has-photo>div:first-of-type{flex:1;min-width:0}
+@media(max-width:350px){.shelf-photo{width:78px;height:62px}.recipe-photo{width:60px;height:52px}#equipment-options .photo-equipment{padding:6px;min-height:102px}.equipment-photo{height:62px}}
+

@@ -29,14 +29,14 @@ Current status and handoff notes live in [HANDOFF.md](HANDOFF.md). Read the firs
 ## Current state (integrator round + closure audit, 2026-12-27)
 
 
-- `npm test`: **866/866 pass** (deterministic Node unit/invariant suite,
+- `npm test`: **869/869 pass** (deterministic Node unit/invariant suite,
 
   no dependencies, no network; TMPDIR outside the repo).
 - Live API wired into the web UI (seller prices + AI explain, saved-copy
   fallback), calories search/photo screens, photo-vision endpoint in
   the Worker, 158-recipe catalog, 291 extracted price rows, seller
   basket as the result hero over the fictional total, real today/
-  tomorrow plan dates, opt-in planner persistence, SW v13, demo 1,075,239 bytes.
+  tomorrow plan dates, opt-in planner persistence, SW v14, demo 1,338,016 bytes.
 - App shell (2026-12-27): bottom navigation screens
   الرئيسية/الخطة/التسوق/السعرات/وصفات (Home/Plan/Shopping/Calories/
   Recipes), side rail on desktop, served at the live Worker root
@@ -521,3 +521,6 @@ included; no unapproved package/domain rename.
   sync. 369/369 tests, demo regenerated (571,012 bytes). Screenshots,
   real-browser CSV download, print preview and SW lifecycle still
   unproven.
+
+### Local photo asset layer
+- `src/photo-assets.mjs`: exact keyed runtime map; actual local WebP files and bilingual attribution/license metadata are under [web/photos](web/photos). 19 photographs, 185,210 thumbnail bytes; no external image requests. 4 representative recipe images, 7 matched ingredients, 4 actual equipment types, and 4 explicitly generic category illustrations. Unpictured recipes remain text, no false photo match or unsupported equipment selector.

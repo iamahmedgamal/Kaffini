@@ -1,0 +1,702 @@
+{
+  "schemaVersion": "kaffini-photography-1",
+  "noteAr": "صور حقيقية توضيحية؛ ليست صوراً لضمان نتيجة الوصفة أو إثبات مكونات طبق. تُحفظ الحقوق لكل صورة على حدة.",
+  "noteEn": "Real representative photos, not a photograph of the exact prepared recipe or evidence of its ingredients. Preserve each image license and credit. No external runtime fetch.",
+  "maps": {
+    "recipes": {
+      "koshari_home": "meal-koshari",
+      "macarona_bechamel_minced": "meal-macarona-bechamel",
+      "molokhia_rice": "meal-molokhia",
+      "red_lentil_soup": "meal-lentil-soup"
+    },
+    "categories": {
+      "ful_medames": "meal-ful",
+      "taameya": "meal-taameya",
+      "air_fryer": "device-air-fryer",
+      "frying_pan": "device-pan"
+    },
+    "ingredients": {
+      "egg": "ingredient-eggs",
+      "tomato": "ingredient-tomato",
+      "potato": "ingredient-potato",
+      "rice": "ingredient-rice-dry",
+      "red_lentils": "ingredient-red-lentils",
+      "bread": "ingredient-bread",
+      "onion": "ingredient-onion"
+    },
+    "equipment": {
+      "stove": "device-stove",
+      "fridge": "device-fridge",
+      "food_thermometer": "device-food-thermometer",
+      "oven": "device-oven"
+    }
+  },
+  "assets": [
+    {
+      "id": "meal-koshari",
+      "kind": "meal",
+      "file": "./photos/meal-koshari.webp",
+      "altAr": "كشري مصري",
+      "altEn": "Egyptian koshari",
+      "commonsTitle": "File:Egyptian food Koshary.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Egyptian_food_Koshary.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Egyptian_food_Koshary.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Egyptian_food_Koshary.jpg/960px-Egyptian_food_Koshary.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Dina Said",
+      "originalSize": [
+        3031,
+        2101
+      ],
+      "downloadSize": [
+        960,
+        665
+      ],
+      "webpSize": [
+        320,
+        222
+      ],
+      "bytes": 18620,
+      "sha256": "06d47bca4b1c82415ff48e799e9b7f544cbd77d14088aa3a37a3f0f1b70eead0",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "recipes",
+        "id": "koshari_home"
+      },
+      "parentDerivativeSha256": "1b75983a30e78f1b91b182ec223503c1a8e7095929d9b86c5c676eca67aad68a"
+    },
+    {
+      "id": "meal-macarona-bechamel",
+      "kind": "meal",
+      "file": "./photos/meal-macarona-bechamel.webp",
+      "altAr": "مكرونة بشاميل مصرية",
+      "altEn": "Egyptian macarona béchamel",
+      "commonsTitle": "File:Macarona bechamel.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Macarona_bechamel.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Macarona_bechamel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Macarona_bechamel.jpg/960px-Macarona_bechamel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Zebi2424",
+      "originalSize": [
+        1200,
+        1200
+      ],
+      "downloadSize": [
+        960,
+        960
+      ],
+      "webpSize": [
+        320,
+        320
+      ],
+      "bytes": 15710,
+      "sha256": "e3d063997307892e910fa01c1aa2731e1ed11ca2ee972f64ae74175e307a45ae",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "recipes",
+        "id": "macarona_bechamel_minced"
+      },
+      "parentDerivativeSha256": "59dcf47f76571d8ceb1357815322b66f2142366bc9efb08b3a5533f44d3aa2e4"
+    },
+    {
+      "id": "meal-molokhia",
+      "kind": "meal",
+      "file": "./photos/meal-molokhia.webp",
+      "altAr": "ملوخية مصرية مع الأرز",
+      "altEn": "Egyptian molokhia with rice",
+      "commonsTitle": "File:EgyptianMolokheya.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:EgyptianMolokheya.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e7/EgyptianMolokheya.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/EgyptianMolokheya.jpg/960px-EgyptianMolokheya.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Rakkalrast",
+      "originalSize": [
+        4608,
+        3456
+      ],
+      "downloadSize": [
+        960,
+        720
+      ],
+      "webpSize": [
+        320,
+        240
+      ],
+      "bytes": 13454,
+      "sha256": "0a15aab0c672ceec699e64490a2565db221c8d4fddc0d5e641dfac98fb1b5ccf",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "recipes",
+        "id": "molokhia_rice"
+      },
+      "parentDerivativeSha256": "8c508396b8bc5e75edf8ebb5acdba857d3d46367918366d5d345159519e56494"
+    },
+    {
+      "id": "meal-lentil-soup",
+      "kind": "meal",
+      "file": "./photos/meal-lentil-soup.webp",
+      "altAr": "شوربة عدس مصرية",
+      "altEn": "Egyptian lentil soup",
+      "commonsTitle": "File:EgFoodLentilSoup.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:EgFoodLentilSoup.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/61/EgFoodLentilSoup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://upload.wikimedia.org/wikipedia/commons/6/61/EgFoodLentilSoup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "author": "Roland Unger",
+      "originalSize": [
+        800,
+        600
+      ],
+      "downloadSize": [
+        800,
+        600
+      ],
+      "webpSize": [
+        320,
+        240
+      ],
+      "bytes": 14978,
+      "sha256": "397ea1c35246ab3d94fdeb08a291558e9e9afde962faa81b8f3746eb6b908134",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "recipes",
+        "id": "red_lentil_soup"
+      },
+      "parentDerivativeSha256": "53b73ec1d84f26528751fd131d28cea9f44c02e2e0e759ecfe78f06315a16160"
+    },
+    {
+      "id": "meal-ful",
+      "kind": "meal",
+      "file": "./photos/meal-ful.webp",
+      "altAr": "فول مدمس مصري",
+      "altEn": "Egyptian ful medames",
+      "commonsTitle": "File:Ful medames (cropped).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Ful_medames_(cropped).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Ful_medames_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Ful_medames_%28cropped%29.jpg/960px-Ful_medames_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "author": "Zachbe at en.wikipedia",
+      "originalSize": [
+        979,
+        560
+      ],
+      "downloadSize": [
+        960,
+        549
+      ],
+      "webpSize": [
+        320,
+        183
+      ],
+      "bytes": 12842,
+      "sha256": "3a5f809d8335555c783f4709866db344c4dc4919420d3426f9418b618eb1e540",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "categories",
+        "id": "ful_medames"
+      },
+      "parentDerivativeSha256": "b926d949121aa49e9152d178b16b1462672ba2a5b018e7a78ede0440da734733"
+    },
+    {
+      "id": "meal-taameya",
+      "kind": "meal",
+      "file": "./photos/meal-taameya.webp",
+      "altAr": "طعمية مصرية",
+      "altEn": "Egyptian taameya",
+      "commonsTitle": "File:Tameya Karoleen Lindberg.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tameya_Karoleen_Lindberg.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/55/Tameya_Karoleen_Lindberg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Tameya_Karoleen_Lindberg.jpg/960px-Tameya_Karoleen_Lindberg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "author": "Losttraveller",
+      "originalSize": [
+        2000,
+        1180
+      ],
+      "downloadSize": [
+        960,
+        566
+      ],
+      "webpSize": [
+        320,
+        189
+      ],
+      "bytes": 9898,
+      "sha256": "6771509b97ce6df0a8c22bc303a2c8f344538f8a9f57e21f1514b856469c6c49",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "categories",
+        "id": "taameya"
+      },
+      "parentDerivativeSha256": "50b61e32ec09dc2f80390ae529f25af999b9683b9c46f060098b65b173cc2cfe"
+    },
+    {
+      "id": "ingredient-eggs",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-eggs.webp",
+      "altAr": "بيض دجاج في كرتونة",
+      "altEn": "Chicken eggs in a carton",
+      "commonsTitle": "File:6-Pack-Chicken-Eggs.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:6-Pack-Chicken-Eggs.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/6-Pack-Chicken-Eggs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/6-Pack-Chicken-Eggs.jpg/960px-6-Pack-Chicken-Eggs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "author": "Evan-Amos",
+      "originalSize": [
+        4212,
+        2560
+      ],
+      "downloadSize": [
+        960,
+        583
+      ],
+      "webpSize": [
+        240,
+        146
+      ],
+      "bytes": 3236,
+      "sha256": "58ba3774793e9529fc29ba5ba4a7187f13d6506090bdca588f44ca883210d7d6",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "egg"
+      },
+      "parentDerivativeSha256": "ccb0dc0d89c3689ed2638cbe1997e14d677525a7eee6b9fb8dab99aa6731e91a"
+    },
+    {
+      "id": "ingredient-tomato",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-tomato.webp",
+      "altAr": "ثمرة طماطم طازجة",
+      "altEn": "Fresh red tomato",
+      "commonsTitle": "File:Tomato (1).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tomato_(1).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Tomato_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Tomato_%281%29.jpg/960px-Tomato_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "author": "Renee Comet (Photographer)",
+      "originalSize": [
+        2700,
+        1800
+      ],
+      "downloadSize": [
+        960,
+        640
+      ],
+      "webpSize": [
+        240,
+        160
+      ],
+      "bytes": 2926,
+      "sha256": "762739dcdd0d0f79e49f7dcde6f0ba58cde30549f5e80ab05e9015b3df781f0d",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "tomato"
+      },
+      "parentDerivativeSha256": "0ea1c06815200e0301636ba37b5f48cef4ee60f8d2ce89a481ae31be2c8ed7f8"
+    },
+    {
+      "id": "ingredient-potato",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-potato.webp",
+      "altAr": "حبات بطاطس",
+      "altEn": "Whole potatoes",
+      "commonsTitle": "File:Potato1.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Potato1.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/26/Potato1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Potato1.jpg/960px-Potato1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "safaritravelplus",
+      "originalSize": [
+        3984,
+        2656
+      ],
+      "downloadSize": [
+        960,
+        640
+      ],
+      "webpSize": [
+        240,
+        160
+      ],
+      "bytes": 5876,
+      "sha256": "6d5878cf2e2ee3952352a96a06721954b397f970ec8251057be08526616cdfd7",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "potato"
+      },
+      "parentDerivativeSha256": "e31cee166eeda97d0e0bc8ebea4f97d75d24c28acf17b98e57658cda4ccbbafc"
+    },
+    {
+      "id": "ingredient-rice-dry",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-rice-dry.webp",
+      "altAr": "أرز أبيض غير مطهو",
+      "altEn": "Uncooked white rice",
+      "commonsTitle": "File:Raw rice (white).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Raw_rice_(white).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Raw_rice_%28white%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Raw_rice_%28white%29.jpg/960px-Raw_rice_%28white%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Vimkay",
+      "originalSize": [
+        3072,
+        4080
+      ],
+      "downloadSize": [
+        960,
+        1275
+      ],
+      "webpSize": [
+        181,
+        240
+      ],
+      "bytes": 14356,
+      "sha256": "5c1a58142e6acda17a1929d2a3e5884144ad0d2a48f5e073ebeb8a8208b908af",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "rice"
+      },
+      "parentDerivativeSha256": "f3c65cc977ce3f5c6d1e85bf08334d61643e8ba5da759176ec27825b3e86b333"
+    },
+    {
+      "id": "ingredient-red-lentils",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-red-lentils.webp",
+      "altAr": "عدس أحمر جاف",
+      "altEn": "Dry red lentils",
+      "commonsTitle": "File:Red lentils (1).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Red_lentils_(1).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Red_lentils_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Red_lentils_%281%29.jpg/960px-Red_lentils_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Fumikas Sagisavas",
+      "originalSize": [
+        3000,
+        3000
+      ],
+      "downloadSize": [
+        960,
+        960
+      ],
+      "webpSize": [
+        240,
+        240
+      ],
+      "bytes": 24296,
+      "sha256": "c9d46786923464239afc25a236744cede5d4cd06f86eed617c9ad85326381e0b",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "red_lentils"
+      },
+      "parentDerivativeSha256": "0078ef2390628e9bfc266ed59840980ef47c24f6653febb0b14a31f43f278f43"
+    },
+    {
+      "id": "device-air-fryer",
+      "kind": "device",
+      "file": "./photos/device-air-fryer.webp",
+      "altAr": "قلاية هوائية",
+      "altEn": "Air fryer",
+      "commonsTitle": "File:Air Fryer 5458.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Air_Fryer_5458.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Air_Fryer_5458.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Air_Fryer_5458.jpg/960px-Air_Fryer_5458.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "author": "Ashley Pomeroy",
+      "originalSize": [
+        2833,
+        3000
+      ],
+      "downloadSize": [
+        960,
+        1017
+      ],
+      "webpSize": [
+        226,
+        240
+      ],
+      "bytes": 2882,
+      "sha256": "cb1dcefaad00c7461573318bad39335085160745124651d4c2ae11e5cceb50fe",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "categories",
+        "id": "air_fryer"
+      },
+      "parentDerivativeSha256": "46c69df0c8ea603b6393c86cda6ced555b97d5d020de834f5a02e0bf1e9c9483"
+    },
+    {
+      "id": "device-pan",
+      "kind": "device",
+      "file": "./photos/device-pan.webp",
+      "altAr": "طاسة طبخ",
+      "altEn": "Frying pan",
+      "commonsTitle": "File:Cooking frying pan.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Cooking_frying_pan.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Cooking_frying_pan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Cooking_frying_pan.jpg/960px-Cooking_frying_pan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Hans Herrington",
+      "originalSize": [
+        4032,
+        3024
+      ],
+      "downloadSize": [
+        960,
+        720
+      ],
+      "webpSize": [
+        240,
+        180
+      ],
+      "bytes": 2244,
+      "sha256": "196b421f7dabeac54be6eea40fb2e40e07b8f23cd5aee53fa59515e4583b2103",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "categories",
+        "id": "frying_pan"
+      },
+      "parentDerivativeSha256": "30c1bd54d617d6cc5f366e2dca197f15f2b443363fad6c370f64aea6f2828ab4"
+    },
+    {
+      "id": "device-stove",
+      "kind": "device",
+      "file": "./photos/device-stove.webp",
+      "altAr": "شعلات بوتاجاز غاز",
+      "altEn": "Gas stovetop burners",
+      "commonsTitle": "File:Gas Stove Burners.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Gas_Stove_Burners.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Gas_Stove_Burners.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Gas_Stove_Burners.jpg/960px-Gas_Stove_Burners.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "author": "Tony Webster",
+      "originalSize": [
+        3456,
+        2304
+      ],
+      "downloadSize": [
+        960,
+        640
+      ],
+      "webpSize": [
+        240,
+        160
+      ],
+      "bytes": 4932,
+      "sha256": "11f8a51f1e7caf03bfb62bc7225f3e3acfed575747024bc4aa93c5dbdc3e637d",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "equipment",
+        "id": "stove"
+      },
+      "parentDerivativeSha256": "542175937714611f785c29208914b59e8010ce59e78fa61f6e137e03c0258888"
+    },
+    {
+      "id": "device-fridge",
+      "kind": "device",
+      "file": "./photos/device-fridge.webp",
+      "altAr": "ثلاجة منزلية مفتوحة",
+      "altEn": "Open household refrigerator",
+      "commonsTitle": "File:Empty refrigerator.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Empty_refrigerator.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Empty_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Empty_refrigerator.jpg/960px-Empty_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "author": "User:Aude",
+      "originalSize": [
+        1200,
+        1600
+      ],
+      "downloadSize": [
+        960,
+        1280
+      ],
+      "webpSize": [
+        180,
+        240
+      ],
+      "bytes": 5386,
+      "sha256": "716b7e058c33502ead0cfa152d36d4d6c6799498c3a1e9f47b447f6dcc15d065",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "equipment",
+        "id": "fridge"
+      },
+      "parentDerivativeSha256": "2ad54c12d0b226bab654f1c0f701f989aea33b11f4a0cbc82539e49274f5d130"
+    },
+    {
+      "id": "device-food-thermometer",
+      "kind": "device",
+      "file": "./photos/device-food-thermometer.webp",
+      "altAr": "ترمومتر طهي رقمي",
+      "altEn": "Digital food thermometer",
+      "commonsTitle": "File:Proper Food Safety Behaviors-Appliences and Thermometers (20120106-OC-AMW-0080).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Proper_Food_Safety_Behaviors-Appliences_and_Thermometers_(20120106-OC-AMW-0080).jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Proper_Food_Safety_Behaviors-Appliences_and_Thermometers_%2820120106-OC-AMW-0080%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Proper_Food_Safety_Behaviors-Appliences_and_Thermometers_%2820120106-OC-AMW-0080%29.jpg/960px-Proper_Food_Safety_Behaviors-Appliences_and_Thermometers_%2820120106-OC-AMW-0080%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "author": "USDAgov",
+      "originalSize": [
+        2798,
+        2100
+      ],
+      "downloadSize": [
+        960,
+        721
+      ],
+      "webpSize": [
+        240,
+        180
+      ],
+      "bytes": 8986,
+      "sha256": "3e29c898540b469b40a13bdf5f70b3818a2e7a8fb1d447c8f9d98a750245f108",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "equipment",
+        "id": "food_thermometer"
+      },
+      "parentDerivativeSha256": "c5fed02d50adeb9d226ff98643eb59ba390d7ff63a25d475dcfc4f5de08d79b0"
+    },
+    {
+      "id": "device-oven",
+      "kind": "device",
+      "file": "./photos/device-oven.webp",
+      "altAr": "فرن منزلي مع بيتزا",
+      "altEn": "Kitchen oven with pizza",
+      "commonsTitle": "File:Modern-oven.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Modern-oven.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Modern-oven.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Modern-oven.jpg/960px-Modern-oven.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Unknown authorUnknown author",
+      "originalSize": [
+        2700,
+        1800
+      ],
+      "downloadSize": [
+        960,
+        640
+      ],
+      "webpSize": [
+        240,
+        160
+      ],
+      "bytes": 7156,
+      "sha256": "1e2d1b082b72899ff1f5bc06c35832586e5168d7bbe665d62df7841a37171684",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "equipment",
+        "id": "oven"
+      },
+      "parentDerivativeSha256": "f4128458608f775cb85f2140bfd3c09b82373bebb96ce3b3f186b75bbc3e8b19"
+    },
+    {
+      "id": "ingredient-bread",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-bread.webp",
+      "altAr": "عيش بلدي مصري",
+      "altEn": "Egyptian baladi bread",
+      "commonsTitle": "File:Baladi bread.JPG",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Baladi_bread.JPG",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Baladi_bread.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Baladi_bread.JPG/960px-Baladi_bread.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "author": "Cairocamels B. Simpson",
+      "originalSize": [
+        1280,
+        1072
+      ],
+      "downloadSize": [
+        960,
+        804
+      ],
+      "webpSize": [
+        240,
+        201
+      ],
+      "bytes": 14272,
+      "sha256": "6a4e861f252c390e81b1c289b182d8414fb4f073537d165118b885935d9adfb1",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "bread"
+      },
+      "parentDerivativeSha256": "7d5219af6697a0f70a0e2f0e8ce1fa3595e1308b264eedf38ad5dc428f831831"
+    },
+    {
+      "id": "ingredient-onion",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-onion.webp",
+      "altAr": "بصل أبيض",
+      "altEn": "White onions",
+      "commonsTitle": "File:Gfp-onions.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Gfp-onions.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/33/Gfp-onions.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Gfp-onions.jpg/960px-Gfp-onions.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public Domain",
+      "licenseUrl": "https://web.archive.org/web/20230926203737/https://creativecommons.org/licenses/publicdomain/",
+      "author": "Yinan Chen",
+      "originalSize": [
+        1440,
+        1235
+      ],
+      "downloadSize": [
+        960,
+        823
+      ],
+      "webpSize": [
+        240,
+        206
+      ],
+      "bytes": 3160,
+      "sha256": "c47b7718706c7f51b3a2a27def24ad89de2854a496454c78b2acf7cd4722bc34",
+      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "onion"
+      },
+      "parentDerivativeSha256": "ab785839c69a6b1689b13d1b02e2ea4c000c85f7412985f88e87ee63177980b0"
+    }
+  ],
+  "thumbnailBytes": 185210
+}

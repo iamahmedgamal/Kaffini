@@ -192,6 +192,26 @@ const hashedSources = [
   'web/index.html', 'web/app.mjs', 'web/style.css',
   'web/manifest.webmanifest', 'web/sw.js',
   'web/brand/mark-inverse-192.png','web/brand/launcher-192.png','web/brand/launcher-512.png','web/brand/launcher-maskable-512.png',
+  'src/photo-assets.mjs', 'web/photos/manifest.json',
+  'web/photos/meal-koshari.webp',
+  'web/photos/meal-macarona-bechamel.webp',
+  'web/photos/meal-molokhia.webp',
+  'web/photos/meal-lentil-soup.webp',
+  'web/photos/meal-ful.webp',
+  'web/photos/meal-taameya.webp',
+  'web/photos/ingredient-eggs.webp',
+  'web/photos/ingredient-tomato.webp',
+  'web/photos/ingredient-potato.webp',
+  'web/photos/ingredient-rice-dry.webp',
+  'web/photos/ingredient-red-lentils.webp',
+  'web/photos/device-air-fryer.webp',
+  'web/photos/device-pan.webp',
+  'web/photos/device-stove.webp',
+  'web/photos/device-fridge.webp',
+  'web/photos/device-food-thermometer.webp',
+  'web/photos/device-oven.webp',
+  'web/photos/ingredient-bread.webp',
+  'web/photos/ingredient-onion.webp',
   'src/engine.mjs', 'src/fixtures.mjs', 'src/catalog-data.mjs',
   'src/catalog-adapter.mjs', 'src/share-list.mjs', 'src/share-plan.mjs',
   'src/cost-breakdown.mjs', 'src/budget-scenarios.mjs',
@@ -215,7 +235,7 @@ push('KAFFINI DOM SNAPSHOT — TEXT EVIDENCE ONLY, NOT A SCREENSHOT',
   'tap targets are NOT proven by this output. Prices are fictional fixtures.',
   `method: ${inv.method}`,
   'sources (sha256, first 16 hex): ' + hashedSources
-    .map(rel => `${rel}:${sha(rel.endsWith('.png')?readFileSync(path.join(root,rel)):read(rel))}`).join(' · '),
+    .map(rel => `${rel}:${sha(/\.(png|webp)$/.test(rel)?readFileSync(path.join(root,rel)):read(rel))}`).join(' · '),
   `runtime: node ${process.version} (provenance only; output has no timestamp,`
     + ' so identical sources give identical evidence)',
   '',
@@ -328,7 +348,7 @@ const precache = precacheBlock === null ? []
 const precacheMissing = precache
   .filter(entry => !existsSync(path.normalize(path.join(root, 'web', entry))));
 const precacheShapeBad = precache.filter(entry =>
-  !/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png)|\.\.\/src\/[a-z-]+\.mjs)$/
+  !/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png|photos\/[a-z0-9-]+\.webp)|\.\.\/src\/[a-z-]+\.mjs)$/
     .test(entry));
 const appImports = [...app.matchAll(/from\s+(['"])(\.\.\/src\/[^'"]+)\1/g)]
   .map(m => m[2]);

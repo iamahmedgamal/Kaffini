@@ -185,10 +185,21 @@ async function main() {
     'src/nutrition-data.mjs',
     'src/photo-calories.mjs',
     'src/calories-ui.mjs',
+    'src/photo-assets.mjs',
     'web/app.mjs',
   ];
   if (new Set(modules).size !== modules.length)
     throw new Error('duplicate module in the bundle list');
+  const photoManifest=JSON.parse(await read('web/photos/manifest.json'));
+  const photoData=new Map();
+  let photoBytes=0;
+  for(const item of photoManifest.assets){
+    if(!/^\.\/photos\/[a-z0-9-]+\.webp$/.test(item.file)||photoData.has(item.file))throw new Error('invalid photo asset path');
+    const bytes=await fs.readFile(path.join(root,'web',item.file.slice(2)));
+    if(bytes.length!==item.bytes||createHash('sha256').update(bytes).digest('hex')!==item.sha256||bytes.subarray(8,12).toString()!=='WEBP')throw new Error('photo bytes or hash drifted: '+item.file);
+    photoBytes+=bytes.length;photoData.set(item.file,'data:image/webp;base64,'+bytes.toString('base64'));
+  }
+  if(photoData.size!==19||photoBytes>250000)throw new Error('photo asset coverage or size budget exceeded');
   const parts = await Promise.all(modules.map(async rel => {
     const source = await read(rel);
     const {imports, spans} = parseImports(source, rel);
@@ -196,7 +207,7 @@ async function main() {
     // the generic unhandled-syntax one from stripping.
     const exports = exportedNames(source, rel);
     return {rel, imports, exports, aliases: [],
-            code: stripModuleSyntax(source, rel, spans)};
+            code: rel==='src/photo-assets.mjs' ? [...photoData].reduce((code,[file,data])=>code.replaceAll(JSON.stringify(file),JSON.stringify(data)),stripModuleSyntax(source,rel,spans)) : stripModuleSyntax(source, rel, spans)};
   }));
 
   // Verify the import graph against the bundle list, in order: a module
@@ -323,7 +334,7 @@ async function main() {
   if (new Set(precache).size !== precache.length)
     throw new Error('web/sw.js PRECACHE contains duplicate entries');
   for (const entry of precache) {
-    if (!/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png)|\.\.\/src\/[a-z-]+\.mjs)$/
+    if (!/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png|photos\/[a-z0-9-]+\.webp)|\.\.\/src\/[a-z-]+\.mjs)$/
         .test(entry))
       throw new Error(`web/sw.js PRECACHE entry is not a shell file: ${entry} `
         + '(no query/fragment, no data/export files, not the worker itself)');
@@ -333,7 +344,7 @@ async function main() {
   }
   const precacheRequired = ['./index.html', './style.css', './app.mjs',
     './manifest.webmanifest', './brand/mark-inverse-192.png',
-    ...expectedIcons.map(i=>i.src),
+    ...expectedIcons.map(i=>i.src), ...photoData.keys(),
     ...modules.map(mod => mod.startsWith('src/') ? '../' + mod : './app.mjs')];
   const precacheMissing = [...new Set(precacheRequired)]
     .filter(entry => !precache.includes(entry));

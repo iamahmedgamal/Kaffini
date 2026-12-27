@@ -59,7 +59,8 @@
 // actual-body size guard below; precached files changed, so VERSION bumps.
 // v12: approved identity restoration; index/app/style precache changed.
 // v13: approved exact logo asset files and manifest.
-const VERSION = 'v13';
+// v14: 19 exact local photo thumbnails and module.
+const VERSION = 'v14';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -76,6 +77,25 @@ const PRECACHE = [
   './brand/launcher-192.png',
   './brand/launcher-512.png',
   './brand/launcher-maskable-512.png',
+  './photos/meal-koshari.webp',
+  './photos/meal-macarona-bechamel.webp',
+  './photos/meal-molokhia.webp',
+  './photos/meal-lentil-soup.webp',
+  './photos/meal-ful.webp',
+  './photos/meal-taameya.webp',
+  './photos/ingredient-eggs.webp',
+  './photos/ingredient-tomato.webp',
+  './photos/ingredient-potato.webp',
+  './photos/ingredient-rice-dry.webp',
+  './photos/ingredient-red-lentils.webp',
+  './photos/device-air-fryer.webp',
+  './photos/device-pan.webp',
+  './photos/device-stove.webp',
+  './photos/device-fridge.webp',
+  './photos/device-food-thermometer.webp',
+  './photos/device-oven.webp',
+  './photos/ingredient-bread.webp',
+  './photos/ingredient-onion.webp',
   '../src/engine.mjs',
   '../src/fixtures.mjs',
   '../src/catalog-data.mjs',
@@ -97,6 +117,7 @@ const PRECACHE = [
   '../src/nutrition-data.mjs',
   '../src/photo-calories.mjs',
   '../src/calories-ui.mjs',
+  '../src/photo-assets.mjs',
 ];
 
 const INDEX_PATH = new URL('./index.html', self.location.href).pathname;
@@ -122,6 +143,7 @@ const SHELL_CONTENT_TYPES = [
   [/\.mjs$/, ['text/javascript', 'application/javascript',
               'text/ecmascript', 'application/ecmascript']],
   [/\.png$/, ['image/png']],
+  [/\.webp$/, ['image/webp']],
   [/\.webmanifest$/, ['application/manifest+json', 'application/json']],
 ];
 // Only plain browser shell requests may refresh the cache. Any custom

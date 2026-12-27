@@ -3,7 +3,24 @@
   "description": "تجربة داخلية لتخطيط وجبات على قد الميزانية. أسعار البائعين لقطات من صفحاتهم بتاريخها، وخطة التجربة بأسعار خيالية مكتوب عليها كده. Internal lab: seller prices are dated public-page snapshots; the trial plan uses labelled fictional prices.",
   "dir": "rtl",
   "display": "standalone",
-  "icons": [],
+  "icons": [
+    {
+      "src": "./brand/launcher-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./brand/launcher-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./brand/launcher-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
   "id": "./index.html",
   "lang": "ar",
   "name": "كفّيني · تجربة داخلية — أسعار خيالية",

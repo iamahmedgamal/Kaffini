@@ -57,7 +57,7 @@ test('counts: catalog, prices, taxonomy, nutrition, fixtures reconcile', () => {
 test('docs: current claims match SW version and demo size, no stale banner', () => {
   const sw = read('web/sw.js');
   const version = sw.match(/const VERSION = '(v\d+)'/)[1];
-  assert.equal(version, 'v12');
+  assert.equal(version, 'v13');
   assert.equal((sw.match(/'(\.\/|\.\.\/src\/)[^']+'/g) ?? []).length >= 25, true);
   const demoBytes = statSync(
     new URL('../meal-budget-demo.html', import.meta.url)).size;
@@ -73,7 +73,7 @@ test('docs: current claims match SW version and demo size, no stale banner', () 
   assert.doesNotMatch(readme, /regenerated from source at round 7 \(571,012 bytes/);
   const manifest = json('web/manifest.webmanifest');
   assert.doesNotMatch(manifest.description, /no real stores/);
-  assert.deepEqual(manifest.icons, [], 'icons still await Ahmed approval');
+  assert.deepEqual(manifest.icons, [{"src": "./brand/launcher-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./brand/launcher-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "./brand/launcher-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]);
 });
 
 test('honest wording + 48px alternatives target', () => {

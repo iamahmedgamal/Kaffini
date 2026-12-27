@@ -39,11 +39,11 @@ test('manifest keeps the internal/fictional labelling and brand colours', () => 
   assert.equal(manifest.background_color, css.match(/--cream:(#[0-9A-Fa-f]{6})/)[1]);
 });
 
-test('no icon is invented: icons stay empty pending an Ahmed-approved mark', () => {
+test('exact approved launcher icons are declared without external loads', () => {
   // Chrome installability wants 192px+512px icons; Kaffini has no logo yet
   // and this lane must not invent one, so install prompts are NOT expected
   // until Ahmed supplies/approves an icon. Offline shell still works.
-  assert.deepEqual(manifest.icons, []);
+  assert.deepEqual(manifest.icons, [{"src": "./brand/launcher-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./brand/launcher-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "./brand/launcher-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]);
   assert.doesNotMatch(JSON.stringify(manifest), /https?:\/\//);
 });
 
@@ -87,7 +87,7 @@ test('service worker is syntactically valid and version-caches the shell', () =>
   // v4 (round 6 lane A): CSV download buttons changed precached web/app.mjs.
   // v6 (round 8 lane H): install-time precache validation + worker guards;
   // precache list/manifest unchanged, caching rules changed, so bumped.
-  assert.match(sw, /const VERSION = 'v12';/);
+  assert.match(sw, /const VERSION = 'v13';/);
   assert.match(sw, /'kaffini-shell-' \+ VERSION/);
   assert.match(sw, /Promise\.all\(PRECACHE\.map\(/,
     'install fetches and validates every shell file before storing any');
@@ -143,7 +143,7 @@ test('precache covers every module the page and the demo bundle load', () => {
     // not the worker script itself. (share-list/share-plan are imported
     // code modules, not shared content.)
     assert.match(entry,
-      /^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest)|\.\.\/src\/[a-z-]+\.mjs)$/,
+      /^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png)|\.\.\/src\/[a-z-]+\.mjs)$/,
       `shell-only precache entry: ${entry}`);
     const onDisk = path.normalize(path.join(root, 'web', entry));
     assert.ok(existsSync(onDisk), `precached file exists: ${entry}`);
@@ -246,7 +246,7 @@ function loadWorker({fetchImpl, seed = {}, failDelete = null} = {}) {
 }
 
 const shellSeed = () => ({
-  'kaffini-shell-v12': {[INDEX]: fakeResponse(INDEX),
+  'kaffini-shell-v13': {[INDEX]: fakeResponse(INDEX),
                        [ORIGIN + '/web/app.mjs']:
                          fakeResponse(ORIGIN + '/web/app.mjs')},
 });
@@ -283,17 +283,17 @@ test('simulated activate prunes only old kaffini caches, then claims', async () 
            'kaffini-shell-v3': {}, 'kaffini-shell-v4': {}, 'kaffini-shell-v5': {},
            'kaffini-shell-v6': {}, 'kaffini-shell-v7': {}, 'kaffini-shell-v8': {},
 
-           'kaffini-shell-v9': {}, 'kaffini-shell-v10': {}, 'kaffini-shell-v11': {}, 'kaffini-shell-v12': {}, 'other-app-cache': {}},
+           'kaffini-shell-v9': {}, 'kaffini-shell-v10': {}, 'kaffini-shell-v11': {}, 'kaffini-shell-v12': {}, 'kaffini-shell-v13': {}, 'other-app-cache': {}},
 
     failDelete: 'kaffini-shell-v1',
   });
   await w.lifecycle('activate'); // stuck v1 deletion must not block claim
   assert.deepEqual(w.calls.deleted.sort(),
-    ['kaffini-shell-v1', 'kaffini-shell-v10', 'kaffini-shell-v11', 'kaffini-shell-v2',
+    ['kaffini-shell-v1', 'kaffini-shell-v10', 'kaffini-shell-v11', 'kaffini-shell-v12', 'kaffini-shell-v2',
      'kaffini-shell-v3', 'kaffini-shell-v4', 'kaffini-shell-v5',
      'kaffini-shell-v6', 'kaffini-shell-v7', 'kaffini-shell-v8',
      'kaffini-shell-v9']);
-  assert.ok(w.stores.has('kaffini-shell-v12'), 'current cache kept');
+  assert.ok(w.stores.has('kaffini-shell-v13'), 'current cache kept');
 
   assert.ok(w.stores.has('other-app-cache'), "another app's cache kept");
   assert.equal(w.calls.claim, 1);

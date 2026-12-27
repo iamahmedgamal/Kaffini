@@ -27,7 +27,7 @@ test('manifest is reviewable pretty JSON with unchanged identity values', () => 
   ]);
   // No logo/icon invented in round 7 either: install prompt stays gated
   // on Ahmed-approved 192px + 512px artwork.
-  assert.deepEqual(manifest.icons, []);
+  assert.deepEqual(manifest.icons, [{"src": "./brand/launcher-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./brand/launcher-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "./brand/launcher-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]);
   assert.equal(manifest.theme_color, '#324B32');
   assert.equal(manifest.background_color, '#F9F2E3');
   assert.doesNotMatch(manifestRaw, /https?:\/\//, 'no external surface');

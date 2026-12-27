@@ -27,10 +27,10 @@ const INDEX = ORIGIN + '/web/index.html';
 const APP = ORIGIN + '/web/app.mjs';
 
 
-test('pins: VERSION v12 (app-shell navigation), icons still [], identity unchanged', () => {
-  assert.match(sw, /const VERSION = 'v12';/);
+test('pins: VERSION v13 (app-shell navigation), approved icon files, identity unchanged', () => {
+  assert.match(sw, /const VERSION = 'v13';/);
 
-  assert.deepEqual(manifest.icons, [], 'no logo/icon invented');
+  assert.deepEqual(manifest.icons, [{"src": "./brand/launcher-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./brand/launcher-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "./brand/launcher-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]);
   assert.equal(manifest.name, 'كفّيني · تجربة داخلية — أسعار خيالية');
   assert.equal(manifest.short_name, 'كفّيني');
   assert.equal(manifest.theme_color, '#324B32');
@@ -152,12 +152,12 @@ test('install tolerates generic/missing Content-Types from static hosts', async 
     headers: {'content-type': req.url.endsWith('/index.html')
       ? 'text/html; charset=utf-8' : 'application/octet-stream'}})});
   await w.lifecycle('install');
-  assert.equal(w.calls.put.length, 25, 'complete shell precached');
+  assert.equal(w.calls.put.length, 29, 'complete shell precached');
   assert.equal(w.calls.skipWaiting, 1);
 
   const bare = loadWorker({fetchImpl: async req => fakeResponse(req.url)});
   await bare.lifecycle('install');
-  assert.equal(bare.calls.put.length, 25, 'missing Content-Type tolerated');
+  assert.equal(bare.calls.put.length, 29, 'missing Content-Type tolerated');
 });
 
 test('activate: caches.keys() failure still claims and resolves', async () => {
@@ -272,7 +272,7 @@ test('build-demo rejects srcset/formaction/poster/refresh/inline-url loads', t =
 test('build-demo gates the manifest: parse, icons, scope, colours, keys', t => {
   const cases = [
     ['{not json', /manifest\.webmanifest is not valid JSON/],
-    [null, /icons must stay \[\]/,
+    [null, /icons must be the exact approved launcher set/,
       m => { m.icons = [{src: './icon.png', sizes: '192x192'}]; }],
     [null, /identity drifted/,
       m => { m.start_url = 'https://example.invalid/'; }],
@@ -310,7 +310,7 @@ test('build-demo gates the SW precache against the bundle', t => {
     [text => text.replace("  './app.mjs',\n",
                            "  './app.mjs',\n  './sw.js',\n"),
      /not a shell file: \.\/sw\.js/],
-    [text => text.replace("const VERSION = 'v12';",
+    [text => text.replace("const VERSION = 'v13';",
                            "const VERSION = 'banana';"),
      /VERSION is not a 'v<number>'/],
   ];
@@ -359,7 +359,7 @@ test('dom-snapshot refuses a broken-symlink output inside the repo', t => {
 test('dom-snapshot PWA scan reports the round-8 gates on the real tree', () => {
   const result = run(inTree(root, 'scripts/dom-snapshot.mjs'), []);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /sw VERSION=v12 precache \(25\):/);
+  assert.match(result.stdout, /sw VERSION=v13 precache \(29\):/);
   assert.match(result.stdout, /manifest parses: true/);
   assert.match(result.stdout, /theme=#324B32 background=#F9F2E3/);
   assert.match(result.stdout, /precache entries not shell-shaped: 0/);

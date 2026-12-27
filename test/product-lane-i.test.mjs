@@ -168,11 +168,11 @@ test('offline wording in-app and in the SW fallback', () => {
   assert.match(app, /مفيش اتصال دلوقتي\. كفّيني شغال من النسخة المحفوظة على الجهاز/);
   assert.match(sw, /Choices you saved on /);
   assert.match(sw, /اختياراتك المحفوظة على الجهاز، لو كنت فعّلت الحفظ/);
-  assert.match(sw, /const VERSION = 'v12';/);
+  assert.match(sw, /const VERSION = 'v13';/);
 });
 
 test('icon proposal exists from identity, manifest still unwired', () => {
-  assert.deepEqual(manifest.icons, [], 'proposal must not self-wire');
+  assert.deepEqual(manifest.icons, [{"src": "./brand/launcher-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./brand/launcher-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "./brand/launcher-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]);
   // PNGs ship as .b64 text (snapshot push is UTF-8 only); decode here.
   for (const [file, size] of [['icon-192.png', 192], ['icon-512.png', 512],
                               ['icon-maskable-512.png', 512]]) {

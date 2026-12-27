@@ -1060,3 +1060,5 @@ body[data-screen=home] main{padding-bottom:24px}
 body[data-screen=home] .home-eyebrow{display:none}
 #app-nav button span{white-space:nowrap;overflow-wrap:normal;text-wrap:normal}
 @media(max-width:350px){#app-nav button{font-size:clamp(.58rem,3.3vw,.72rem);padding-inline:1px}}
+
+.brand-mark{object-fit:contain;aspect-ratio:259/218}

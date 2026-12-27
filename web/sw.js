@@ -58,7 +58,8 @@
 // v8: audit lane H — allergy checkboxes completed in web/app.mjs and
 // actual-body size guard below; precached files changed, so VERSION bumps.
 // v12: approved identity restoration; index/app/style precache changed.
-const VERSION = 'v12';
+// v13: approved exact logo asset files and manifest.
+const VERSION = 'v13';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -71,6 +72,10 @@ const PRECACHE = [
   './style.css',
   './app.mjs',
   './manifest.webmanifest',
+  './brand/mark-inverse-192.png',
+  './brand/launcher-192.png',
+  './brand/launcher-512.png',
+  './brand/launcher-maskable-512.png',
   '../src/engine.mjs',
   '../src/fixtures.mjs',
   '../src/catalog-data.mjs',
@@ -116,6 +121,7 @@ const SHELL_CONTENT_TYPES = [
   [/\.css$/, ['text/css']],
   [/\.mjs$/, ['text/javascript', 'application/javascript',
               'text/ecmascript', 'application/ecmascript']],
+  [/\.png$/, ['image/png']],
   [/\.webmanifest$/, ['application/manifest+json', 'application/json']],
 ];
 // Only plain browser shell requests may refresh the cache. Any custom

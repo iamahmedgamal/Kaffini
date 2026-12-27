@@ -1,0 +1,15 @@
+{
+  "source_crop": [
+    28,
+    28,
+    287,
+    246
+  ],
+  "geometry_mask_iou": 0.9994151704778057,
+  "colors": {
+    "olive": "#324B32",
+    "cream": "#F9F2E3",
+    "tomato": "#B94135"
+  },
+  "status": "approved_for_canonical_web_and_native_assets"
+}

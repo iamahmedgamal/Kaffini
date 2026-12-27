@@ -58,8 +58,8 @@ test('README keeps the fictional-data and no-health-claim disclaimers', () => {
 
 test('PWA icons gate is documented and the manifest invents no icon', () => {
   const manifest = JSON.parse(read('web/manifest.webmanifest'));
-  assert.deepEqual(manifest.icons, []);
-  assert.match(readme, /"icons": \[\]/);
+  assert.deepEqual(manifest.icons, [{"src": "./brand/launcher-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./brand/launcher-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "./brand/launcher-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]);
+  assert.match(readme, /approved exact launcher/);
   assert.match(readme, /192px and 512px icons/);
   assert.match(readme, /do\s+not claim "installable"/);
 });
@@ -154,7 +154,7 @@ test('dom-snapshot evidence passes its own checks and stays labelled', () => {
     {encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
   assert.match(out, /NOT A SCREENSHOT/);
   assert.match(out, /CHECKS PASSED/);
-  assert.match(out, /icons=\[\] \(empty = icons gate open/);
+  assert.match(out, /approved exact icon assets present/);
   assert.match(out, /state within_budget\/default: status=within_budget/);
   assert.match(out, /determinism: two default solves byte-identical=true/);
 });

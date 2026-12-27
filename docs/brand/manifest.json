@@ -1,0 +1,112 @@
+{
+  "brand": "Kaffini / كفّيني",
+  "geometry": "exact original board pixel trace, IoU 99.94%",
+  "palette": {
+    "olive": "#324B32",
+    "cream": "#F9F2E3",
+    "tomato": "#B94135",
+    "ink": "#20251D"
+  },
+  "assets": [
+    {
+      "path": "web/brand/launcher-192.png",
+      "sha256": "d9fba5c76066362d9eca58cda333a7f6387b345722a809064d3c29b4ec507b11",
+      "bytes": 8700,
+      "usage": "same board trace; never redraw",
+      "dimensions": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "web/brand/launcher-512.png",
+      "sha256": "35a075cf980c2d014292629a2c7bdbd36f7701e30500131d07523fe421effc2a",
+      "bytes": 25101,
+      "usage": "same board trace; never redraw",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "web/brand/launcher-maskable-512.png",
+      "sha256": "d10945dc66284bde91fd11afa873e1952e26783fe16f892011fb92fd6f089462",
+      "bytes": 21234,
+      "usage": "same board trace; never redraw",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "web/brand/launcher-maskable.svg",
+      "sha256": "7390ad45b0aa6e6aa30ca07141b6bf8d50c7cd4713b9b3792875f5d7f7f5732a",
+      "bytes": 32510,
+      "usage": "same board trace; never redraw"
+    },
+    {
+      "path": "web/brand/launcher.svg",
+      "sha256": "a571cb4565ac521175f70190ad4d6cfab4938b2eeb609c31e0a8b822fdec8651",
+      "bytes": 32518,
+      "usage": "same board trace; never redraw"
+    },
+    {
+      "path": "web/brand/mark-inverse-192.png",
+      "sha256": "fcd64dfeeb5daf9d57f2d86dc8b5503360599b8ed571134f1a090c50f03adfa6",
+      "bytes": 8050,
+      "usage": "same board trace; never redraw",
+      "dimensions": [
+        192,
+        162
+      ]
+    },
+    {
+      "path": "web/brand/mark-inverse-512.png",
+      "sha256": "d70a0b27d5f9755231b329d886c933fffe81e79f6b5263dfc64a60296f444f7f",
+      "bytes": 23247,
+      "usage": "same board trace; never redraw",
+      "dimensions": [
+        512,
+        431
+      ]
+    },
+    {
+      "path": "web/brand/mark-inverse.svg",
+      "sha256": "d1a0578865a24823371768ef8d6cba7b7f947bf724e6ed1af605fab462862260",
+      "bytes": 32398,
+      "usage": "same board trace; never redraw"
+    },
+    {
+      "path": "web/brand/mark-light-192.png",
+      "sha256": "1fcad851c920ce372883c6f9581a4933f71e44582b280a394012804ee69254db",
+      "bytes": 8214,
+      "usage": "same board trace; never redraw",
+      "dimensions": [
+        192,
+        162
+      ]
+    },
+    {
+      "path": "web/brand/mark-light-512.png",
+      "sha256": "aeba607d341294daa8b5a768f6bd13eebcda22b660559049f8378e49b4622c49",
+      "bytes": 23553,
+      "usage": "same board trace; never redraw",
+      "dimensions": [
+        512,
+        431
+      ]
+    },
+    {
+      "path": "web/brand/mark-light.svg",
+      "sha256": "d3dec7ab1b4f5a27c801214a2995fbe3ca0a828d095adab795b653b5d1e07e75",
+      "bytes": 32398,
+      "usage": "same board trace; never redraw"
+    },
+    {
+      "path": "docs/brand/approved-board.png",
+      "sha256": "3d1c41ddc032ba04af85be8cc3114b0666700e657545f3f0c7d85508ea973f55",
+      "bytes": 2041701,
+      "usage": "original approved concept board only; not UI"
+    }
+  ]
+}

@@ -191,6 +191,7 @@ const check = (label, ok) => { if (!ok) failures.push(label); return ok; };
 const hashedSources = [
   'web/index.html', 'web/app.mjs', 'web/style.css',
   'web/manifest.webmanifest', 'web/sw.js',
+  'web/brand/mark-inverse-192.png','web/brand/launcher-192.png','web/brand/launcher-512.png','web/brand/launcher-maskable-512.png',
   'src/engine.mjs', 'src/fixtures.mjs', 'src/catalog-data.mjs',
   'src/catalog-adapter.mjs', 'src/share-list.mjs', 'src/share-plan.mjs',
   'src/cost-breakdown.mjs', 'src/budget-scenarios.mjs',
@@ -214,7 +215,7 @@ push('KAFFINI DOM SNAPSHOT — TEXT EVIDENCE ONLY, NOT A SCREENSHOT',
   'tap targets are NOT proven by this output. Prices are fictional fixtures.',
   `method: ${inv.method}`,
   'sources (sha256, first 16 hex): ' + hashedSources
-    .map(rel => `${rel}:${sha(read(rel))}`).join(' · '),
+    .map(rel => `${rel}:${sha(rel.endsWith('.png')?readFileSync(path.join(root,rel)):read(rel))}`).join(' · '),
   `runtime: node ${process.version} (provenance only; output has no timestamp,`
     + ' so identical sources give identical evidence)',
   '',
@@ -327,7 +328,7 @@ const precache = precacheBlock === null ? []
 const precacheMissing = precache
   .filter(entry => !existsSync(path.normalize(path.join(root, 'web', entry))));
 const precacheShapeBad = precache.filter(entry =>
-  !/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest)|\.\.\/src\/[a-z-]+\.mjs)$/
+  !/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png)|\.\.\/src\/[a-z-]+\.mjs)$/
     .test(entry));
 const appImports = [...app.matchAll(/from\s+(['"])(\.\.\/src\/[^'"]+)\1/g)]
   .map(m => m[2]);
@@ -349,7 +350,7 @@ push('',
   'PWA static scan (source text only, NOT install/offline proof):',
   `  manifest name=${JSON.stringify(manifest.name)} display=${manifest.display}`
     + ` icons=${JSON.stringify(manifest.icons)}`
-    + ' (empty = icons gate open, install prompt NOT claimed)',
+    + ' (approved exact icon assets present; install prompt NOT claimed)',
   `  sw VERSION=${sw.match(/const VERSION = '([^']+)'/)?.[1] ?? '?'}`
     + ` precache (${precache.length}): ${precache.join(' ')}`,
   `  precache entries missing on disk: ${precacheMissing.length}`

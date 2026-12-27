@@ -29,14 +29,14 @@ Current status and handoff notes live in [HANDOFF.md](HANDOFF.md). Read the firs
 ## Current state (integrator round + closure audit, 2026-12-27)
 
 
-- `npm test`: **863/863 pass** (deterministic Node unit/invariant suite,
+- `npm test`: **866/866 pass** (deterministic Node unit/invariant suite,
 
   no dependencies, no network; TMPDIR outside the repo).
 - Live API wired into the web UI (seller prices + AI explain, saved-copy
   fallback), calories search/photo screens, photo-vision endpoint in
   the Worker, 158-recipe catalog, 291 extracted price rows, seller
   basket as the result hero over the fictional total, real today/
-  tomorrow plan dates, opt-in planner persistence, SW v12, demo 1,064,926 bytes.
+  tomorrow plan dates, opt-in planner persistence, SW v13, demo 1,075,239 bytes.
 - App shell (2026-12-27): bottom navigation screens
   الرئيسية/الخطة/التسوق/السعرات/وصفات (Home/Plan/Shopping/Calories/
   Recipes), side rail on desktop, served at the live Worker root
@@ -217,11 +217,7 @@ tests; demo regenerated (359,755 bytes). Round 8 then took the catalog to
   protocol-guarded and stripped from the standalone file, so `file://`
   never registers a worker. The DOM snapshot gates precache coverage of
   every module the page imports and the demo bundles.
-  **Icons gate:** the manifest deliberately ships `"icons": []` — no icon
-  was invented. Until Ahmed approves real 192px and 512px icons (and
-  their artwork), browsers will not offer a proper install prompt; do
-  not claim "installable" before that gate. Real install/offline
-  lifecycle on a device is likewise unproven.
+  **Icons:** approved exact launcher PNGs at 192px and 512px icons, plus maskable 512px, are declared and precached; do not claim "installable" before actual device/install tests. Real install/offline lifecycle on a device is likewise unproven.
 
 ## Privacy — what leaves the device
 
@@ -463,8 +459,7 @@ be substituted into real results at any step.
 - Any domain, Android/mobile lane, or launch step.
 - Logo image / external font (none exists yet; none was invented) and any
   package/domain rename.
-- PWA icons: approved 192px + 512px artwork. Until then the manifest
-  keeps `"icons": []` and no install prompt is claimed.
+- PWA icons: exact approved 192px + 512px artwork declared, no install prompt is claimed until device QA.
 
 ## Approved brand notes
 

@@ -284,9 +284,13 @@ async function main() {
     throw new Error('web/manifest.webmanifest keys drifted from the '
       + `allowlist (found: ${manifestKeys}); a share_target/shortcuts/`
       + 'file_handlers surface must be a deliberate, reviewed addition');
-  if (!Array.isArray(manifest.icons) || manifest.icons.length !== 0)
-    throw new Error('web/manifest.webmanifest icons must stay [] until '
-      + 'Ahmed approves 192px + 512px artwork; no icon is invented here');
+  const expectedIcons = [
+    {src:'./brand/launcher-192.png',sizes:'192x192',type:'image/png'},
+    {src:'./brand/launcher-512.png',sizes:'512x512',type:'image/png'},
+    {src:'./brand/launcher-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'},
+  ];
+  if (JSON.stringify(manifest.icons)!==JSON.stringify(expectedIcons))
+    throw new Error('web/manifest.webmanifest icons must be the exact approved launcher set');
   if (manifest.lang !== 'ar' || manifest.dir !== 'rtl'
       || manifest.display !== 'standalone'
       || manifest.start_url !== './index.html' || manifest.scope !== './'
@@ -319,7 +323,7 @@ async function main() {
   if (new Set(precache).size !== precache.length)
     throw new Error('web/sw.js PRECACHE contains duplicate entries');
   for (const entry of precache) {
-    if (!/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest)|\.\.\/src\/[a-z-]+\.mjs)$/
+    if (!/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png)|\.\.\/src\/[a-z-]+\.mjs)$/
         .test(entry))
       throw new Error(`web/sw.js PRECACHE entry is not a shell file: ${entry} `
         + '(no query/fragment, no data/export files, not the worker itself)');
@@ -328,7 +332,8 @@ async function main() {
       throw new Error(`web/sw.js PRECACHE entry does not exist: ${entry}`);
   }
   const precacheRequired = ['./index.html', './style.css', './app.mjs',
-    './manifest.webmanifest',
+    './manifest.webmanifest', './brand/mark-inverse-192.png',
+    ...expectedIcons.map(i=>i.src),
     ...modules.map(mod => mod.startsWith('src/') ? '../' + mod : './app.mjs')];
   const precacheMissing = [...new Set(precacheRequired)]
     .filter(entry => !precache.includes(entry));
@@ -351,7 +356,12 @@ async function main() {
   assertOnce(html, '<link rel="stylesheet" href="./style.css">', 'stylesheet link');
   assertOnce(html, '<script type="module" src="./app.mjs"></script>', 'app module script');
   assertOnce(html, '<script id="kaffini-sw-register">', 'service-worker registration script');
-  let standalone = html
+  const markTag='<img class="brand-mark" src="./brand/mark-inverse-192.png" width="192" height="162" alt="" aria-hidden="true">';
+  assertOnce(html,markTag,'approved local logo file');
+  const markBytes=await fs.readFile(path.join(root,'web/brand/mark-inverse-192.png'));
+  if(markBytes.length>20000||markBytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw new Error('invalid approved logo PNG');
+  const inlineMarkTag=markTag.replace('./brand/mark-inverse-192.png','data:image/png;base64,'+markBytes.toString('base64'));
+  let standalone = html.replace(markTag,inlineMarkTag)
     .replace('<link rel="manifest" href="./manifest.webmanifest">','')
     .replace(/<script id="kaffini-sw-register">[\s\S]*?<\/script>/, '')
     .replace('<link rel="stylesheet" href="./style.css">', '<style>\n' + css + '\n</style>')
@@ -369,19 +379,20 @@ async function main() {
   // No resource-loading reference may survive inlining. Bare https URLs
   // inside catalog citation strings are text, not loads, and stay allowed;
   // src=/data=/action= attributes and external link hrefs are loads.
-  if (/\bsrc\s*=\s*['"]?(?:https?:)?\/\//i.test(standalone)
-    || /<(?:img|iframe|source|video|audio|embed|track|object|form|base|input)\b[^>]*(?:\bsrc|\bdata|\baction|\bhref)\s*=/i.test(standalone)
-    || /<link\b[^>]*\bhref\s*=/i.test(standalone)
+  const loadScan=standalone.replace(inlineMarkTag,'');
+  if (/\bsrc\s*=\s*['"]?(?:https?:)?\/\//i.test(loadScan)
+    || /<(?:img|iframe|source|video|audio|embed|track|object|form|base|input)\b[^>]*(?:\bsrc|\bdata|\baction|\bhref)\s*=/i.test(loadScan)
+    || /<link\b[^>]*\bhref\s*=/i.test(loadScan)
     // Round 8: loads that used to slip this scan. srcset/formaction/
     // poster fetch or submit to another resource, a meta refresh
     // navigates away from the standalone file, and an inline style
     // url() outside web/style.css (already scanned above) is a load
     // unless it is a data: URI.
-    || /\b(?:srcset|formaction|poster)\s*=/i.test(standalone)
-    || /<meta\b[^>]*http-equiv\s*=\s*['"]?refresh/i.test(standalone)
+    || /\b(?:srcset|formaction|poster)\s*=/i.test(loadScan)
+    || /<meta\b[^>]*http-equiv\s*=\s*['"]?refresh/i.test(loadScan)
     // Lowercase only: the JS URL constructor (new URL(...)) is not a
     // CSS load, and web/style.css itself is scanned case-insensitively.
-    || [...standalone.matchAll(/\burl\(\s*(['"]?)([^'")]+)\1\s*\)/g)]
+    || [...loadScan.matchAll(/\burl\(\s*(['"]?)([^'")]+)\1\s*\)/g)]
       .some(m => !/^data:/i.test(m[2].trim())))
     throw new Error('standalone demo contains a resource-loading external reference');
   const scriptTags = (standalone.match(/<script\b/g) ?? []).length;

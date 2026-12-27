@@ -1,4 +1,6 @@
-Separate 3D-focused web review: SW v21, standalone 1,898,325 bytes. Actual three project-generated transparent contextual wallet/kitchen/pantry WebP illustrations with source SHA in `docs/brand/step-hero-art.json`; original board retained. Mobile primary navigation remains bottom only; local pantry/plan choices and edit actions are functional. Existing exact recipe photos and native asset pins unchanged by this artwork. No price source or calculation changes, no deploy.
+Integrated review (2026-12-27): **176 original unpriced drafts** (167 mains/9 light), **384 additional licensed browse-only source recipes** (none planner-eligible), 82 canonical ingredients. Actual Web Node 922/922 and Chromium archive/calendar/average/studio/catalog checks passed; WFP refresh unit 11 passed / 1 optional skipped. 41 WebP assets, 12 precise original recipe photos, 164 original recipes remain unpictured. 3 generated decorative step illustrations. SW v22, exact standalone 3,400,374 bytes. Date/area/source review required before any independent-seller average; stale WFP references cannot be used as live prices. Native asset/catalog pin branch separate; actual updated native compile pending. No deployment.
+
+Separate 3D-focused web review: SW v22, standalone 3,400,374 bytes. Actual three project-generated transparent contextual wallet/kitchen/pantry WebP illustrations with source SHA in `docs/brand/step-hero-art.json`; original board retained. Mobile primary navigation remains bottom only; local pantry/plan choices and edit actions are functional. Existing exact recipe photos and native asset pins unchanged by this artwork. No price source or calculation changes, no deploy.
 
 Combined calendar + pricing + photos review: SW v20, standalone 1,751,195 bytes. 41 local thumbnails (35 licensed actual food/ingredient images and 6 generated generic appliances), 12 exact catalogue recipe mappings and 21 ingredient mappings; 146 unpictured catalogue recipes remain accurately unpictured. Trial fava plate and rice/lentils explicitly use representative photographs of the same dishes; garnish/quantities may differ. No new false exact map. `src/source-average.mjs` and `docs/SOURCE-AVERAGE.md`: explicit per-ingredient independent seller average (3+ reviewed matching observations, no checkout), in-memory local receipt only. Source engine/native unchanged here; Android asset pin update required before integrated release.
 
@@ -41,12 +43,12 @@ Current status and handoff notes live in [HANDOFF.md](HANDOFF.md). Read the firs
 ## Current state (integrator round + closure audit, 2026-12-27)
 
 
-- `npm test`: **869/869 pass** (deterministic Node unit/invariant suite,
+- `npm test`: **922/922 pass** (deterministic Node unit/invariant suite,
 
   no dependencies, no network; TMPDIR outside the repo).
 - Live API wired into the web UI (seller prices + AI explain, saved-copy
   fallback), calories search/photo screens, photo-vision endpoint in
-  the Worker, 158-recipe catalog, 291 extracted price rows, seller
+  the Worker, 176-recipe catalog, 291 extracted price rows, seller
   basket as the result hero over the fictional total, real today/
   tomorrow plan dates, opt-in planner persistence, SW v15, demo 1,334,396 bytes.
 - App shell (2026-12-27): bottom navigation screens
@@ -153,9 +155,9 @@ tests; demo regenerated (359,755 bytes). Round 8 then took the catalog to
 - **Two data modes, never mixed:**
   - *Original fictional priced example:* 7 synthetic recipes, 2 fictional
     stores, fictional prices/stock/dates.
-  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 158 original bilingual recipe drafts (150 main-meal candidates + 8 light
+  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 176 original bilingual recipe drafts (167 main-meal candidates + 9 light
     dishes explicitly unavailable as a full meal) over 82 ingredients.
-    By meal, the 150 mains split 43 breakfast / 107 lunch / 150 dinner
+    By meal, the 167 mains split 48 breakfast / 117 lunch / 160 dinner
     (a main may serve more than one meal; light dishes are listed for
     breakfast/dinner but never count as a full meal);
     `src/catalog-data.mjs` is its generated, test-verified mirror for
@@ -421,7 +423,7 @@ fresh screenshot pass (see *Current state*).
 | `scripts/price-refresh-runner.mjs` / `.github/workflows/price-refresh.yml` | Self-running scheduled extraction automation |
 | `data/extracted-prices.json` / `data/live-probe-c.json` / `data/live-probe-d.json` / `data/live-probe-e.json` | Extracted/live-probe seller prices with source+date |
 | `web/` | Wizard + result workspace (`index.html`, `app.mjs`, `style.css`, `manifest.webmanifest`, `sw.js`) |
-| `data/recipes.json` | 158 original unpriced recipe drafts, 82 ingredients |
+| `data/recipes.json` | 176 original unpriced recipe drafts, 82 ingredients |
 | `data/synthetic-fixtures.json` | 21 fictional synthetic fixture cases (lean: only the ingredients each recipe uses; `covers` tags name what each case exercises) used by tests and re-solved by the DOM snapshot |
 | `scripts/build-demo.mjs` | Regenerates the standalone offline demo (`--check` = drift gate with first-difference report, `--out` = copy elsewhere) |
 | `scripts/dom-snapshot.mjs` | Text evidence with exit-code checks (NOT a screenshot) |
@@ -546,3 +548,6 @@ One Settings destination for language/theme, guided meals → kitchen → filter
 - `src/market-reference.mjs` — 17 dated WFP Egypt retail averages, deliberately segregated from retailer quotes.
 - `web/price-intake.html`, `web/price-intake.css`, `web/price-intake.mjs` — isolated Arabic/English local-only preview; no transmission, persistence or main planner integration.
 - `docs/PRIVATE-PRICE-INTAKE.md` — confirmed source coverage, licenses, input schema and limitations.
+
+
+Integrated review: `src/cookwala-browse-data.mjs` generated from 384 separately licensed source recipes, read-only, never eligible for planning or pricing. `src/price-match-review.mjs` source-only safety boundary; [WFP reference refresh](docs/WFP-REFERENCE-REFRESH.md) dated reference only. No live activation or deployment.

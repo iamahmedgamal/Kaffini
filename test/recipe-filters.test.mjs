@@ -7,7 +7,8 @@ import {
   recipeQuantityPerServing,
 } from '../src/recipe-filters.mjs';
 
-const recipes = CATALOG.recipes;
+// Exact historical order/count fixtures remain scoped to original 158; the new test exercises the full 176.
+const recipes = CATALOG.recipes.slice(0,158);
 const byId = (id) => recipes.find((recipe) => recipe.id === id);
 const throwsCode = (fn, code) => assert.throws(fn,
   (error) => error instanceof TypeError && error.code === code
@@ -480,4 +481,24 @@ test('sparse arrays and getters cannot fail a filter open', () => {
   throwsCode(() => filterRecipes([sneaky], {goals: ['no_oven']}),
     'invalid_recipe');
   assert.equal(reads, 0); // accessor rejected without being invoked
+});
+
+test('full current 176-recipe filters retain the historical cohort and append exact new matching recipes',()=>{
+ const expanded=CATALOG.recipes, additions=expanded.slice(158);
+ assert.equal(expanded.length,176);
+ assert.equal(additions.length,18);
+ const by=(opts,predicate)=>{
+  const prior=filterRecipes(recipes,opts).ids;
+  assert.deepEqual(filterRecipes(expanded,opts).ids,[...prior,...additions.filter(predicate).map(r=>r.id)]);
+ };
+ by({},()=>true);
+ by({maxMinutes:15},r=>r.cookMinutesEstimate<=15);
+ by({goals:['quick']},r=>r.cookMinutesEstimate<=20);
+ for(const equipmentAvailable of [[],['stove'],['oven'],['stove','oven','food_thermometer']])
+  by({equipmentAvailable},r=>r.equipment.every(e=>equipmentAvailable.includes(e)));
+ by({goals:['no_oven']},r=>!r.equipment.includes('oven'));
+ assert.deepEqual(filterRecipes(expanded,{goals:['economical']}).ids,[]);
+ const full=filterRecipes(expanded,{goals:['light']});
+ assert.ok(full.ids.includes('sweet_couscous_milk_raisins'));
+ assert.ok(!filterRecipes(expanded,{goals:['filling']}).ids.includes('sweet_couscous_milk_raisins'));
 });

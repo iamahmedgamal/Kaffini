@@ -11,15 +11,15 @@ const equipment=['stove','oven','fridge','food_thermometer'];
 const slot=(meal,date='2026-12-26')=>({date,meal});
 const prefs={equipment,allergies:[],dislikes:[]};
 const find=(c,id)=>c.find(x=>x.recipe.id===id);
-test('JS mirror exact original 158 recipe/82 ingredient JSON; 150 mains and 8 light; no price/nutrition/yield claims',()=>{
- assert.deepEqual(CATALOG,source);assert.equal(CATALOG.ingredients.length,82);assert.equal(CATALOG.recipes.length,158);
- assert.equal(CATALOG.recipes.filter(x=>x.recipeRole==='main').length,150);assert.equal(CATALOG.recipes.filter(x=>x.recipeRole==='light').length,8);
+test('JS mirror exact original 176 recipe/82 ingredient JSON; 167 mains and 9 light; no price/nutrition/yield claims',()=>{
+ assert.deepEqual(CATALOG,source);assert.equal(CATALOG.ingredients.length,82);assert.equal(CATALOG.recipes.length,176);
+ assert.equal(CATALOG.recipes.filter(x=>x.recipeRole==='main').length,167);assert.equal(CATALOG.recipes.filter(x=>x.recipeRole==='light').length,9);
  for(const r of CATALOG.recipes){assert.equal(r.price,null);assert.equal(r.nutrition,null);assert.equal(r.leftoverDays,0);assert.ok(r.checkActualLabels&&r.crossContactUnknown)}
 });
 test('exact explicit 12 accepted, 13 rejected without truncation or silently selecting recipes',()=>{
  const ids=CATALOG.recipes.filter(x=>x.recipeRole==='main').slice(0,12).map(x=>x.id);
  const base=demoInput({slots:[slot('breakfast'),slot('lunch')],equipment});const r=applyCatalogScope(base,CATALOG,ids);
- assert.equal(MAX_CANDIDATES,12);assert.deepEqual(r.model.recipes.map(x=>x.id),ids);assert.equal(r.scope.count,12);assert.equal(r.scope.mainCount,150);
+ assert.equal(MAX_CANDIDATES,12);assert.deepEqual(r.model.recipes.map(x=>x.id),ids);assert.equal(r.scope.count,12);assert.equal(r.scope.mainCount,167);
  const too=[...ids,CATALOG.recipes.filter(x=>x.recipeRole==='main')[12].id];assert.throws(()=>applyCatalogScope(base,CATALOG,too),e=>e.code==='catalog_scope_invalid'&&e.report.count===13);
  assert.throws(()=>applyCatalogScope(base,CATALOG,[]),/catalog_scope_invalid/);
 });

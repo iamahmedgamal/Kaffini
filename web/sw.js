@@ -61,7 +61,7 @@
 // v13: approved exact logo asset files and manifest.
 // v14: 19 exact local photo thumbnails and module.
 // v16: studio equipment illustrations and compact guided settings shell.
-const VERSION = 'v21';
+const VERSION = 'v22';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -125,6 +125,7 @@ const PRECACHE = [
   '../src/engine.mjs',
   '../src/fixtures.mjs',
   '../src/catalog-data.mjs',
+  '../src/cookwala-browse-data.mjs',
   '../src/catalog-adapter.mjs',
   '../src/share-list.mjs',
   '../src/share-plan.mjs',

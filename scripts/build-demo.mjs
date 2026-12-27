@@ -167,6 +167,7 @@ async function main() {
     'src/engine.mjs',
     'src/fixtures.mjs',
     'src/catalog-data.mjs',
+    'src/cookwala-browse-data.mjs',
     'src/catalog-adapter.mjs',
     'src/share-list.mjs',
     'src/share-plan.mjs',

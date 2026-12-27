@@ -234,7 +234,7 @@ const hashedSources = [
   'web/photos/ingredient-garlic.webp',
   'web/photos/ingredient-parsley.webp',
   'web/photos/ingredient-salt.webp',
-  'src/engine.mjs', 'src/fixtures.mjs', 'src/catalog-data.mjs',
+  'src/engine.mjs', 'src/fixtures.mjs', 'src/catalog-data.mjs', 'src/cookwala-browse-data.mjs',
   'src/catalog-adapter.mjs', 'src/share-list.mjs', 'src/share-plan.mjs',
   'src/cost-breakdown.mjs', 'src/budget-scenarios.mjs',
   'src/suggest-meal.mjs',

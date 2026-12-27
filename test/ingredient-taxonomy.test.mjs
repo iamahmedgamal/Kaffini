@@ -14,13 +14,13 @@ const recipes = readJson('recipes.json');
 const extracted = readJson('extracted-prices.json');
 const index = buildTaxonomyIndex(taxonomy);
 
-test('source counts: 158 recipes, 82 catalog ingredients, 291 extracted rows', () => {
+test('source counts: 176 recipes, 82 catalog ingredients, 291 extracted rows', () => {
   assert.deepEqual(CATALOG, recipes);
-  assert.equal(recipes.recipes.length, 158);
+  assert.equal(recipes.recipes.length, 176);
   assert.equal(recipes.ingredients.length, 82);
   assert.equal(extracted.prices.length, 291);
-  assert.equal(taxonomy.generatedFrom.commit, 'b8e30d4');
-  assert.equal(taxonomy.generatedFrom.catalogRecipes, 158);
+  assert.equal(taxonomy.generatedFrom.commit, '95038a5');
+  assert.equal(taxonomy.generatedFrom.catalogRecipes, 176);
   assert.equal(taxonomy.generatedFrom.catalogIngredients, 82);
   assert.equal(taxonomy.generatedFrom.extractedRawLabels, 48);
   assert.equal(taxonomy.generatedFrom.extractedCanonicalIngredients, 45);
@@ -39,7 +39,7 @@ test('taxonomy scales: 178 canonical = 82 catalog + 1 extracted-only + 95 expans
   assert.equal(taxonomy.scaling.targetRecipes, 500);
   assert.equal(taxonomy.scaling.targetProducts, 1000);
   assert.ok(taxonomy.scaling.productsPerCanonicalNeededAtTaxonomySize < 6);
-  assert.equal(taxonomy.scaling.projectedSlotsAt500RecipesSameAverage, 3959.0);
+  assert.equal(taxonomy.scaling.projectedSlotsAt500RecipesSameAverage, 4000.0);
 });
 
 test('every canonical ingredient has AR/EN names, aliases, seller search, category, tier, unit family', () => {
@@ -94,16 +94,16 @@ test('raw extracted labels canonicalise: 48 labels -> 45 ingredients, 44 catalog
   }
 });
 
-test('coverage after expansion: 1058/1251 ingredient slots, 63 recipes fully label-covered', () => {
+test('coverage after expansion: 1204/1408 ingredient slots, 72 recipes fully label-covered', () => {
   const report = coverageReport(taxonomy, recipes, extracted);
-  assert.equal(report.ingredientSlotsCovered, 1058);
-  assert.equal(report.ingredientSlotsTotal, 1251);
-  assert.equal(report.fullyCoveredRecipeIds.length, 63);
+  assert.equal(report.ingredientSlotsCovered, 1204);
+  assert.equal(report.ingredientSlotsTotal, 1408);
+  assert.equal(report.fullyCoveredRecipeIds.length, 72);
   // Stored snapshot matches the recomputed missing list exactly; the
   // heaviest missing ingredient is paprika, bulgur/turmeric still missing.
   assert.deepEqual(report.missingByRecipeUse,
     taxonomy.mapping.catalogMissingByRecipeUse);
-  assert.deepEqual(report.missingByRecipeUse[0], { id: 'paprika', recipeCount: 20 });
+  assert.deepEqual(report.missingByRecipeUse[0], { id: 'paprika', recipeCount: 22 });
   assert.ok(report.missingByRecipeUse.some(
     (entry) => entry.id === 'bulgur' && entry.recipeCount === 6));
   assert.ok(report.missingByRecipeUse.some(

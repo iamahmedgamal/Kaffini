@@ -19,9 +19,9 @@ const worker = () => createPriceWorker({
 
 test('counts: catalog, prices, taxonomy, nutrition, fixtures reconcile', () => {
   const catalog = json('data/recipes.json');
-  assert.equal(catalog.recipes.length, 158);
-  assert.equal(catalog.recipes.filter((r) => r.recipeRole === 'main').length, 150);
-  assert.equal(catalog.recipes.filter((r) => r.recipeRole === 'light').length, 8);
+  assert.equal(catalog.recipes.length, 176);
+  assert.equal(catalog.recipes.filter((r) => r.recipeRole === 'main').length, 167);
+  assert.equal(catalog.recipes.filter((r) => r.recipeRole === 'light').length, 9);
   assert.equal(catalog.ingredients.length, 82);
 
   const prices = json('data/extracted-prices.json');
@@ -57,7 +57,7 @@ test('counts: catalog, prices, taxonomy, nutrition, fixtures reconcile', () => {
 test('docs: current claims match SW version and demo size, no stale banner', () => {
   const sw = read('web/sw.js');
   const version = sw.match(/const VERSION = '(v\d+)'/)[1];
-  assert.equal(version, 'v21');
+  assert.equal(version, 'v22');
   assert.equal((sw.match(/'(\.\/|\.\.\/src\/)[^']+'/g) ?? []).length >= 25, true);
   const demoBytes = statSync(
     new URL('../meal-budget-demo.html', import.meta.url)).size;

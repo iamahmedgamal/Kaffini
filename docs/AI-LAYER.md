@@ -5,10 +5,13 @@ moving with no Muse/agent runtime dependency. The worker endpoint now
 exists: `POST /api/ai` in `worker/index.mjs` on the Workers AI binding
 (`env.AI`, no key), default model
 `@cf/meta/llama-3.1-8b-instruct-fp8-fast` (`AI_MODEL` var overrides).
-It is **not wired into `web/app.mjs` or the demo bundle yet** — the
-coordinator imports `createAiLayer({ endpoint: '/api/ai' })` at wiring
-time. Until then the layer runs fallback-only and every task still
-answers deterministically.
+Lane B (2026-12-27) wired the first web surface:
+`createAiLayer({ endpoint: '/api/ai' })` in `web/app.mjs` powers the
+calories search smart-match button (`match_product` over the
+nutrition book's names/aliases only — no kcal, price or allergy data
+sent). It is explicit-button only, deterministic-first, and the
+suggestion is labelled for review; with the endpoint unavailable it
+answers by rules or not at all. Other tasks remain unwired.
 
 Code: `src/ai-layer.mjs` (dependency-free, isomorphic) +
 `worker/index.mjs` (`handleAi`) ·

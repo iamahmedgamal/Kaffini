@@ -93,8 +93,14 @@ export function normalizePriceRow(raw) {
   if (!isObj(raw)) return null;
   const seller = text(raw.seller, 120);
   const ingredient = text(raw.ingredient, 100);
+  // Bounded money: an unbounded finite price (1e308) would poison sorting
+  // (subtraction -> Infinity) and every downstream piasters conversion.
+  // 1,000,000 EGP/pack is far above any grocery pack; sub-piaster
+  // precision is extraction noise, not a price.
   const priceEgp = typeof raw.priceEgp === 'number' && Number.isFinite(raw.priceEgp)
-    && raw.priceEgp > 0 ? raw.priceEgp : null;
+    && raw.priceEgp > 0 && raw.priceEgp <= 1_000_000
+    && Math.abs(raw.priceEgp * 100 - Math.round(raw.priceEgp * 100)) < 1e-6
+    ? raw.priceEgp : null;
   const sourceUrl = evidenceUrl(raw.sourceUrl);
   const observedAt = priceApiDateMs(raw.observedAt) === null ? null : raw.observedAt.trim();
   if (!seller || !ingredient || priceEgp === null || !sourceUrl || !observedAt) return null;

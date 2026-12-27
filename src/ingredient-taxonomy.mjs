@@ -1,5 +1,5 @@
 // Canonical ingredient taxonomy for scaling Kaffini beyond the current
-// 40 recipes / 33 catalog ingredients toward 500 recipes / 1000+ products.
+// 60 recipes / 46 catalog ingredients toward 500 recipes / 1000+ products.
 //
 // Data lives in data/ingredient-taxonomy.json (no prices, no recipes in it).
 // This module is pure logic over that document plus, optionally, the recipe

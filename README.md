@@ -17,14 +17,25 @@ given a budget, household, requested meals, equipment, declared allergies,
 dislikes and confirmed pantry lots, it finds the cheapest complete plan
 over a bounded fictional fixture — or says honestly why it cannot
 (over budget with the exact gap, no feasible menu, or prices unknown).
-`main` still holds only the initial commit; nothing here is merged,
-deployed or launched. Current status and handoff notes live in
-[HANDOFF.md](HANDOFF.md).
+Merged to `main` and the price/AI Worker is live at
+https://kaffini-prices.ahmedgamalhq.workers.dev (Cloudflare free tier,
+$0; see HANDOFF for exact deploy proof). Extracted seller prices are
+real public-page snapshots with seller + source + date, never live
+truth; the trial checkout beside them stays fictional and labelled.
+Current status and handoff notes live in [HANDOFF.md](HANDOFF.md).
 
-## Current state (round 7 complete on `muse/working`)
+## Current state (integrator round, 2026-12-27)
 
-- `npm test`: **780/781 pass** (572 round-8 + live-price/automation/AI/nutrition lanes; see HANDOFF for pass count) (deterministic Node unit/invariant suite,
-  no dependencies, no network).
+- `npm test`: **836/836 pass** (deterministic Node unit/invariant suite,
+  no dependencies, no network; TMPDIR outside the repo).
+- Live API wired into the web UI (seller prices + AI explain, saved-copy
+  fallback), calories search/photo screens, photo-vision endpoint in
+  the Worker, 60-recipe catalog, 291 extracted price rows, seller
+  basket as the result hero over the fictional total, real today/
+  tomorrow plan dates, opt-in planner persistence, SW v9.
+- Screenshot matrix proven 2026-12-27: 74 real headless-shell captures
+  (6 states x AR/EN x light/dark x 320/390/1440 + print), 0 horizontal
+  overflow, 0 contrast failures. Device/Ahmed screenshots still owed.
 - Default fictional example: 180.00 EGP budget → **158.00 EGP fictional
   minimum**, 4/4 requested meals; a 1.00 EGP budget returns the same 4/4
   plan with an exact 157.00 EGP gap. Unknown prices return
@@ -45,6 +56,15 @@ deployed or launched. Current status and handoff notes live in
   fictional `price_basis` disclaimer on every data row, fictional
   filenames, formula-injection sanitisation, row/char caps. Nothing is
   uploaded; download failures are surfaced, not swallowed.
+- **Calories screens (lane B, 2026-12-27):** header «السعرات» opens
+  search (Arabic/English, USDA FoodData Central / Open Food Facts
+  source beside every number, pending items honestly unknown), a
+  per-meal/day log, and photo plate estimation with consent, range
+  breakdown, uncertainty, manual correction and deletion states;
+  plan meals/days carry per-person kcal with missing items named.
+  The vision endpoint is in `worker/` (lane J, Workers AI, zero
+  retention by construction); analysis failure falls back to manual
+  search (see HANDOFF).
 - **Not proven:** fresh screenshots / print preview of the
   round-2/3/4/5/6/7 UI, real-browser CSV download / spreadsheet rendering,
   and real service-worker install/offline lifecycle.
@@ -113,9 +133,9 @@ tests; demo regenerated (571,012 bytes).
 - **Two data modes, never mixed:**
   - *Original fictional priced example:* 7 synthetic recipes, 2 fictional
     stores, fictional prices/stock/dates.
-  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 40 original bilingual recipe drafts (39 main-meal candidates + 1 light
-    dish explicitly unavailable as a full meal) over 33 ingredients.
-    By meal, the 39 mains split 14 breakfast / 25 lunch / 39 dinner
+  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 60 original bilingual recipe drafts (59 main-meal candidates + 1 light
+    dish explicitly unavailable as a full meal) over 46 ingredients.
+    By meal, the 59 mains split 18 breakfast / 41 lunch / 59 dinner
     (a main may serve more than one meal; the light dish is listed for
     breakfast/dinner but never counts as a full meal);
     `src/catalog-data.mjs` is its generated, test-verified mirror for
@@ -161,10 +181,10 @@ tests; demo regenerated (571,012 bytes).
   not swallowed.
 - **Appearance & language:** approved olive/cream/tomato identity, light /
   dark / system appearance, AR/EN switch with localized document title and
-  localized weekday/date slot headings. **Only** the theme
-  (`kaffini-appearance`) and language (`kaffini-lang`) persist in
-  `localStorage`; planner choices live in ephemeral session memory — no
-  account, no data transmission.
+  localized weekday/date slot headings. Theme (`kaffini-appearance`)
+  and language (`kaffini-lang`) persist in `localStorage`; planner
+  choices persist only if the user opts in (`kaffini-planner`, off by
+  default, erasable in the Pantry step) — no account, never sent.
 - **Accessibility (rounds 3–6):** control borders ≥3:1 in both themes
   (`--control-line`), visible focus rings including ledger buttons,
   validation sets `aria-invalid` and focuses the first invalid field,
@@ -195,16 +215,33 @@ tests; demo regenerated (571,012 bytes).
   not claim "installable" before that gate. Real install/offline
   lifecycle on a device is likewise unproven.
 
-## Privacy — what leaves the device (nothing, by design)
+## Privacy — what leaves the device
 
-- No account, no analytics, no network calls from the app: no `fetch`/XHR,
-  no external fonts, images or scripts. The only requests are the
-  same-origin static files themselves (plus, over http(s), the service
-  worker precaching that same shell for offline use).
-- **Only two `localStorage` keys persist:** `kaffini-appearance` (theme)
-  and `kaffini-lang` (language). Budget, household, meals, allergies,
-  dislikes and pantry lots live in ephemeral in-page memory and are gone
-  on reload; they are never transmitted or stored.
+- No account, no analytics, no external fonts, images or scripts. The
+  only network calls are to Kaffini's own API
+  (`https://kaffini-prices.ahmedgamalhq.workers.dev`): `GET /api/health`
+  and `GET /api/prices` on load (no planner data sent; validated seller
+  rows with source+date replace the embedded snapshot, which stays as
+  the labelled saved copy when the API is unreachable), and
+  `POST /api/ai` only when the user taps «ليه الاقتراح ده؟» (recipe
+  facts only — never allergies, budget amount or prices; deterministic
+  fallback text when AI is down). No key ever reaches the client.
+  Same-origin static files (plus the service-worker shell precache over
+  http(s)) are the only other requests; the worker never intercepts or
+  caches the cross-origin API.
+  planner, calorie search and day log make no network calls at all.
+  Exactly two explicit, user-triggered calls go to Kaffini's own
+  same-origin API and nowhere else: the optional smart-match button
+  (`POST /api/ai`, food name + canonical item names only, deterministic
+  fallback when unavailable) and, only after the consent screen is
+  accepted, a plate photo (`POST /api/photo-calories/analyze`,
+  EXIF-stripped on the device, deleted server-side after analysis,
+  never stored or used for training; declining sends nothing and lands
+  in manual search). No provider key ever reaches the client.
+- **`localStorage` keys:** `kaffini-appearance` (theme), `kaffini-lang`
+  (language), and — only after explicit opt-in — `kaffini-planner`
+  (planner choices on this device only, erasable; off by default and
+  never transmitted).
 - Sharing/printing is user-initiated only (copy, native share sheet,
   print, or CSV download), and the shared/printed text always carries
   the fictional-data warning (every CSV data row carries it as its
@@ -212,8 +249,8 @@ tests; demo regenerated (571,012 bytes).
   the device — nothing is uploaded, and nothing is sent anywhere by the
   app itself.
 - `web/index.html` carries `noindex,nofollow`; this is an internal lab,
-  not a public site. If persistence of planner choices is ever wanted,
-  that is Ahmed's decision first (see *Decisions only Ahmed can make*).
+  not a public site. Planner persistence wording is Ahmed's to approve
+  before any launch (see *Decisions only Ahmed can make*).
 
 ## Run, test, build
 
@@ -361,10 +398,13 @@ fresh screenshot pass (see *Current state*).
 | `src/ai-layer.mjs` | Provider-agnostic in-app AI abstraction, deterministic fallback, no client key |
 | `src/nutrition.mjs` / `data/nutrition-sources.json` | Sourced kcal/100g, meal/day totals, USDA/OFF automation design |
 | `src/photo-calories.mjs` | Photo-calorie consent/privacy/range logic, manual fallback |
+| `src/nutrition-data.mjs` | Generated mirror of `data/nutrition-sources.json` entries (offline calorie search) |
+| `src/calories-ui.mjs` | Pure calories-screen adapter: source labels, per-meal/day plan totals, day-log totals, photo/AI index shapes |
+| `src/photo-vision-core.mjs` | Photo-vision server core: EXIF strip, rate limit, prompt, range widening (worker endpoint) |
 | `scripts/price-refresh-runner.mjs` / `.github/workflows/price-refresh.yml` | Self-running scheduled extraction automation |
 | `data/extracted-prices.json` / `data/live-probe-c.json` / `data/live-probe-d.json` / `data/live-probe-e.json` | Extracted/live-probe seller prices with source+date |
 | `web/` | Wizard + result workspace (`index.html`, `app.mjs`, `style.css`, `manifest.webmanifest`, `sw.js`) |
-| `data/recipes.json` | 40 original unpriced recipe drafts, 33 ingredients |
+| `data/recipes.json` | 60 original unpriced recipe drafts, 46 ingredients |
 | `data/synthetic-fixtures.json` | 21 fictional synthetic fixture cases (lean: only the ingredients each recipe uses; `covers` tags name what each case exercises) used by tests and re-solved by the DOM snapshot |
 | `scripts/build-demo.mjs` | Regenerates the standalone offline demo (`--check` = drift gate with first-difference report, `--out` = copy elsewhere) |
 | `scripts/dom-snapshot.mjs` | Text evidence with exit-code checks (NOT a screenshot) |

@@ -271,8 +271,14 @@ function aiFallback(task, payload) {
 // field sets, closed enums, bounded numbers, canonical ids only, and the
 // price/allergy prohibitions re-checked on the text itself.
 // ---------------------------------------------------------------------------
-const aiPriceClaim = /سعر|جنيه|قرش|أرخص|رخيص|تكلفة|\begp\b|\bprice\b|\bcosts?\b|\bcheap\b|piaster/i;
-const aiAllergyClaim = /آمن|خال[يية]|بدون حساسية|لا يسبب|مناسب لمرضى|allergy[- ]free|allergen[- ]free|free from|safe for|won'?t cause/i;
+const aiPriceClaim = /سعر|جنيه|قرش|أرخص|رخيص|تكلفة|ببلاش|مجاني|\begp\b|\bprice\b|\bcosts?\b|\bcheap\b|\bfree\b|piaster/i;
+// Allergy-safety claims in either language, incl. the paraphrases a small
+// model actually produces ("مفيهوش لبن", "does not contain milk",
+// "suitable for people with..."). Still a denylist, not a proof: the
+// exact safety note + fallback remain the real guard.
+const aiAllergyClaim = /آمن|خال[يية]|بدون حساسية|لا يسبب|مناسب لمرضى|يصلح لمرضى|مفيهوش|مفيهاش|مش بيسبب|allergy[- ]free|allergen[- ]free|free from|safe for|won'?t cause|does ?n[o']t contain|contains no|suitable for (?:people|anyone|those) with/i;
+const aiWithinBudgetClaim = /جوه ميزانيتك|داخل الميزانية|في حدود الميزانية|inside your budget|within (?:your |the )?budget/i;
+const aiOverBudgetClaim = /برّه ميزانيتك|بره ميزانيتك|خارج الميزانية|أعلى من الميزانية|outside your (?:current )?budget|over (?:your |the )?budget|exceeds? (?:your |the )?budget/i;
 
 export function validateAiResult(task, result, context = {}) {
   if (!AI_TASKS.includes(task)) aiFail('unknown_ai_task');
@@ -344,6 +350,10 @@ export function validateAiResult(task, result, context = {}) {
       if (typeof text !== 'string') continue;
       if (aiPriceClaim.test(text)) bad('price_claim');
       if (aiAllergyClaim.test(text)) bad('allergy_safety_claim');
+      // The budget sentence must not contradict the engine fact it was
+      // given (prompt-only enforcement let a model flip it).
+      if (context.withinBudget === true && aiOverBudgetClaim.test(text)) bad('budget_contradiction');
+      if (context.withinBudget === false && aiWithinBudgetClaim.test(text)) bad('budget_contradiction');
       for (const digits of normalizeArabicText(text).match(/\d+/g) ?? []) {
         if (!allowedNumbers.has(digits)) bad('unsupplied_number:' + digits);
       }

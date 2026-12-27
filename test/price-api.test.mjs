@@ -418,7 +418,7 @@ test('client: timeout aborts and falls back with reason=timeout', async () => {
 
 // --- real bundled dataset ---------------------------------------------------
 
-test('real dataset: worker serves all 241 extracted rows with source+date, stale demoted', async () => {
+test('real dataset: worker serves all 291 extracted rows with source+date, stale demoted', async () => {
   const worker = createPriceWorker({bundledData: bundled, now: NOW});
   const manifest = await (await worker.fetch(req('/api/prices/manifest'), {})).json();
   assert.equal(manifest.counts.total, bundled.prices.length);

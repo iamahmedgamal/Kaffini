@@ -11,12 +11,12 @@ const ALL_EQUIPMENT=['stove','oven','fridge','food_thermometer'];
 // Round 8 counts, for the coordinator's wiring (web/docs strings are not
 // edited in this lane): 36 -> 40 recipes, 35 -> 39 mains, light stays 1,
 // ingredients stay 33 (existing ingredients only, no new allergen source).
-test('round8: 40 draft recipes (39 mains + 1 light) over the same 33 ingredients; mirror exact',()=>{
+test('round8: 60 draft recipes (59 mains + 1 light) over 46 ingredients after lane C; mirror exact',()=>{
  const source=JSON.parse(fs.readFileSync(new URL('../data/recipes.json',import.meta.url)));
  assert.deepEqual(CATALOG,source);
- assert.equal(CATALOG.ingredients.length,33);
- assert.equal(CATALOG.recipes.length,40);
- assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='main').length,39);
+ assert.equal(CATALOG.ingredients.length,46);
+ assert.equal(CATALOG.recipes.length,60);
+ assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='main').length,59);
  assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='light').length,1);
  assert.equal(validateCatalog(CATALOG),true);
  const ingredientIds=new Set(CATALOG.ingredients.map(i=>i.id));
@@ -41,31 +41,31 @@ test('round8: 40 draft recipes (39 mains + 1 light) over the same 33 ingredients
 
 test('round8: new drafts close coverage gaps, not duplicates of existing plates',()=>{
  const mealCount=meal=>CATALOG.recipes.filter(r=>r.meals.includes(meal)).length;
- assert.equal(mealCount('breakfast'),15);
- assert.equal(mealCount('lunch'),25);
- assert.equal(mealCount('dinner'),40);
+ assert.equal(mealCount('breakfast'),19);
+ assert.equal(mealCount('lunch'),41);
+ assert.equal(mealCount('dinner'),60);
  // Equipment vocabulary is now fully exercised: fridge had no recipe at
  // all, oven had only three, and no-heat mains were breakfast-only.
  const equipCount=x=>CATALOG.recipes.filter(r=>r.equipment.includes(x)).length;
- assert.equal(equipCount('stove'),31);
- assert.equal(equipCount('oven'),4);
+ assert.equal(equipCount('stove'),47);
+ assert.equal(equipCount('oven'),8);
  assert.equal(equipCount('fridge'),1);
- assert.equal(equipCount('food_thermometer'),4);
+ assert.equal(equipCount('food_thermometer'),11);
  assert.equal(CATALOG.recipes.filter(r=>r.equipment.length===0).length,4);
  assert.deepEqual(byId('chickpea_yogurt_cucumber_bread').equipment,['fridge']);
  assert.deepEqual(byId('oven_zucchini_eggplant_peppers').equipment,['oven']);
  // Milk leaves the light pudding: every ingredient now has a second use
- // except sugar, which deliberately stays only in the light recipe.
+ // (lane C gave sugar a second use in the sweet-potato bake).
  const uses=new Map(CATALOG.ingredients.map(i=>[i.id,0]));
  for(const r of CATALOG.recipes)for(const item of r.items)uses.set(item.ingredient,uses.get(item.ingredient)+1);
- for(const [id,count] of uses)assert.ok(count>=2||id==='sugar',`${id} used ${count} times`);
- assert.equal(uses.get('milk'),2);assert.equal(uses.get('sugar'),1);
+ for(const [id,count] of uses)assert.ok(count>=2,`${id} used ${count} times`);
+ assert.equal(uses.get('milk'),4);assert.equal(uses.get('sugar'),2);
  assert.equal(uses.get('tahini'),3);assert.equal(uses.get('lentils'),3);
- assert.equal(uses.get('zucchini'),3);assert.equal(uses.get('yogurt'),3);
+ assert.equal(uses.get('zucchini'),3);assert.equal(uses.get('yogurt'),4);
  const sugarRecipes=CATALOG.recipes.filter(r=>r.items.some(i=>i.ingredient==='sugar'));
- assert.deepEqual(sugarRecipes.map(r=>r.id),['milk_rice_pudding']);
+ assert.deepEqual(sugarRecipes.map(r=>r.id),['milk_rice_pudding','sweet_potato_milk_bake']);
  // Three of the four need no unknown-allergen oil; only the oven tray does.
- assert.equal(CATALOG.recipes.filter(r=>r.unknownAllergenIngredientIds.length===0).length,11);
+ assert.equal(CATALOG.recipes.filter(r=>r.unknownAllergenIngredientIds.length===0).length,12);
  assert.deepEqual(byId('pasta_milk_cheese_sauce').unknownAllergenIngredientIds,[]);
  assert.deepEqual(byId('chickpea_yogurt_cucumber_bread').unknownAllergenIngredientIds,[]);
  assert.deepEqual(byId('brown_lentil_tahini_rice').unknownAllergenIngredientIds,[]);
@@ -83,7 +83,7 @@ test('round8: eligibility follows the new equipment/allergen shape exactly',()=>
  for(const id of NEW)assert.equal(plain.find(c=>c.recipe.id===id).eligible,true,id);
  // Every main is eligible with a full kitchen and no allergies; this is
  // the count the catalog browser script's enabled-input assertion uses.
- assert.equal(plain.filter(c=>c.eligible).length,39);
+ assert.equal(plain.filter(c=>c.eligible).length,59);
  // The fridge draft is the only recipe a fridge-less kitchen loses among
  // the new four, and it stays eligible with no heat source at all.
  const noFridge=catalogCandidates(CATALOG,
@@ -155,6 +155,14 @@ const MENTION={
  yogurt:[/زبادي/,/yogurt/i],milk:[/لبن/,/milk/i],flour:[/دقيق/,/flour/i],
  tahini:[/طحينة/,/tahini/i],parsley:[/بقدونس/,/parsley/i],
  sugar:[/سكر/,/sugar/i],tuna:[/تونة/,/tuna/i],
+ spinach:[/سبانخ/,/spinach/i],cauliflower:[/قرنبيط/,/cauliflower/i],
+ green_beans:[/فاصوليا/,/green beans/i],peas:[/بسلة/,/peas/i],
+ sweet_potato:[/بطاطا/,/sweet potato/i],cilantro:[/كزبرة خضراء|الكزبرة الخضراء/,/cilantro/i],
+ coriander_ground:[/كزبرة مطحونة|الكزبرة المطحونة/,/ground coriander/i],
+ black_pepper:[/فلفل أسود|الفلفل الأسود/,/black pepper/i],
+ turmeric:[/كركم/,/turmeric/i],vinegar:[/خل/,/vinegar/i],
+ tomato_paste:[/صلصة الطماطم/,/tomato paste/i],
+ minced_meat:[/لحمة مفرومة|اللحمة/,/minced beef/i],bulgur:[/برغل/,/bulgur/i],
 };
 test('round8: steps name every counted ingredient in Arabic and English',()=>{
  assert.deepEqual(Object.keys(MENTION).sort(),CATALOG.ingredients.map(i=>i.id).sort());

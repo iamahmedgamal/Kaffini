@@ -1,13 +1,13 @@
 {
   "schemaVersion": "kaffini-ingredient-taxonomy-0.1",
   "generatedFrom": {
-    "commit": "67db3c0",
-    "catalogRecipes": 40,
-    "catalogIngredients": 33,
-    "catalogIngredientSlots": 297,
-    "extractedRows": 241,
-    "extractedRawLabels": 21,
-    "extractedCanonicalIngredients": 18,
+    "commit": "b8e30d4",
+    "catalogRecipes": 60,
+    "catalogIngredients": 46,
+    "catalogIngredientSlots": 461,
+    "extractedRows": 291,
+    "extractedRawLabels": 48,
+    "extractedCanonicalIngredients": 45,
     "extractedSellerStrings": 23
   },
   "policy": {
@@ -406,7 +406,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
+        "recipeCount": 4,
         "extractedRows": 10,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -468,7 +468,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 20,
+        "recipeCount": 26,
         "extractedRows": 9,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -527,7 +527,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 28,
+        "recipeCount": 42,
         "extractedRows": 10,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -591,7 +591,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 29,
+        "recipeCount": 48,
         "extractedRows": 24,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -651,7 +651,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 7,
+        "recipeCount": 9,
         "extractedRows": 12,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -708,7 +708,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 14,
+        "recipeCount": 21,
         "extractedRows": 21,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -827,7 +827,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 28,
+        "recipeCount": 42,
         "extractedRows": 9,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -884,7 +884,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 6,
+        "recipeCount": 8,
         "extractedRows": 11,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1010,9 +1010,11 @@
       },
       "usage": {
         "recipeCount": 3,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "extractedRows": 1,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "red_lentils"
+        ]
       }
     },
     {
@@ -1067,7 +1069,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 5,
+        "recipeCount": 7,
         "extractedRows": 19,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1124,9 +1126,11 @@
       },
       "usage": {
         "recipeCount": 4,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "chickpeas"
+        ]
       }
     },
     {
@@ -1175,10 +1179,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 4,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "recipeCount": 7,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "carrot"
+        ]
       }
     },
     {
@@ -1230,10 +1236,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 22,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "recipeCount": 32,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "garlic"
+        ]
       }
     },
     {
@@ -1284,7 +1292,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 38,
+        "recipeCount": 58,
         "extractedRows": 8,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1340,10 +1348,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 14,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "recipeCount": 20,
+        "extractedRows": 3,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "cumin"
+        ]
       }
     },
     {
@@ -1394,10 +1404,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 11,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "recipeCount": 14,
+        "extractedRows": 3,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "lemon"
+        ]
       }
     },
     {
@@ -1448,9 +1460,11 @@
       },
       "usage": {
         "recipeCount": 8,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "cucumber"
+        ]
       }
     },
     {
@@ -1504,10 +1518,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 6,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "recipeCount": 11,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "pepper"
+        ]
       }
     },
     {
@@ -1558,10 +1574,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "recipeCount": 4,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "eggplant"
+        ]
       }
     },
     {
@@ -1612,9 +1630,11 @@
       },
       "usage": {
         "recipeCount": 3,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "extractedRows": 1,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "zucchini"
+        ]
       }
     },
     {
@@ -1666,9 +1686,11 @@
       },
       "usage": {
         "recipeCount": 2,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "molokhia"
+        ]
       }
     },
     {
@@ -1719,10 +1741,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 2,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "recipeCount": 3,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "okra"
+        ]
       }
     },
     {
@@ -1776,9 +1800,11 @@
       },
       "usage": {
         "recipeCount": 2,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "white_beans"
+        ]
       }
     },
     {
@@ -1834,7 +1860,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 4,
+        "recipeCount": 5,
         "extractedRows": 12,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1891,10 +1917,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "recipeCount": 4,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "yogurt"
+        ]
       }
     },
     {
@@ -1949,7 +1977,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 2,
+        "recipeCount": 4,
         "extractedRows": 15,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -2009,7 +2037,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 4,
+        "recipeCount": 7,
         "extractedRows": 15,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -2066,9 +2094,11 @@
       },
       "usage": {
         "recipeCount": 3,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "extractedRows": 1,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "tahini"
+        ]
       }
     },
     {
@@ -2117,10 +2147,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 10,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "recipeCount": 13,
+        "extractedRows": 1,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "parsley"
+        ]
       }
     },
     {
@@ -2172,7 +2204,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 1,
+        "recipeCount": 2,
         "extractedRows": 13,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -2230,9 +2262,11 @@
       },
       "usage": {
         "recipeCount": 2,
-        "extractedRows": 0,
-        "priceStatus": "missing",
-        "rawExtractedLabels": []
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "tuna"
+        ]
       }
     },
     {
@@ -2299,24 +2333,26 @@
       "familyId": "minced_meat",
       "category": "meat_poultry",
       "stapleTier": 1,
-      "status": "extracted_only",
+      "status": "catalog",
       "names": {
-        "ar": "لحم مفروم",
-        "en": "Minced meat"
+        "ar": "لحم بقري مفروم ني",
+        "en": "Raw minced beef"
       },
       "aliases": {
         "ar": [
           "لحم مفروم كندوز",
-          "لحمة مفرومة"
+          "لحمة مفرومة",
+          "لحم مفروم"
         ],
         "en": [
           "minced beef",
-          "ground beef"
+          "ground beef",
+          "Minced meat"
         ]
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
@@ -2344,7 +2380,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
+        "recipeCount": 6,
         "extractedRows": 11,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -2358,47 +2394,57 @@
       "familyId": "spinach",
       "category": "vegetables",
       "stapleTier": 2,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
-        "ar": "سبانخ",
-        "en": "Spinach"
+        "ar": "سبانخ مجمدة سادة",
+        "en": "Plain frozen spinach"
       },
       "aliases": {
         "ar": [
-          "سبانخ طازجة"
+          "سبانخ طازجة",
+          "سبانخ"
         ],
         "en": [
-          "fresh spinach"
+          "fresh spinach",
+          "Spinach"
         ]
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "frozen_plain",
       "match": {
         "strictness": "form_matters",
         "exclude": {
-          "ar": [],
-          "en": []
+          "ar": [
+            "بالجزر",
+            "خضار مشكل"
+          ],
+          "en": [
+            "with carrot",
+            "mixed vegetables"
+          ]
         }
       },
       "sellerSearch": {
         "ar": [
-          "سبانخ طازجة"
+          "سبانخ مجمدة سادة"
         ],
         "en": [
-          "fresh spinach"
+          "Plain frozen spinach"
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 2,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "spinach"
+        ]
       }
     },
     {
@@ -2454,47 +2500,57 @@
       "familyId": "cauliflower",
       "category": "vegetables",
       "stapleTier": 2,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
-        "ar": "قرنبيط",
-        "en": "Cauliflower"
+        "ar": "قرنبيط مجمد سادة",
+        "en": "Plain frozen cauliflower"
       },
       "aliases": {
         "ar": [
-          "قرنبيط طازج"
+          "قرنبيط طازج",
+          "قرنبيط"
         ],
         "en": [
-          "fresh cauliflower"
+          "fresh cauliflower",
+          "Cauliflower"
         ]
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "frozen_plain",
       "match": {
         "strictness": "form_matters",
         "exclude": {
-          "ar": [],
-          "en": []
+          "ar": [
+            "بالجزر",
+            "خضار مشكل"
+          ],
+          "en": [
+            "with carrot",
+            "mixed vegetables"
+          ]
         }
       },
       "sellerSearch": {
         "ar": [
-          "قرنبيط طازج"
+          "قرنبيط مجمد سادة"
         ],
         "en": [
-          "fresh cauliflower"
+          "Plain frozen cauliflower"
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 2,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "cauliflower"
+        ]
       }
     },
     {
@@ -2502,7 +2558,7 @@
       "familyId": "green_beans",
       "category": "vegetables",
       "stapleTier": 2,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
         "ar": "فاصوليا خضراء",
         "en": "Green beans"
@@ -2517,12 +2573,12 @@
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "fresh",
       "match": {
         "strictness": "form_matters",
         "exclude": {
@@ -2539,10 +2595,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 2,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "green_beans"
+        ]
       }
     },
     {
@@ -2550,47 +2608,57 @@
       "familyId": "peas",
       "category": "vegetables",
       "stapleTier": 2,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
-        "ar": "بسلة",
-        "en": "Peas"
+        "ar": "بسلة مجمدة سادة",
+        "en": "Plain frozen peas"
       },
       "aliases": {
         "ar": [
-          "بسلة خضراء"
+          "بسلة خضراء",
+          "بسلة"
         ],
         "en": [
-          "green peas"
+          "green peas",
+          "Peas"
         ]
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "frozen_plain",
       "match": {
         "strictness": "form_matters",
         "exclude": {
-          "ar": [],
-          "en": []
+          "ar": [
+            "بالجزر",
+            "خضار مشكل"
+          ],
+          "en": [
+            "with carrot",
+            "mixed vegetables"
+          ]
         }
       },
       "sellerSearch": {
         "ar": [
-          "بسلة خضراء"
+          "بسلة مجمدة سادة"
         ],
         "en": [
-          "green peas"
+          "Plain frozen peas"
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 3,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "peas"
+        ]
       }
     },
     {
@@ -2646,7 +2714,7 @@
       "familyId": "sweet_potato",
       "category": "vegetables",
       "stapleTier": 2,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
         "ar": "بطاطا حلوة",
         "en": "Sweet potato"
@@ -2661,12 +2729,12 @@
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "fresh",
       "match": {
         "strictness": "form_matters",
         "exclude": {
@@ -2683,10 +2751,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 2,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "sweet_potato"
+        ]
       }
     },
     {
@@ -4326,7 +4396,7 @@
       "familyId": "cilantro",
       "category": "herbs",
       "stapleTier": 1,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
         "ar": "كزبرة خضراء",
         "en": "Cilantro"
@@ -4341,12 +4411,12 @@
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "fresh",
       "match": {
         "strictness": "form_matters",
         "exclude": {
@@ -4363,10 +4433,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 3,
+        "extractedRows": 1,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "cilantro"
+        ]
       }
     },
     {
@@ -4566,27 +4638,29 @@
       "familyId": "bulgur",
       "category": "grains_bread_pasta",
       "stapleTier": 2,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
-        "ar": "برغل",
-        "en": "Bulgur"
+        "ar": "برغل قمح جاف",
+        "en": "Dry wheat bulgur"
       },
       "aliases": {
         "ar": [
-          "برغل قمح"
+          "برغل قمح",
+          "برغل"
         ],
         "en": [
-          "wheat bulgur"
+          "wheat bulgur",
+          "Bulgur"
         ]
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "dry_wheat",
       "match": {
         "strictness": "form_matters",
         "exclude": {
@@ -4603,9 +4677,9 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
+        "recipeCount": 2,
         "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
+        "priceStatus": "missing",
         "rawExtractedLabels": []
       }
     },
@@ -6824,27 +6898,29 @@
       "familyId": "vinegar",
       "category": "oils_condiments",
       "stapleTier": 1,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
-        "ar": "خل",
-        "en": "Vinegar"
+        "ar": "خل أبيض",
+        "en": "White vinegar"
       },
       "aliases": {
         "ar": [
-          "خل أبيض"
+          "خل أبيض",
+          "خل"
         ],
         "en": [
-          "white vinegar"
+          "white vinegar",
+          "Vinegar"
         ]
       },
       "unitFamily": "volume",
       "canonicalUnit": "ml",
-      "catalogUnit": null,
+      "catalogUnit": "ml",
       "purchasableUnits": [
         "ml",
         "l"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "white_vinegar",
       "match": {
         "strictness": "form_matters",
         "exclude": {
@@ -6861,10 +6937,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 3,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "vinegar"
+        ]
       }
     },
     {
@@ -6872,27 +6950,29 @@
       "familyId": "tomato_paste",
       "category": "oils_condiments",
       "stapleTier": 1,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
-        "ar": "صلصة طماطم",
-        "en": "Tomato paste"
+        "ar": "صلصة طماطم سادة",
+        "en": "Plain tomato paste"
       },
       "aliases": {
         "ar": [
-          "معجون طماطم"
+          "معجون طماطم",
+          "صلصة طماطم"
         ],
         "en": [
-          "tomato concentrate"
+          "tomato concentrate",
+          "Tomato paste"
         ]
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "plain_paste",
       "match": {
         "strictness": "form_matters",
         "exclude": {
@@ -6909,10 +6989,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 3,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "tomato_paste"
+        ]
       }
     },
     {
@@ -7352,27 +7434,29 @@
       "familyId": "black_pepper",
       "category": "spices_baking",
       "stapleTier": 1,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
-        "ar": "فلفل أسود مطحون",
-        "en": "Ground black pepper"
+        "ar": "فلفل أسود مطحون سادة",
+        "en": "Plain ground black pepper"
       },
       "aliases": {
         "ar": [
-          "فلفل اسود"
+          "فلفل اسود",
+          "فلفل أسود مطحون"
         ],
         "en": [
-          "black pepper powder"
+          "black pepper powder",
+          "Ground black pepper"
         ]
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "ground_plain",
       "match": {
         "strictness": "form_matters",
         "exclude": {
@@ -7389,10 +7473,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 4,
+        "extractedRows": 1,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "black_pepper"
+        ]
       }
     },
     {
@@ -7496,27 +7582,29 @@
       "familyId": "turmeric",
       "category": "spices_baking",
       "stapleTier": 2,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
-        "ar": "كركم",
-        "en": "Turmeric"
+        "ar": "كركم مطحون سادة",
+        "en": "Plain ground turmeric"
       },
       "aliases": {
         "ar": [
-          "كركم مطحون"
+          "كركم مطحون",
+          "كركم"
         ],
         "en": [
-          "ground turmeric"
+          "ground turmeric",
+          "Turmeric"
         ]
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "ground_plain",
       "match": {
         "strictness": "form_matters",
         "exclude": {
@@ -7533,9 +7621,9 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
+        "recipeCount": 2,
         "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
+        "priceStatus": "missing",
         "rawExtractedLabels": []
       }
     },
@@ -7544,27 +7632,29 @@
       "familyId": "coriander_ground",
       "category": "spices_baking",
       "stapleTier": 1,
-      "status": "expansion_candidate",
+      "status": "catalog",
       "names": {
-        "ar": "كزبرة مطحونة",
-        "en": "Ground coriander"
+        "ar": "كزبرة مطحونة سادة",
+        "en": "Plain ground coriander"
       },
       "aliases": {
         "ar": [
-          "كزبرة ناشفة مطحونة"
+          "كزبرة ناشفة مطحونة",
+          "كزبرة مطحونة"
         ],
         "en": [
-          "coriander powder"
+          "coriander powder",
+          "Ground coriander"
         ]
       },
       "unitFamily": "mass",
       "canonicalUnit": "g",
-      "catalogUnit": null,
+      "catalogUnit": "g",
       "purchasableUnits": [
         "g",
         "kg"
       ],
-      "form": "unspecified_until_recipe_use",
+      "form": "ground_plain",
       "match": {
         "strictness": "form_matters",
         "exclude": {
@@ -7581,10 +7671,12 @@
         ]
       },
       "usage": {
-        "recipeCount": 0,
-        "extractedRows": 0,
-        "priceStatus": "not_extracted_expansion",
-        "rawExtractedLabels": []
+        "recipeCount": 3,
+        "extractedRows": 2,
+        "priceStatus": "extracted_label_present",
+        "rawExtractedLabels": [
+          "coriander_ground"
+        ]
       }
     },
     {
@@ -9254,7 +9346,20 @@
       "tahini",
       "parsley",
       "sugar",
-      "tuna"
+      "tuna",
+      "spinach",
+      "cauliflower",
+      "green_beans",
+      "peas",
+      "sweet_potato",
+      "cilantro",
+      "coriander_ground",
+      "black_pepper",
+      "turmeric",
+      "vinegar",
+      "tomato_paste",
+      "minced_meat",
+      "bulgur"
     ],
     "extractedRawLabelToCanonical": {
       "bread": "bread",
@@ -9277,7 +9382,34 @@
       "salt": "salt",
       "sugar": "sugar",
       "tea": "tea",
-      "tomato": "tomato"
+      "tomato": "tomato",
+      "garlic": "garlic",
+      "cumin": "cumin",
+      "lemon": "lemon",
+      "cilantro": "cilantro",
+      "coriander_ground": "coriander_ground",
+      "parsley": "parsley",
+      "carrot": "carrot",
+      "cucumber": "cucumber",
+      "pepper": "pepper",
+      "eggplant": "eggplant",
+      "zucchini": "zucchini",
+      "yogurt": "yogurt",
+      "tahini": "tahini",
+      "chickpeas": "chickpeas",
+      "white_beans": "white_beans",
+      "red_lentils": "red_lentils",
+      "molokhia": "molokhia",
+      "okra": "okra",
+      "tuna": "tuna",
+      "spinach": "spinach",
+      "cauliflower": "cauliflower",
+      "green_beans": "green_beans",
+      "peas": "peas",
+      "sweet_potato": "sweet_potato",
+      "black_pepper": "black_pepper",
+      "vinegar": "vinegar",
+      "tomato_paste": "tomato_paste"
     },
     "catalogCoveredByExtractedLabel": [
       "fava",
@@ -9290,18 +9422,12 @@
       "onion",
       "potato",
       "cheese",
-      "pasta",
-      "salt",
-      "chicken",
-      "milk",
-      "flour",
-      "sugar"
-    ],
-    "catalogMissingExtractedLabel": [
       "red_lentils",
+      "pasta",
       "chickpeas",
       "carrot",
       "garlic",
+      "salt",
       "cumin",
       "lemon",
       "cucumber",
@@ -9311,97 +9437,104 @@
       "molokhia",
       "okra",
       "white_beans",
+      "chicken",
       "yogurt",
+      "milk",
+      "flour",
       "tahini",
       "parsley",
-      "tuna"
+      "sugar",
+      "tuna",
+      "spinach",
+      "cauliflower",
+      "green_beans",
+      "peas",
+      "sweet_potato",
+      "cilantro",
+      "coriander_ground",
+      "black_pepper",
+      "vinegar",
+      "tomato_paste",
+      "minced_meat"
+    ],
+    "catalogMissingExtractedLabel": [
+      "bulgur",
+      "turmeric"
     ],
     "catalogMissingByRecipeUse": [
       {
-        "id": "garlic",
-        "recipeCount": 22
-      },
-      {
-        "id": "cumin",
-        "recipeCount": 14
-      },
-      {
-        "id": "lemon",
-        "recipeCount": 11
-      },
-      {
-        "id": "parsley",
-        "recipeCount": 10
-      },
-      {
-        "id": "cucumber",
-        "recipeCount": 8
-      },
-      {
-        "id": "pepper",
-        "recipeCount": 6
-      },
-      {
-        "id": "carrot",
-        "recipeCount": 4
-      },
-      {
-        "id": "chickpeas",
-        "recipeCount": 4
-      },
-      {
-        "id": "eggplant",
-        "recipeCount": 3
-      },
-      {
-        "id": "red_lentils",
-        "recipeCount": 3
-      },
-      {
-        "id": "tahini",
-        "recipeCount": 3
-      },
-      {
-        "id": "yogurt",
-        "recipeCount": 3
-      },
-      {
-        "id": "zucchini",
-        "recipeCount": 3
-      },
-      {
-        "id": "molokhia",
+        "id": "bulgur",
         "recipeCount": 2
       },
       {
-        "id": "okra",
-        "recipeCount": 2
-      },
-      {
-        "id": "tuna",
-        "recipeCount": 2
-      },
-      {
-        "id": "white_beans",
+        "id": "turmeric",
         "recipeCount": 2
       }
     ],
     "extractedOnlyCanonicalIds": [
-      "tea",
-      "minced_meat"
+      "tea"
     ],
     "coverage": {
-      "catalogIngredientsCovered": 16,
-      "catalogIngredientsMissing": 17,
-      "ingredientSlotsCovered": 195,
-      "ingredientSlotsTotal": 297,
-      "recipesFullyLabelCovered": 3,
-      "recipesFullyLabelCoveredIds": [
+      "ingredientSlotsCovered": 457,
+      "ingredientSlotsTotal": 461,
+      "fullyCoveredRecipeIds": [
+        "fava_lemon_plate",
+        "fava_tahini",
+        "shakshuka_pan",
+        "boiled_eggs_salad",
+        "cheese_cucumber",
         "potato_eggs",
+        "lentil_rice_onions",
+        "koshari_home",
+        "red_lentil_soup",
+        "chickpea_stew",
+        "bean_tomato_rice",
+        "potato_tomato_stew",
+        "oven_potato_peppers",
+        "eggplant_tomato",
+        "zucchini_rice",
+        "okra_rice",
+        "molokhia_rice",
+        "tomato_pasta",
         "chicken_potato_tray",
-        "milk_rice_pudding"
-      ],
-      "recipesTotal": 40
+        "chicken_rice_onepot",
+        "tuna_pasta_tomato",
+        "baladi_flatbread_yogurt",
+        "milk_rice_pudding",
+        "chickpea_tahini_bread",
+        "fava_parsley_patties",
+        "eggah_parsley_tomato",
+        "mashed_potato_egg_yogurt",
+        "tuna_lemon_salad_bread",
+        "stuffed_zucchini_rice",
+        "yellow_koshari_eggs",
+        "chicken_molokhia_rice",
+        "oven_chicken_pasta_tomato",
+        "white_bean_lemon_salad_bread",
+        "cheese_egg_tomato_skillet",
+        "eggplant_okra_tomato_rice",
+        "carrot_red_lentil_rice",
+        "pasta_milk_cheese_sauce",
+        "chickpea_yogurt_cucumber_bread",
+        "oven_zucchini_eggplant_peppers",
+        "brown_lentil_tahini_rice",
+        "spinach_tomato_rice",
+        "peas_carrot_rice",
+        "sweet_potato_milk_bake",
+        "kofta_potato_tomato_tray",
+        "hawawshi_home",
+        "macarona_bechamel_minced",
+        "stuffed_pepper_rice_herbs",
+        "eggplant_mesaqaa_vinegar",
+        "fava_alexandrian",
+        "potato_garlic_cilantro",
+        "cauliflower_egg_parsley",
+        "spinach_eggs_tomato",
+        "green_beans_minced_rice",
+        "peas_minced_rice",
+        "okra_minced_rice",
+        "pasta_tomato_garlic_vinegar"
+      ]
     },
     "extractedMatchAudit": [
       {
@@ -9415,9 +9548,10 @@
       },
       {
         "id": "red_lentils",
-        "finding": "Listed missing by raw label, but yellow-lentil rows exist under lentils.",
-        "action": "recover_via_reclassification_not_new_extraction_first",
+        "finding": "Now also covered by a dry yellow-lentil row named as such, beyond the yellow rows still filed under the generic lentils label.",
+        "action": "reclassify_by_product_name_before_any_price_use",
         "counts": {
+          "named_rows": 1,
           "yellow_named_under_lentils": 5
         }
       },
@@ -9499,6 +9633,62 @@
         "counts": {
           "rows": 11
         }
+      },
+      {
+        "id": "lemon",
+        "finding": "Rows are whole-fruit weight (balady/adalia subtypes); catalog lemon is edible portion, so whole-to-edible conversion needs a sourced yield before price use.",
+        "action": "yield_required_before_price_use",
+        "counts": {
+          "rows": 3
+        }
+      },
+      {
+        "id": "garlic",
+        "finding": "Fresh Chinese-subtype row plus an older peeled-tray row; garlic powder rows belong to garlic_powder, not fresh garlic.",
+        "action": "subtype_and_form_filter",
+        "counts": {
+          "rows": 2
+        }
+      },
+      {
+        "id": "chickpeas",
+        "finding": "Canned boiled rows only; net weight stated, drained weight not stated. Dry chickpea packs excluded.",
+        "action": "drained_weight_confirmation_required",
+        "counts": {
+          "rows": 2
+        }
+      },
+      {
+        "id": "white_beans",
+        "finding": "Canned rows only; net weight stated, drained weight not stated. Dry packs excluded.",
+        "action": "drained_weight_confirmation_required",
+        "counts": {
+          "rows": 2
+        }
+      },
+      {
+        "id": "tuna",
+        "finding": "Canned chunk rows; net weight stated, drained weight not stated. Flavoured rows excluded.",
+        "action": "drained_weight_confirmation_required",
+        "counts": {
+          "rows": 2
+        }
+      },
+      {
+        "id": "turmeric",
+        "finding": "Catalog ingredient with no extracted row yet; kept missing, never priced from a guess.",
+        "action": "extract_next",
+        "counts": {
+          "rows": 0
+        }
+      },
+      {
+        "id": "bulgur",
+        "finding": "Catalog ingredient with no extracted row yet; kept missing, never priced from a guess.",
+        "action": "extract_next",
+        "counts": {
+          "rows": 0
+        }
       }
     ]
   },
@@ -9506,11 +9696,11 @@
     "targetRecipes": 500,
     "targetProducts": 1000,
     "taxonomyCanonicalIngredients": 178,
-    "expansionCandidates": 143,
-    "currentAvgIngredientSlotsPerRecipe": 7.425,
-    "projectedSlotsAt500RecipesSameAverage": 3712.5,
-    "projectionNote": "Arithmetic projection from the current 40-recipe average only; not a recipe claim.",
-    "productsPerCanonicalNeededAtCurrentMapped35": 28.57,
+    "expansionCandidates": 131,
+    "currentAvgIngredientSlotsPerRecipe": 7.683,
+    "projectedSlotsAt500RecipesSameAverage": 3841.7,
+    "projectionNote": "Arithmetic projection from the current 60-recipe average only; not a recipe claim.",
+    "productsPerCanonicalNeededAtCurrentMapped35": 22.22,
     "productsPerCanonicalNeededAtTaxonomySize": 5.62,
     "productGrowthAxes": [
       "canonical ingredient",

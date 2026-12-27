@@ -92,11 +92,11 @@ test('switching dataset refreshes pantry and dislike names to that dataset', () 
   assert.match(listener, /span\.dataset\.ar=src\.ar;span\.dataset\.en=src\.en;span\.textContent=src\[lang\]/);
 });
 
-test('planner choices are still never persisted (Ahmed decision pending)', () => {
+test('planner persistence is opt-in only (lane I); no other keys', () => {
   const keys = [...app.matchAll(/localStorage\.(?:get|set)Item\(([^,)]*)/g)].map(m => m[1]);
   assert.ok(keys.length > 0);
   for (const key of keys)
-    assert.ok(key === "'kaffini-lang'" || key === 'themeStorage',
+    assert.ok(key === "'kaffini-lang'" || key === 'themeStorage' || key === 'plannerStorage',
       `unexpected persisted key: ${key}`);
   assert.match(app, /const themeStorage='kaffini-appearance'/);
 });

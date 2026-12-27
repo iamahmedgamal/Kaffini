@@ -93,8 +93,8 @@ test('clear/Escape reset the filter and validation reveals hidden rows', () => {
   assert.match(app, /e\.key==='Escape'&&catalogFilterActive\(\)/);
   assert.match(app, /catalogFilterActive\(\)\)clearCatalogFilter\(\);/,
     'validation clears the filter before focusing a recipe');
-  assert.match(app, /\$\('catalog-search'\)\.addEventListener\('input',applyCatalogFilter\)/);
-  assert.match(app, /\$\('catalog-meal-filter'\)\.addEventListener\('change',applyCatalogFilter\)/);
+  assert.match(app, /\$\('catalog-search'\)\.addEventListener\('input',\(\)=>\{catalogDeselectGrace\.clear\(\);applyCatalogFilter\(\)\}\)/);
+  assert.match(app, /\$\('catalog-meal-filter'\)\.addEventListener\('change',\(\)=>\{catalogDeselectGrace\.clear\(\);applyCatalogFilter\(\)\}\)/);
 });
 
 test('AR/EN copy is complete for every new string', () => {

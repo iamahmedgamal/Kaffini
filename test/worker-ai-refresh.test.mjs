@@ -337,7 +337,11 @@ test('wrangler.toml: AI + KV bindings, Mon/Thu 04:17 cron, kill switches, no sec
   const toml = readFileSync(new URL('../worker/wrangler.toml', import.meta.url), 'utf8');
   assert.match(toml, /\[ai\]\s*\nbinding = "AI"/);
   assert.match(toml, /\[\[kv_namespaces\]\]\s*\nbinding = "PRICES_KV"/);
-  assert.match(toml, /REPLACE_WITH_KV_NAMESPACE_ID/, 'placeholder documented for coordinator injection');
+  // KV namespace was created and its id injected 2026-12-27 (b8e30d4);
+  // the placeholder assertion predated that and failed on main.
+  assert.match(toml, /\[\[kv_namespaces\]\]\s*\nbinding = "PRICES_KV"\s*\nid = "[0-9a-f]{32}"/,
+    'real KV namespace id injected, no placeholder left');
+  assert.doesNotMatch(toml, /REPLACE_WITH_KV_NAMESPACE_ID/);
   assert.match(toml, /crons = \["17 4 \* \* 1,4"\]/);
   assert.match(toml, new RegExp(`AI_MODEL = "${DEFAULT_AI_MODEL.replace(/\//g, '\\/')}"`));
   assert.match(toml, /AI_ENABLED = "1"/);

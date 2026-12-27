@@ -13,6 +13,15 @@
 // v4: CSV download buttons wired into web/app.mjs (round 6 lane A).
 // v5: round 7 (9 lanes) precached-file changes + worker hardening.
 // v7: round 8 integrated (precache +6 modules, catalog 40, web changes).
+// v9: integrator union (live API + calories/photo + lane I/D/H/J
+// precached-file changes; precache is the union below).
+// v8: live API wiring (precache + price-api-core/client + ai-layer;
+// cross-origin API calls are never intercepted, see fetch handler).
+// v8: calories search/photo screens (precache +5 modules: nutrition,
+// nutrition-data, photo-calories, ai-layer, calories-ui).
+// v8: lane I product completeness (opt-in planner persistence, print
+// scope, offline wording, onboarding/empty/error states in precached
+// web files), so VERSION bumps per the rule above.
 // v6: round 8 lane H. The precache list and manifest are unchanged, but
 // the worker's caching rules changed (install-time precache validation,
 // activate/fetch/language guards below), so VERSION bumps per the rule
@@ -40,7 +49,9 @@
 // served (network-first, precached shell offline) but its query string is
 // never stored. src/share-list.mjs / src/share-plan.mjs are shell *code*
 // modules the page imports, not shared content.
-const VERSION = 'v7';
+// v8: audit lane H — allergy checkboxes completed in web/app.mjs and
+// actual-body size guard below; precached files changed, so VERSION bumps.
+const VERSION = 'v9';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -67,6 +78,13 @@ const PRECACHE = [
   '../src/cheaper-swap.mjs',
   '../src/core-flow.mjs',
   '../src/price-book.mjs',
+  '../src/price-api-core.mjs',
+  '../src/price-api-client.mjs',
+  '../src/ai-layer.mjs',
+  '../src/nutrition.mjs',
+  '../src/nutrition-data.mjs',
+  '../src/photo-calories.mjs',
+  '../src/calories-ui.mjs',
 ];
 
 const INDEX_PATH = new URL('./index.html', self.location.href).pathname;
@@ -179,6 +197,17 @@ self.addEventListener('install', event => {
           (!/\.html$/.test(url.pathname) && contentType === 'text/html'))) {
         throw new Error(`precache ${entry}: served as ${contentType}`);
       }
+      // Actual size, not just declared: a chunked oversized body must
+      // fail install (old worker keeps serving) rather than fill quota.
+      const copy = response.clone();
+      if (typeof copy.arrayBuffer === 'function') {
+        const buffer = await copy.arrayBuffer();
+        if (buffer.byteLength > MAX_RUNTIME_SHELL_BYTES) {
+          throw new Error(`precache ${entry}: implausibly large body`);
+        }
+        return [url.pathname, new Response(buffer,
+          {status: 200, headers: response.headers})];
+      }
       return [url.pathname, response];
     }));
     const cache = await caches.open(CACHE);
@@ -277,8 +306,15 @@ function offlineResponse(request) {
       '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F2E3">' +
       '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141A14">' +
       '<title>Kaffini · Offline</title>' + OFFLINE_STYLE + '</head>' +
-      '<body><main><h1>Kaffini is offline. Try again when the connection returns.</h1>' +
-      '<p><button type="button" onclick="location.reload()">Try again</button></p>' +
+      '<body><main><h1>Kaffini is offline and no saved shell is available yet</h1>' +
+      '<p>Try again when the connection returns. Choices you saved on ' +
+      'this device, if you turned saving on, are still here and are ' +
+      'never sent anywhere.</p>' +
+      '<p lang="ar" dir="rtl">كفّيني مش متاح من غير اتصال دلوقتي، والنسخة ' +
+      'المحفوظة مش موجودة على الجهاز ده لسه. جرّب تاني لما الاتصال يرجع. ' +
+      'اختياراتك المحفوظة على الجهاز، لو كنت فعّلت الحفظ، لسه موجودة ومش بتتبعت لأي مكان.</p>' +
+      '<p><button type="button" onclick="location.reload()">Try again · ' +
+      '<span lang="ar" dir="rtl">حاول تاني</span></button></p>' +
       '</main></body></html>\n',
       {status: 503, headers});
   }
@@ -289,8 +325,14 @@ function offlineResponse(request) {
     '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9F2E3">' +
     '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141A14">' +
     '<title>كفّيني · مش متاح من غير اتصال</title>' + OFFLINE_STYLE + '</head>' +
-    '<body><main><h1>كفّيني مش متاح من غير اتصال. جرّب تاني لما الاتصال يرجع.</h1>' +
-    '<p><button type="button" onclick="location.reload()">حاول تاني</button></p>' +
+    '<body><main><h1>كفّيني مش متاح من غير اتصال دلوقتي</h1>' +
+    '<p>النسخة المحفوظة مش موجودة على الجهاز ده لسه. جرّب تاني لما الاتصال يرجع.</p>' +
+    '<p lang="en" dir="ltr">Kaffini is offline and no saved shell is available yet. ' +
+    'Try again when the connection returns. Choices saved on this ' +
+    'device, if you turned saving on, are still here and are never ' +
+    'sent anywhere.</p>' +
+    '<p><button type="button" onclick="location.reload()">حاول تاني · ' +
+    '<span lang="en" dir="ltr">Try again</span></button></p>' +
     '</main></body></html>\n',
     {status: 503, headers});
 }
@@ -347,9 +389,21 @@ function storeShellCopy(request, url, response) {
       return Promise.resolve();
     }
   }
+  // Declared-length guard above cannot see a chunked body: verify the
+  // ACTUAL size before storing, so a huge/hostile 200 cannot evict the
+  // real shell under quota pressure (audit lane H).
   const copy = response.clone();
-  return caches.open(CACHE)
-    .then(cache => cache.put(shellKey(keyPath), copy))
+  if (typeof copy.arrayBuffer !== 'function') {
+    return caches.open(CACHE)
+      .then(cache => cache.put(shellKey(keyPath), copy)).catch(() => {});
+  }
+  return copy.arrayBuffer()
+    .then(buffer => {
+      if (buffer.byteLength > MAX_RUNTIME_SHELL_BYTES) return undefined;
+      return caches.open(CACHE).then(cache => cache.put(
+        shellKey(keyPath),
+        new Response(buffer, {status: 200, headers: response.headers})));
+    })
     .catch(() => {});
 }
 

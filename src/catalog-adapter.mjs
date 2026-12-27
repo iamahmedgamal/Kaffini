@@ -10,7 +10,7 @@ const UNITS=new Set(['g','ml','unit']),MEALS=new Set(['breakfast','lunch','dinne
 // Allergens are the FDA major nine plus 'gluten' and the separate 'fava' tag.
 const ALLERGENS=new Set(['milk','egg','fish','crustacean_shellfish','tree_nuts','peanut','wheat','soy','sesame','gluten','fava']);
 const EQUIPMENT=new Set(['stove','oven','fridge','food_thermometer']);
-const STATES=new Set(['cooked_drained','ready_to_eat','raw_edible','ready_to_use','dry_raw','dry']);
+const STATES=new Set(['cooked_drained','ready_to_eat','raw_edible','ready_to_use','dry_raw','dry','frozen']);
 const SOURCE_HOSTS=new Set(['www.fda.gov','medlineplus.gov','ask.fsis.usda.gov','www.food.gov.uk']);
 // This adapter serves exactly one fictional draft catalog. Its draft marking
 // is required verbatim, so deleting or "upgrading" a label is invalid data,
@@ -132,7 +132,8 @@ const idListOk=(value,max)=>{
  * unknownAllergenIngredientIds = items whose ingredient allergens are null (item order),
  * containsFava = whether a fava item (by id or by 'fava' tag) is present.
  * A raw-chicken item requires 'food_thermometer' equipment and the 74°C
- * internal-temperature instruction in both languages' steps; an oven recipe
+ * internal-temperature instruction in both languages' steps, and a raw
+ * minced-meat item the same with 71°C; an oven recipe
  * must state an oven temperature (a °C value other than 74) in both.
  * Steps are single-language like names (the °C unit is the one exception in
  * Arabic steps), quantities are whole g/ml/unit amounts, and the time
@@ -300,6 +301,9 @@ function validate(catalog,add){
    if(items.some(item=>item.ingredient==='chicken')
     &&!(['ar','en'].every(lang=>temps(lang).includes('74'))))
     add({code:'invalid_recipe',id:recipe.id,field:'steps'});
+   if(items.some(item=>item.ingredient==='minced_meat')
+    &&!(['ar','en'].every(lang=>temps(lang).includes('71'))))
+    add({code:'invalid_recipe',id:recipe.id,field:'steps'});
    if(Array.isArray(recipe.equipment)&&recipe.equipment.includes('oven')
     &&!(['ar','en'].every(lang=>temps(lang).some(t=>t!=='74'))))
     add({code:'invalid_recipe',id:recipe.id,field:'steps'});
@@ -318,7 +322,7 @@ function validate(catalog,add){
     add({code:'allergen_derived_mismatch',id:recipe.id,field:'unknownAllergenIngredientIds',expected:unknown,actual:Array.isArray(recipe.unknownAllergenIngredientIds)?recipe.unknownAllergenIngredientIds:null});
    const expectedFava=items.some(item=>item.ingredient==='fava'
     ||(Array.isArray(ingredients.get(item.ingredient).allergens)&&ingredients.get(item.ingredient).allergens.includes('fava')));
-   if(items.some(item=>item.ingredient==='chicken')&&Array.isArray(recipe.equipment)&&!recipe.equipment.includes('food_thermometer'))
+   if(items.some(item=>item.ingredient==='chicken'||item.ingredient==='minced_meat')&&Array.isArray(recipe.equipment)&&!recipe.equipment.includes('food_thermometer'))
     add({code:'invalid_recipe',id:recipe.id,field:'equipment'});
    if(recipe.containsFava!==expectedFava)
     add({code:'allergen_derived_mismatch',id:recipe.id,field:'containsFava',expected:expectedFava,actual:typeof recipe.containsFava==='boolean'?recipe.containsFava:null});
@@ -425,14 +429,21 @@ function applyCatalogScopeImpl(base,catalog,rawSelectedIds){
  const report=catalogScopeImpl(catalog,selectedIds,{equipment:snap.equipment,allergies:snap.allergies,dislikes:snap.dislikes},snap.slots);
  if(!report.ok){const error=new Error('catalog_scope_invalid');error.code='catalog_scope_invalid';error.report=report;throw error}
  // Preserve all user constraints, never replace missing expanded-catalog pricing with initial fixture offers.
- // All catalog ingredients (canonical, exact source); only explicitly selected <=12 main recipes.
+ // Only explicitly selected <=12 main recipes, and only the catalog
+ // ingredients they (or the pantry lots) actually use, in catalog order:
+ // the catalog scales toward 500 recipes / hundreds of ingredients while
+ // the engine model stays bounded (40 ingredients), so shipping the whole
+ // catalog into every plan would break solving as the catalog grows.
  // Constraint arrays are cloned from the same snapshot the scope check used,
  // so later mutation of the caller's base cannot rewrite the model.
  let pantry;try{pantry=structuredClone(snap.pantry)}catch{fail('invalid_catalog_base')}
+ const needed=new Set(report.selected.flatMap(c=>c.recipe.items.map(item=>item.ingredient)));
+ if(Array.isArray(pantry))for(const lot of pantry)if(lot&&typeof lot.ingredient==='string')needed.add(lot.ingredient);
  const model={asOf:snap.asOf,maxPriceAgeDays:snap.maxPriceAgeDays,people:snap.people,budgetPiasters:snap.budgetPiasters,
   equipment:structuredClone(snap.equipment),allergies:structuredClone(snap.allergies),dislikes:structuredClone(snap.dislikes),
   slots:structuredClone(snap.slots),pantry,
-  ingredients:structuredClone(catalog.ingredients),recipes:report.selected.map(c=>structuredClone(c.recipe)),stores:[],allowTwoStores:false};
+  ingredients:structuredClone(catalog.ingredients.filter(ingredient=>needed.has(ingredient.id))),
+  recipes:report.selected.map(c=>structuredClone(c.recipe)),stores:[],allowTwoStores:false};
  return {model,scope:{selectedIds:[...selectedIds],count:report.count,mainCount:report.mainCount,lightCount:report.lightCount,priceMode:'unpriced_catalog',dataMode:catalog.dataMode}};
 }
 

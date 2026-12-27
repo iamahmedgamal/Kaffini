@@ -76,7 +76,7 @@ test('result tab activation keeps focus on the tab (APG); navigation still focus
   assert.match(app, /e\.key==='Home'/);
   assert.match(app, /e\.key==='End'/);
   // In-page navigation action still lands on the panel heading.
-  assert.match(app, /action\(phrase\('قائمة الشرا','Shopping list'\),\(\)=>switchView\('shopping'\),'ledger-primary'\)/);
+  assert.match(app, /action\(phrase\('قائمة التسوق','Shopping list'\),\(\)=>switchView\('shopping'\),'ledger-primary'\)/);
   assert.match(app, /if\(focus\)\{screens\[v\]\.querySelector\('h2'\)\?\.focus\(\)\}/);
 });
 
@@ -145,11 +145,11 @@ test('accent (invalid outline) is >= 3:1 on paper and cream, both themes', () =>
     }
 });
 
-test('offline fallback is a titled one-language one-line document', () => {
+test('offline fallback is a titled bilingual document', () => {
   assert.match(sw, /<html lang="ar" dir="rtl">/);
   assert.match(sw, /<title>[^<]*[\u0600-\u06ff][^<]*<\/title>/);
-  assert.match(sw, /Kaffini is offline\. Try again/);
-  assert.doesNotMatch(sw, /<p lang="en" dir="ltr">Kaffini is offline/);
+  assert.match(sw, /Kaffini is offline and no saved shell/);
+  assert.match(sw, /<p lang="en" dir="ltr">Kaffini is offline/);
   assert.match(sw, /'Content-Type': 'text\/html; charset=utf-8'/);
   assert.match(sw, /status: 503/);
 });
@@ -167,7 +167,9 @@ test('no dead dictionary keys and every check() pair is bilingual', () => {
   assert.deepEqual(keys.filter(k => !used.has(k)), [], 'dead dict keys');
   assert.deepEqual([...used].filter(k => !keys.includes(k)), [], 'missing dict keys');
   // Equipment/allergy/slot checkbox label pairs built outside the dict.
-  const pairs = [...app.matchAll(/\['\w+','([^']*)','([^']*)'(?:,|\])/g)]
+  const pairs = [...app.matchAll(/\['\w+','([^']*)','([^']*)'(?:,|\])/g),
+    // Allergy labels live in the allergyLabels map (audit lane H).
+    ...app.matchAll(/\w+:\['([^']*)','([^']*)'\]/g)]
     .filter(([, ar]) => arabic.test(ar));
   assert.ok(pairs.length >= 10, `expected equipment/allergy pairs, got ${pairs.length}`);
   for (const [, ar, en] of pairs) {

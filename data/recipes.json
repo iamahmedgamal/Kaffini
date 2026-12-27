@@ -325,6 +325,126 @@
       ],
       "state": "cooked_drained",
       "packageLabelRequired": true
+    },
+    {
+      "id": "spinach",
+      "ar": "سبانخ مجمدة سادة",
+      "en": "Plain frozen spinach",
+      "unit": "g",
+      "allergens": [],
+      "state": "frozen",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "cauliflower",
+      "ar": "قرنبيط مجمد سادة",
+      "en": "Plain frozen cauliflower",
+      "unit": "g",
+      "allergens": [],
+      "state": "frozen",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "green_beans",
+      "ar": "فاصوليا خضراء",
+      "en": "Green beans",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "peas",
+      "ar": "بسلة مجمدة سادة",
+      "en": "Plain frozen peas",
+      "unit": "g",
+      "allergens": [],
+      "state": "frozen",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "sweet_potato",
+      "ar": "بطاطا حلوة",
+      "en": "Sweet potato",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "cilantro",
+      "ar": "كزبرة خضراء",
+      "en": "Cilantro",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": false
+    },
+    {
+      "id": "coriander_ground",
+      "ar": "كزبرة مطحونة سادة",
+      "en": "Plain ground coriander",
+      "unit": "g",
+      "allergens": [],
+      "state": "dry",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "black_pepper",
+      "ar": "فلفل أسود مطحون سادة",
+      "en": "Plain ground black pepper",
+      "unit": "g",
+      "allergens": [],
+      "state": "dry",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "turmeric",
+      "ar": "كركم مطحون سادة",
+      "en": "Plain ground turmeric",
+      "unit": "g",
+      "allergens": [],
+      "state": "dry",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "vinegar",
+      "ar": "خل أبيض",
+      "en": "White vinegar",
+      "unit": "ml",
+      "allergens": [],
+      "state": "ready_to_use",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "tomato_paste",
+      "ar": "صلصة طماطم سادة",
+      "en": "Plain tomato paste",
+      "unit": "g",
+      "allergens": [],
+      "state": "ready_to_use",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "minced_meat",
+      "ar": "لحم بقري مفروم ني",
+      "en": "Raw minced beef",
+      "unit": "g",
+      "allergens": [],
+      "state": "raw_edible",
+      "packageLabelRequired": true
+    },
+    {
+      "id": "bulgur",
+      "ar": "برغل قمح جاف",
+      "en": "Dry wheat bulgur",
+      "unit": "g",
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "state": "dry_raw",
+      "packageLabelRequired": true
     }
   ],
   "recipes": [
@@ -3637,6 +3757,1750 @@
         "sesame"
       ],
       "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "spinach_tomato_rice",
+      "ar": "سبانخ بالطماطم والثوم مع أرز",
+      "en": "Spinach in tomato and garlic with rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 40,
+      "waterMl": 800,
+      "items": [
+        {
+          "ingredient": "spinach",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 15,
+          "unit": "g"
+        },
+        {
+          "ingredient": "coriander_ground",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل في الزيت، ضيف الثوم والكزبرة المطحونة ثواني، وبعدين الطماطم وسيبها تتسبك.",
+          "ضيف السبانخ المجمدة وقلّب لحد ما تستوي والصلصة تتقل، وتبّل بالملح.",
+          "اسلق الأرز في الميه لحد ما يستوي وقدّمه مع السبانخ."
+        ],
+        "en": [
+          "Soften the onion in oil, add garlic and ground coriander for seconds, then the tomato and let it thicken.",
+          "Add the frozen spinach and cook until tender and the sauce is thick; season with salt.",
+          "Cook the rice in the water until tender and serve with the spinach."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "cauliflower_tomato_bread",
+      "ar": "قرنبيط بالطماطم والكزبرة الخضراء وعيش",
+      "en": "Cauliflower in tomato with cilantro and bread",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 35,
+      "waterMl": 150,
+      "items": [
+        {
+          "ingredient": "cauliflower",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "turmeric",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cilantro",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والثوم في الزيت وضيف الطماطم والكمون والكركم وسيب الصلصة تتسبك.",
+          "ضيف القرنبيط المجمد والميه وغطّي لحد ما يطرى من غير ما يتهري.",
+          "رش الكزبرة الخضراء والملح وقدّم مع العيش."
+        ],
+        "en": [
+          "Soften onion and garlic in oil, add tomato, cumin and turmeric, and let the sauce thicken.",
+          "Add the frozen cauliflower and water, cover and cook until tender but not mushy.",
+          "Scatter cilantro and salt and serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "green_beans_tomato_bulgur",
+      "ar": "فاصوليا خضراء بالطماطم مع برغل",
+      "en": "Green beans in tomato with bulgur",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 800,
+      "items": [
+        {
+          "ingredient": "green_beans",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bulgur",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل في الزيت وضيف الطماطم وسيبها تتسبك.",
+          "ضيف الفاصوليا الخضراء المقطعة والثوم وشوية ميه وغطّي لحد ما تستوي.",
+          "اسلق البرغل في باقي الميه وقدّمه مع الفاصوليا، وتبّل بالملح قبل التقديم."
+        ],
+        "en": [
+          "Soften the onion in oil, add the tomato and let it thicken.",
+          "Add the cut green beans, garlic and a little water; cover and cook until tender.",
+          "Cook the bulgur in the remaining water and serve with the beans; season with salt before serving."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "peas_carrot_rice",
+      "ar": "أرز بالبسلة والجزر",
+      "en": "Rice with peas and carrot",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 40,
+      "waterMl": 750,
+      "items": [
+        {
+          "ingredient": "peas",
+          "amount": 350,
+          "unit": "g"
+        },
+        {
+          "ingredient": "carrot",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato_paste",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والجزر في الزيت وضيف صلصة الطماطم وقلّب دقيقة.",
+          "ضيف الأرز والميه والملح وغطّي على نار هادية.",
+          "قبل ما الأرز يستوي بعشر دقايق ضيف البسلة المجمدة وكمّل التسوية."
+        ],
+        "en": [
+          "Soften onion and carrot in oil, add tomato paste and stir for a minute.",
+          "Add rice, water and salt; cover on low heat.",
+          "Ten minutes before the rice is done, add the frozen peas and finish cooking."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "sweet_potato_milk_bake",
+      "ar": "بطاطا باللبن في الفرن",
+      "en": "Baked sweet potato with milk",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "oven"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 50,
+      "waterMl": 300,
+      "items": [
+        {
+          "ingredient": "sweet_potato",
+          "amount": 700,
+          "unit": "g"
+        },
+        {
+          "ingredient": "milk",
+          "amount": 450,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "sugar",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "flour",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 1,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق البطاطا في الميه لحد ما تطرى، صفّيها واهرِسها.",
+          "قلّب الدقيق مع اللبن البارد والسكر والملح وسخّن لحد ما يتقل شوية.",
+          "اخلط البطاطا مع خليط اللبن في صينية واخبز على 180°C لحد ما الوش يمسك ويتحمّر خفيف."
+        ],
+        "en": [
+          "Boil the sweet potato in the water until soft, drain and mash.",
+          "Whisk flour into cold milk with sugar and salt; heat until slightly thick.",
+          "Mix potato with the milk mixture in a tray and bake at 180°C until set and lightly golden."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "kofta_potato_tomato_tray",
+      "ar": "كفتة صينية بالبطاطس والطماطم",
+      "en": "Kofta tray with potato and tomato",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "oven",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 55,
+      "waterMl": 150,
+      "items": [
+        {
+          "ingredient": "minced_meat",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "ingredient": "potato",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اخلط اللحمة المفرومة مع نص البصل والبقدونس والفلفل الأسود والملح وشكّلها أصابع كفتة.",
+          "رص البطاطس والطماطم وباقي البصل في صينية وحط الكفتة فوقها مع الميه والزيت.",
+          "اخبز على 200°C لحد ما البطاطس تستوي والكفتة توصل 71°C من جوه بالترمومتر."
+        ],
+        "en": [
+          "Mix minced beef with half the onion, parsley, black pepper and salt; shape into kofta fingers.",
+          "Layer potato, tomato and remaining onion in a tray; place kofta on top with water and oil.",
+          "Bake at 200°C until the potato is tender and the kofta reaches 71°C inside on a thermometer."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "hawawshi_home",
+      "ar": "حواوشي بلدي في البيت",
+      "en": "Homemade baladi hawawshi",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "oven",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "minced_meat",
+          "amount": 700,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 4,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اخلط اللحمة المفرومة مع البصل والفلفل والطماطم المفرومين والفلفل الأسود والملح.",
+          "احشِ كل رغيف بطبقة رفيعة من الخليط وادهن الوش بالزيت.",
+          "اخبز على 220°C لحد ما العيش يقرمش واللحمة تستوي تمامًا وتوصل 71°C من جوه."
+        ],
+        "en": [
+          "Mix minced beef with finely chopped onion, pepper and tomato, black pepper and salt.",
+          "Fill each loaf with a thin layer of the mixture and brush the outside with oil.",
+          "Bake at 220°C until the bread is crisp and the meat is fully cooked to 71°C inside."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "macarona_bechamel_minced",
+      "ar": "مكرونة بشاميل باللحمة المفرومة",
+      "en": "Macarona bechamel with minced beef",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "oven",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 70,
+      "waterMl": 1400,
+      "items": [
+        {
+          "ingredient": "pasta",
+          "amount": 350,
+          "unit": "g"
+        },
+        {
+          "ingredient": "minced_meat",
+          "amount": 350,
+          "unit": "g"
+        },
+        {
+          "ingredient": "milk",
+          "amount": 700,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "flour",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato_paste",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 5,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق المكرونة في الميه وصفّيها قبل ما تستوي على الآخر.",
+          "عصّج اللحمة مع البصل وصلصة الطماطم والفلفل الأسود والملح لحد ما توصل 71°C من جوه.",
+          "قلّب الدقيق في الزيت وضيف اللبن بالتدريج لحد ما البشاميل يتقل، ورص الطبقات واخبز على 200°C لحد ما الوش يتحمّر والحشو يسخن كله ويوصل 71°C."
+        ],
+        "en": [
+          "Boil the pasta in the water and drain just before fully tender.",
+          "Cook the minced beef with onion, tomato paste, black pepper and salt until it reaches 71°C inside.",
+          "Stir flour into oil, add milk gradually until the bechamel thickens; layer and bake at 200°C until golden and hot throughout at 71°C."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "stuffed_pepper_rice_herbs",
+      "ar": "محشي فلفل بالأرز والخضرة",
+      "en": "Peppers stuffed with rice and herbs",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 55,
+      "waterMl": 500,
+      "items": [
+        {
+          "ingredient": "pepper",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 35,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cilantro",
+          "amount": 35,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اخلط الأرز الني مع الطماطم والبصل والبقدونس والكزبرة الخضراء والكمون والزيت والملح.",
+          "احشِ الفلفل من غير ما تملاه على الآخر ورصّه في حلة.",
+          "ضيف الميه وغطّي على نار هادية لحد ما الأرز والفلفل يستووا."
+        ],
+        "en": [
+          "Mix raw rice with tomato, onion, parsley, cilantro, cumin, oil and salt.",
+          "Fill the peppers without packing them full and arrange in a pot.",
+          "Add water, cover and cook on low heat until rice and peppers are tender."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "eggplant_mesaqaa_vinegar",
+      "ar": "مسقعة باذنجان بالطماطم والثوم والخل",
+      "en": "Eggplant mesa'aa with tomato, garlic and vinegar",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 45,
+      "waterMl": 120,
+      "items": [
+        {
+          "ingredient": "eggplant",
+          "amount": 650,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 18,
+          "unit": "g"
+        },
+        {
+          "ingredient": "vinegar",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع الباذنجان وملّحه شوية وصفّيه، وبعدين حمّره في الزيت أو اشويه لحد ما يطرى.",
+          "شوّح الثوم وضيف الخل والطماطم والفلفل والكمون وشوية ميه وسيب الصلصة تتسبك.",
+          "ضيف الباذنجان وسيبه يتشرب الصلصة، وتبّل بالملح وقدّم مع العيش."
+        ],
+        "en": [
+          "Cut the eggplant, salt briefly and drain, then fry in oil or grill until soft.",
+          "Sizzle the garlic, add vinegar, tomato, pepper, cumin and a splash of water, and let the sauce thicken.",
+          "Add the eggplant to absorb the sauce, season with salt and serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "fava_alexandrian",
+      "ar": "فول إسكندراني بالطماطم والفلفل",
+      "en": "Alexandrian fava with tomato and pepper",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 20,
+      "waterMl": 60,
+      "items": [
+        {
+          "ingredient": "fava",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 90,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "vinegar",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح الثوم والفلفل في الزيت وضيف الطماطم وسيبها تتسبك.",
+          "ضيف الفول المطبوخ والميه والكمون وسخّن كله كويس.",
+          "ضيف الليمون والخل والملح وقدّم مع العيش."
+        ],
+        "en": [
+          "Sizzle garlic and pepper in oil, add tomato and let it thicken.",
+          "Add cooked fava beans, water and cumin; heat through well.",
+          "Add lemon, vinegar and salt and serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "fava",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": true,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "potato_garlic_cilantro",
+      "ar": "بطاطس بالثوم والكزبرة والليمون",
+      "en": "Potatoes with garlic, cilantro and lemon",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 35,
+      "waterMl": 600,
+      "items": [
+        {
+          "ingredient": "potato",
+          "amount": 700,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 18,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cilantro",
+          "amount": 35,
+          "unit": "g"
+        },
+        {
+          "ingredient": "coriander_ground",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 35,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع البطاطس مكعبات واسلقها في الميه لحد ما تطرى من غير ما تتفتت، وصفّيها.",
+          "حمّر البطاطس في الزيت لحد ما تاخد لون.",
+          "ضيف الثوم والكزبرة المطحونة والكزبرة الخضراء والليمون والملح وقلّب دقيقة وقدّم."
+        ],
+        "en": [
+          "Cube the potatoes, boil in the water until tender but holding shape, and drain.",
+          "Brown the potatoes in oil until coloured.",
+          "Add garlic, ground coriander, cilantro, lemon and salt; toss for a minute and serve."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "cauliflower_egg_parsley",
+      "ar": "قرنبيط بالبيض والبقدونس",
+      "en": "Cauliflower with egg and parsley",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 30,
+      "waterMl": 500,
+      "items": [
+        {
+          "ingredient": "cauliflower",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "egg",
+          "amount": 3,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "flour",
+          "amount": 45,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 35,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق القرنبيط في الميه لحد ما يطرى وصفّيه كويس.",
+          "اخلط البيض مع البقدونس والدقيق والكمون والملح وغلّف القرنبيط بالخليط.",
+          "حمّره في الزيت لحد ما يبقى دهبي والبيض يستوي، وقدّم مع العيش."
+        ],
+        "en": [
+          "Boil the cauliflower in the water until tender and drain well.",
+          "Mix egg with parsley, flour, cumin and salt; coat the cauliflower.",
+          "Fry in oil until golden and the egg is cooked; serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "spinach_eggs_tomato",
+      "ar": "سبانخ وبطاطا بالبيض والطماطم",
+      "en": "Spinach and sweet potato with eggs and tomato",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 25,
+      "waterMl": 80,
+      "items": [
+        {
+          "ingredient": "spinach",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "sweet_potato",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "ingredient": "egg",
+          "amount": 4,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والثوم في الزيت وضيف الطماطم ومكعبات البطاطا وسيبها تتسبك وتطرى.",
+          "ضيف السبانخ المجمدة والميه وقلّب لحد ما تستوي والميه تقل.",
+          "اكسر البيض فوقها وغطّي لحد ما البياض يستوي، وتبّل بالملح وقدّم مع العيش."
+        ],
+        "en": [
+          "Soften onion and garlic in oil, add tomato and sweet potato cubes and let it thicken and soften.",
+          "Add frozen spinach and water; cook until tender and most liquid is gone.",
+          "Crack the eggs on top, cover until the whites set, season with salt and serve with bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "green_beans_minced_rice",
+      "ar": "فاصوليا خضراء باللحمة المفرومة مع أرز",
+      "en": "Green beans with minced beef and rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 55,
+      "waterMl": 850,
+      "items": [
+        {
+          "ingredient": "green_beans",
+          "amount": 550,
+          "unit": "g"
+        },
+        {
+          "ingredient": "minced_meat",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "عصّج اللحمة المفرومة مع البصل في الزيت لحد ما توصل 71°C من جوه بالترمومتر.",
+          "ضيف الطماطم والفاصوليا والثوم وشوية ميه وغطّي لحد ما الفاصوليا تطرى.",
+          "اسلق الأرز وقدّمه مع الفاصوليا، وتبّل بالملح."
+        ],
+        "en": [
+          "Cook the minced beef with onion in oil until it reaches 71°C inside on a thermometer.",
+          "Add tomato, green beans, garlic and a little water; cover until the beans are tender.",
+          "Cook the rice and serve with the beans; season with salt."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "peas_minced_rice",
+      "ar": "بسلة باللحمة المفرومة مع أرز",
+      "en": "Peas with minced beef and rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 50,
+      "waterMl": 850,
+      "items": [
+        {
+          "ingredient": "peas",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "minced_meat",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "carrot",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 350,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "عصّج اللحمة المفرومة مع البصل في الزيت لحد ما توصل 71°C من جوه بالترمومتر.",
+          "ضيف الطماطم والجزر وشوية ميه، وبعد ما الجزر يطرى ضيف البسلة المجمدة وكمّل التسوية.",
+          "اسلق الأرز وقدّمه مع البسلة، وتبّل بالملح."
+        ],
+        "en": [
+          "Cook the minced beef with onion in oil until it reaches 71°C inside on a thermometer.",
+          "Add tomato, carrot and a little water; when the carrot softens add frozen peas and finish cooking.",
+          "Cook the rice and serve with the peas; season with salt."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "bulgur_tomato_yogurt",
+      "ar": "برغل بالطماطم والبصل مع زبادي",
+      "en": "Bulgur with tomato and onion, with yogurt",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 35,
+      "waterMl": 550,
+      "items": [
+        {
+          "ingredient": "bulgur",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 350,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "yogurt",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والفلفل في الزيت وضيف الطماطم وسيبها تتسبك.",
+          "ضيف البرغل والميه والفلفل الأسود والملح وغطّي على نار هادية لحد ما يتشرب ويستوي.",
+          "سيّبه يرتاح عشر دقايق وقدّمه مع الزبادي."
+        ],
+        "en": [
+          "Soften onion and pepper in oil, add tomato and let it thicken.",
+          "Add bulgur, water, black pepper and salt; cover on low heat until absorbed and tender.",
+          "Rest ten minutes and serve with yogurt."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chicken_turmeric_peas_rice",
+      "ar": "أرز أصفر بالفراخ والكركم والبسلة",
+      "en": "Yellow turmeric rice with chicken and peas",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 55,
+      "waterMl": 900,
+      "items": [
+        {
+          "ingredient": "chicken",
+          "amount": 550,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "peas",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "carrot",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "turmeric",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والجزر في الزيت وضيف الفراخ والكركم وقلّب لحد ما الفراخ تاخد لون.",
+          "ضيف الميه وغطّي لحد ما الفراخ تستوي وتوصل 74°C من جوه بالترمومتر.",
+          "ضيف الأرز والبسلة والملح وغطّي على نار هادية لحد ما الأرز يستوي."
+        ],
+        "en": [
+          "Soften onion and carrot in oil, add chicken and turmeric and stir until coloured.",
+          "Add water, cover and cook until the chicken reaches 74°C inside on a thermometer.",
+          "Add rice, peas and salt; cover on low heat until the rice is tender."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "okra_minced_rice",
+      "ar": "بامية باللحمة المفرومة مع أرز",
+      "en": "Okra with minced beef and rice",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 55,
+      "waterMl": 850,
+      "items": [
+        {
+          "ingredient": "okra",
+          "amount": 550,
+          "unit": "g"
+        },
+        {
+          "ingredient": "minced_meat",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 15,
+          "unit": "g"
+        },
+        {
+          "ingredient": "coriander_ground",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "عصّج اللحمة المفرومة مع البصل في الزيت لحد ما توصل 71°C من جوه بالترمومتر.",
+          "ضيف الطماطم والبامية وشوية ميه وغطّي لحد ما البامية تطرى.",
+          "شوّح الثوم مع الكزبرة المطحونة وضيفه مع الليمون والملح، وقدّم مع أرز مسلوق."
+        ],
+        "en": [
+          "Cook the minced beef with onion in oil until it reaches 71°C inside on a thermometer.",
+          "Add tomato, okra and a little water; cover until the okra is tender.",
+          "Sizzle garlic with ground coriander, add with lemon and salt, and serve with boiled rice."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "pasta_tomato_garlic_vinegar",
+      "ar": "مكرونة بصلصة الطماطم والثوم والخل",
+      "en": "Pasta in tomato, garlic and vinegar sauce",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 30,
+      "waterMl": 1300,
+      "items": [
+        {
+          "ingredient": "pasta",
+          "amount": 350,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato_paste",
+          "amount": 70,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 15,
+          "unit": "g"
+        },
+        {
+          "ingredient": "vinegar",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق المكرونة في الميه وصفّيها واحتفظ بكوباية من ميه السلق.",
+          "شوّح الثوم في الزيت وضيف الخل وصلصة الطماطم والطماطم والكمون وسيب الصلصة تتسبك.",
+          "قلّب المكرونة في الصلصة مع شوية من ميه السلق وتبّل بالملح وقدّم."
+        ],
+        "en": [
+          "Boil the pasta in the water, drain and keep a cup of the cooking water.",
+          "Sizzle garlic in oil, add vinegar, tomato paste, tomato and cumin; let the sauce thicken.",
+          "Toss pasta in the sauce with a splash of cooking water, season with salt and serve."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
       "checkActualLabels": true,
       "crossContactUnknown": true,
       "containsFava": false,

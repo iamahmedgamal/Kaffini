@@ -16,7 +16,7 @@ const throwsCode = (fn, code) => assert.throws(fn,
 // --- Catalog ground truth the filters are tied to -----------------------
 
 test('catalog carries time and equipment, but no price or nutrition', () => {
-  assert.equal(recipes.length, 40);
+  assert.equal(recipes.length, 60);
   for (const recipe of recipes) {
     assert.ok(Number.isFinite(recipe.cookMinutesEstimate)
       && recipe.cookMinutesEstimate > 0, recipe.id);
@@ -26,8 +26,8 @@ test('catalog carries time and equipment, but no price or nutrition', () => {
   }
   const result = filterRecipes(recipes);
   assert.deepEqual(result.timeData,
-    {withTime: 40, withoutTime: 0, maxTimeFilterAvailable: true});
-  assert.equal(result.matchedCount, 40);
+    {withTime: 60, withoutTime: 0, maxTimeFilterAvailable: true});
+  assert.equal(result.matchedCount, 60);
   assert.deepEqual(result.excluded, []);
 });
 
@@ -107,24 +107,24 @@ test('equipmentAvailable keeps only recipes whose needs are all available', () =
     ['cheese_cucumber', 'chickpea_tahini_bread', 'tuna_lemon_salad_bread',
       'white_bean_lemon_salad_bread']);
   assert.equal(filterRecipes(recipes, {equipmentAvailable: ['stove']})
-    .matchedCount, 33); // 29 stove-only + 4 needing nothing
+    .matchedCount, 45); // 41 stove-only + 4 needing nothing
   assert.equal(filterRecipes(recipes,
-    {equipmentAvailable: ['stove', 'food_thermometer']}).matchedCount, 35);
+    {equipmentAvailable: ['stove', 'food_thermometer']}).matchedCount, 51);
   assert.equal(filterRecipes(recipes,
     {equipmentAvailable: ['stove', 'oven', 'food_thermometer']})
-    .matchedCount, 39); // fridge draft excluded
+    .matchedCount, 59); // fridge draft excluded
   const ovenOnly = filterRecipes(recipes, {equipmentAvailable: ['oven']});
   assert.deepEqual(ovenOnly.ids,
     ['cheese_cucumber', 'oven_potato_peppers', 'chickpea_tahini_bread',
       'tuna_lemon_salad_bread', 'white_bean_lemon_salad_bread',
-      'oven_zucchini_eggplant_peppers']);
+      'oven_zucchini_eggplant_peppers', 'sweet_potato_milk_bake']);
   const tray = ovenOnly.excluded
     .find((entry) => entry.id === 'chicken_potato_tray');
   assert.deepEqual(tray.reasons, ['equipment_unavailable']); // thermometer
 });
 
 test('omitted equipment is no constraint; empty list is a real constraint', () => {
-  assert.equal(filterRecipes(recipes, {}).matchedCount, 40);
+  assert.equal(filterRecipes(recipes, {}).matchedCount, 60);
   assert.equal(filterRecipes(recipes, {}).activeFilters.equipmentAvailable,
     null);
   assert.deepEqual(
@@ -135,7 +135,7 @@ test('omitted equipment is no constraint; empty list is a real constraint', () =
 test('equipment tokens normalize case and separators, unknown field excluded', () => {
   const result = filterRecipes(recipes,
     {equipmentAvailable: ['Stove', 'Food Thermometer']});
-  assert.equal(result.matchedCount, 35);
+  assert.equal(result.matchedCount, 51);
   const unknown = {...byId('cheese_cucumber')};
   delete unknown.equipment;
   const filtered = filterRecipes([unknown], {equipmentAvailable: ['stove']});
@@ -154,7 +154,7 @@ test('quick chip is the catalog estimate at or under the stated cap', () => {
     'shakshuka_pan', 'boiled_eggs_salad', 'cheese_cucumber',
     'chickpea_tahini_bread', 'eggah_parsley_tomato',
     'tuna_lemon_salad_bread', 'white_bean_lemon_salad_bread',
-    'cheese_egg_tomato_skillet']);
+    'cheese_egg_tomato_skillet', 'fava_alexandrian']);
   for (const recipe of result.recipes) {
     assert.ok(recipe.cookMinutesEstimate <= QUICK_MAX_MINUTES, recipe.id);
   }
@@ -162,18 +162,22 @@ test('quick chip is the catalog estimate at or under the stated cap', () => {
 
 test('no-oven chip excludes exactly the oven recipes', () => {
   const result = filterRecipes(recipes, {goals: ['no_oven']});
-  assert.equal(result.matchedCount, 36);
+  assert.equal(result.matchedCount, 52);
   assert.deepEqual(result.excluded, [
     {id: 'oven_potato_peppers', reasons: ['needs_oven']},
     {id: 'chicken_potato_tray', reasons: ['needs_oven']},
     {id: 'oven_chicken_pasta_tomato', reasons: ['needs_oven']},
     {id: 'oven_zucchini_eggplant_peppers', reasons: ['needs_oven']},
+    {id: 'sweet_potato_milk_bake', reasons: ['needs_oven']},
+    {id: 'kofta_potato_tomato_tray', reasons: ['needs_oven']},
+    {id: 'hawawshi_home', reasons: ['needs_oven']},
+    {id: 'macarona_bechamel_minced', reasons: ['needs_oven']},
   ]);
 });
 
 test('filling chip is a planned-quantity heuristic over real fields', () => {
   const result = filterRecipes(recipes, {goals: ['filling']});
-  assert.equal(result.matchedCount, 25);
+  assert.equal(result.matchedCount, 40);
   // Dry staples count apart: lentil rice is filling by dry grams even
   // though its fresh-weight total per serving is small.
   assert.ok(result.ids.includes('lentil_rice_onions'));
@@ -223,7 +227,7 @@ test('quantity per serving counts g/ml and dry staples, units unconverted', () =
 test('economical without fictional costs is unavailable and matches nothing', () => {
   const result = filterRecipes(recipes, {goals: ['economical']});
   assert.equal(result.matchedCount, 0);
-  assert.equal(result.excluded.length, 40);
+  assert.equal(result.excluded.length, 60);
   for (const entry of result.excluded) {
     assert.deepEqual(entry.reasons, ['fictional_price_unavailable']);
   }
@@ -295,8 +299,8 @@ test('goals combine with AND and reasons keep a fixed order', () => {
 test('chip availability counts are standalone and honest about unknowns', () => {
   const chips = goalChipAvailability(recipes);
   assert.deepEqual(chips.map((chip) => [chip.id, chip.available, chip.count]),
-    [['economical', false, 0], ['quick', true, 10], ['no_oven', true, 36],
-      ['filling', true, 25], ['light', true, 7]]);
+    [['economical', false, 0], ['quick', true, 11], ['no_oven', true, 52],
+      ['filling', true, 40], ['light', true, 7]]);
   assert.deepEqual(goalChipAvailability([]).map((chip) => chip.count),
     [0, 0, 0, 0, 0]);
 });
@@ -362,7 +366,7 @@ test('seasonality in filter options is reported, recipes are not tagged', () => 
     seasonality: {date: '2027-03-01', window},
   });
   assert.equal(result.seasonality.visible, true);
-  assert.equal(result.matchedCount, 10); // same as quick alone
+  assert.equal(result.matchedCount, 11); // same as quick alone
   assert.equal(filterRecipes(recipes, {}).seasonality, null);
 });
 

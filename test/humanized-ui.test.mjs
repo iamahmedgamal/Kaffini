@@ -16,7 +16,7 @@ test('header: brand, one line, small trial tag once, no subtitle/panel', () => {
   // No side start panel: pending renders nothing but an optional return.
   const pending = app.slice(app.indexOf('function renderPending()'),
                             app.indexOf('function invalidate()'));
-  assert.doesNotMatch(pending, /panel\(|ابدأ خطتك|Start your plan/);
+  assert.doesNotMatch(pending, /ابدأ خطتك|Start your plan/); // lane I 3-step onboarding panel is concrete, not a start panel
   assert.match(app, /footer:\['الوصفات مسودات أصلية، ومش خطة غذائية أو نصيحة صحية\.'/);
 });
 
@@ -75,9 +75,9 @@ test('result: one hero, at most three facts, no kicker/city-store repeat', () =>
 test('shopping: total once, share/print visible, rest in menu, one-line prices', () => {
   assert.doesNotMatch(app, /shopping-total/);
   assert.equal((app.match(/receipt-total/g) || []).length, 1);
-  assert.match(app, /shopActions\.append\(action\(phrase\('اطبع','Print'\)/);
+  assert.match(app, /shopActions\.append\(action\(phrase\('اطبع الخطة وقائمة التسوق','Print plan & shopping list'\)/);
   assert.match(app, /shopMenu\.append\(listCsvBtn\)/);
-  assert.match(app, /phrase\('أرخص سعر: ','Cheapest: '\)\+best\.seller/);
+  assert.match(app, /sellerSourceLine\(phrase\('أرخص سعر: ','Cheapest: '\),best/);
   assert.doesNotMatch(app, /price-badge|علامة الاختيار لتنظيم القائمة/);
   assert.match(app, /compare-line muted/);
   assert.match(app, /how-calculated/);
@@ -92,8 +92,14 @@ test('settings merged to one edit; pantry tab only on actual deduction', () => {
   assert.match(app, /best\?\.pantryUsed\?\.length\?\{pantry:/);
 });
 
-test('no calories/photo presented as web features; calm wording', () => {
-  assert.doesNotMatch(app + html, /calorie|سعرات|photo-calories|nutrition\.mjs/);
+test('calories/photo presented honestly; calm wording', () => {
+  // Lane B (2026-12-27) wired the calories screens: search, photo
+  // plate estimate and per-meal/day totals are real web features now,
+  // labelled as estimates with their source, never exact numbers.
+  assert.match(html, /id="calories-toggle"/);
+  assert.match(html, /id="cal-search"/);
+  assert.match(html, /id="cal-photo"/);
+  assert.match(app, /caloriesNote:\['تقدير بمصدر مكتوب جنب كل رقم، ومش نصيحة طبية\./);
   assert.equal((app.match(/بنفسك|بإيدك/g) || []).length, 0);
 });
 

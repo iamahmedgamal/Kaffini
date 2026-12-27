@@ -32,6 +32,26 @@ AI_ENABLED = "1"
 # here when Cloudflare retires/renames it — no code change.
 AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
 # AI_TIMEOUT_MS = "8000"  # model-call timeout before fallback (100..20000)
+# Abuse guard (per-isolate; Cloudflare rate-limiting rules are the global
+# layer): excess calls answer the deterministic fallback, no model call.
+# AI_RATE_LIMIT_PER_MINUTE = "20"  # per client IP, 0 disables (0..600)
+# AI_MAX_CONCURRENT = "4"          # parallel model calls (1..32)
+
+# --- Photo calories: POST /api/photo-calories/analyze (lane J) -------
+# Workers AI vision, same AI binding, no key, $0 on Workers Free
+# (daily Neuron cap fails requests past it; manual search is the
+# fallback, never a bill). Zero data retention model; the photo is
+# never stored server-side (docs/PHOTO-CALORIES.md). One-time account
+# step before first use: agree to Meta's license for this model
+# (Cloudflare llama-vision tutorial); until then the endpoint answers
+# the manual-search fallback.
+# Kill switch: PHOTO_VISION_ENABLED = "0".
+PHOTO_VISION_ENABLED = "1"
+PHOTO_VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct"
+# PHOTO_VISION_TIMEOUT_MS = "20000"  # 1000..60000
+# Per-IP rate limit (protects the shared free Neuron quota):
+# PHOTO_RATE_LIMIT_PER_MINUTE = "4"   # 1..60
+# PHOTO_RATE_LIMIT_PER_HOUR = "20"    # 1..600
 
 # --- Price-refresh cron ----------------------------------------------
 # Kill switch: PRICE_REFRESH_ENABLED = "0" keeps the cron to

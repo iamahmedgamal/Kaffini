@@ -121,7 +121,7 @@ const shellSeed = () => ({
 });
 const offline = async () => { throw new Error('offline'); };
 
-test('offline navigation defaults to Arabic, one language one line', async () => {
+test('offline navigation defaults to Arabic-led bilingual', async () => {
   for (const acceptLanguage of [undefined, 'ar-EG,ar;q=0.9,en;q=0.8',
                                 'fr-FR,fr;q=0.9', 'en;q=0,ar;q=0.5',
                                 'en;q=0.8,ar;q=0.8']) {
@@ -137,7 +137,7 @@ test('offline navigation defaults to Arabic, one language one line', async () =>
     assert.match(body, /<html lang="ar" dir="rtl">/, acceptLanguage);
     assert.match(body, /<title>[^<]*[\u0600-\u06ff][^<]*<\/title>/);
     assert.match(body, /كفّيني مش متاح من غير اتصال/);
-    assert.doesNotMatch(body, /Kaffini is offline/, 'one language only');
+    assert.match(body, /Kaffini is offline/, 'English follows Arabic');
     assert.match(body, /<main>/);
     // Retry reloads the exact URL, so a shared link's query survives.
     assert.match(body, /<button type="button" onclick="location\.reload\(\)">/);
@@ -158,8 +158,8 @@ test('offline navigation leads with English only when the browser prefers it', a
   assert.equal(response.status, 503);
   assert.match(body, /<html lang="en" dir="ltr">/);
   assert.match(body, /<title>Kaffini · Offline<\/title>/);
-  assert.match(body, /Kaffini is offline\. Try again/);
-  assert.doesNotMatch(body, /[\u0600-\u06ff]/, 'one language only');
+  assert.match(body, /Kaffini is offline and no saved shell/);
+  assert.match(body, /[\u0600-\u06ff]/, 'Arabic follows English');
   assert.doesNotMatch(body, /secret-plan/,
     'shared query is never echoed into the fallback document');
   assert.deepEqual(w.calls.put, [], 'fallback/shared query never stored');

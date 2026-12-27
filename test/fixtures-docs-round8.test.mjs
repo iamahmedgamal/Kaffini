@@ -21,21 +21,20 @@ const catalog = JSON.parse(read('data/recipes.json'));
 const fixtures = JSON.parse(read('data/synthetic-fixtures.json'));
 const byName = new Map(fixtures.cases.map(c => [c.name, c]));
 
-test('README recipe counts are derived from data/recipes.json (40 = 39 + 1)', () => {
+test('README recipe counts are derived from data/recipes.json (60 = 59 + 1)', () => {
   const mains = catalog.recipes.filter(r => r.recipeRole === 'main');
   const light = catalog.recipes.filter(r => r.recipeRole === 'light');
-  assert.equal(catalog.recipes.length, 40);
-  assert.equal(mains.length, 39);
+  assert.equal(catalog.recipes.length, 60);
+  assert.equal(mains.length, 59);
   assert.equal(light.length, 1);
-  assert.equal(catalog.ingredients.length, 33);
+  assert.equal(catalog.ingredients.length, 46);
   const split = ['breakfast', 'lunch', 'dinner']
     .map(meal => mains.filter(r => r.meals.includes(meal)).length);
-  assert.deepEqual(split, [14, 25, 39]);
+  assert.deepEqual(split, [18, 41, 59]);
   // Every count the README states must be the derived one.
-  assert.match(readme, /holds 40\s+original bilingual recipe drafts \(39 main-meal/);
-  assert.match(readme, /catalog 40 total \(39 mains \+ 1 light\)/);
-  assert.match(readme, /39 mains split 14 breakfast \/ 25 lunch \/ 39 dinner/);
-  assert.match(readme, /\| `data\/recipes\.json` \| 40 original unpriced recipe drafts, 33 ingredients \|/);
+  assert.match(readme, /holds 60\s+original bilingual recipe drafts \(59 main-meal/);
+  assert.match(readme, /59 mains split 18 breakfast \/ 41 lunch \/ 59 dinner/);
+    assert.match(readme, /\| `data\/recipes\.json` \| 60 original unpriced recipe drafts, 46 ingredients \|/);
   assert.match(readme, /\*\*Round 7\*\* \(`c160ec6`\)/);
   // No stale catalog total may survive in the features/layout prose
   // (round-by-round history above legitimately cites older totals).

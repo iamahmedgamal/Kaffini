@@ -25,14 +25,14 @@ test('catalog and fixture counts in README match the data', () => {
   const scope = catalogScope(CATALOG, [],
     {equipment: ['stove', 'fridge', 'oven', 'food_thermometer'],
      allergies: [], dislikes: []}, base.slots);
-  assert.equal(CATALOG.recipes.length, 40);
-  assert.equal(scope.mainCount, 39);
+  assert.equal(CATALOG.recipes.length, 60);
+  assert.equal(scope.mainCount, 59);
   assert.equal(scope.lightCount, 1);
-  assert.equal(CATALOG.ingredients.length, 33);
+  assert.equal(CATALOG.ingredients.length, 46);
   assert.equal(RECIPES.length, 7);
   assert.equal(base.stores.length, 2);
-  for (const phrase of ['40 total', '39 main-meal candidates + 1 light',
-                        '33 ingredients', '7 synthetic recipes, 2 fictional'])
+  for (const phrase of ['60 original bilingual recipe drafts', '59 main-meal candidates + 1 light',
+                        '46 ingredients', '7 synthetic recipes, 2 fictional'])
     assert.ok(readme.includes(phrase), `README missing count: ${phrase}`);
 });
 
@@ -63,28 +63,45 @@ test('PWA icons gate is documented and the manifest invents no icon', () => {
   assert.match(readme, /do\s+not claim "installable"/);
 });
 
-test('privacy story matches source: two storage keys, no network calls', () => {
+test('privacy story matches source: storage keys, own-API calls only', () => {
   const app = read('web/app.mjs');
-  const keys = [...new Set([...app.matchAll(/kaffini-[a-z-]+/g)].map(m => m[0]))].sort();
-  assert.deepEqual(keys, ['kaffini-appearance', 'kaffini-lang']);
+  const keys = [...new Set([...app.matchAll(/(?:localStorage\.(?:get|set)Item\('|themeStorage=')(kaffini-[a-z-]+)'/g)].map(m => m[1]))].sort();
+  assert.deepEqual(keys, ['kaffini-appearance', 'kaffini-lang']); // planner key is a const, checked below
+  assert.match(app, /const plannerStorage='kaffini-planner'/);
   for (const key of keys) assert.ok(readme.includes(key), `README missing ${key}`);
   const sources = ['web/app.mjs', 'web/index.html', 'web/style.css',
     ...readdirSync(path.join(root, 'src')).map(f => 'src/' + f)];
-  // Network exceptions, both server/own-API only, neither in the web
-  // bundle: price-api-client (app -> own price API) and
-  // price-refresh-core (Worker cron / Node runner -> recorded public
-  // seller sourceUrls; never runs in the browser, carries no user data).
-  const networkModules = new Set(['src/price-api-client.mjs', 'src/price-refresh-core.mjs']);
+  // Network exceptions, all own-API/server only, never a provider or
+  // third party from the client: price-api-client (app -> own price
+  // API), price-refresh-core (Worker cron / Node runner -> recorded
+  // public seller sourceUrls; never in the browser), ai-layer (fetch
+  // to Kaffini's own /api/ai only, endpoint-validated, no client key),
+  // and web/app.mjs itself for the consented photo analyze/delete
+  // calls, whose endpoints come from the photo contract plans.
+  const networkModules = new Set(['src/price-api-client.mjs',
+    'src/price-refresh-core.mjs', 'src/ai-layer.mjs', 'web/app.mjs']);
   for (const rel of sources.filter(r=>!networkModules.has(r))) {
     const code = read(rel);
     assert.doesNotMatch(code, /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/,
       `${rel} must not make network calls`);
   }
+  // Reference URLs inside catalog data are citations, never fetched.
+  // The page may name exactly one external origin: Kaffini's own API.
+  assert.doesNotMatch(app, /XMLHttpRequest|sendBeacon|WebSocket/);
+  // Every fetch in the web app targets a contract plan endpoint
+  // (same-origin /api/...), never a literal or external URL.
+  const fetches = [...app.matchAll(/\bfetch\(([^,)]+)/g)].map(m => m[1]);
+  assert.ok(fetches.length >= 2, 'photo analyze/delete fetches present');
+  for (const target of fetches)
+    assert.equal(target, 'KAFFINI_API_BASE+plan.endpoint', `fetch target must be a plan endpoint on the own API base, got ${target}`);
+  assert.match(app, /createAiLayer\(\{endpoint:KAFFINI_API_BASE\+'\/api\/ai'\}\)/);
   // Reference URLs inside catalog data are citations, never fetched; the
   // page shell itself must reference nothing external.
-  for (const rel of ['web/app.mjs', 'web/index.html', 'web/style.css'])
-    assert.doesNotMatch(read(rel), /https?:\/\//, `${rel} references an external URL`);
+  assert.deepEqual(
+    [...read('web/app.mjs').matchAll(/https?:\/\/[^'\s]+/g)].map(m => m[0]),
+    ['https://kaffini-prices.ahmedgamalhq.workers.dev']);
   assert.match(read('web/index.html'), /noindex,nofollow/);
+  assert.match(readme, /only after the consent screen is/);
 });
 
 test('README layout names every shipped module and web file', () => {
@@ -96,9 +113,10 @@ test('README layout names every shipped module and web file', () => {
 test('README test count is self-consistent and not the stale round-3 count', () => {
   const match = readme.match(/\*\*(\d+)\/(\d+) pass\*\*/);
   assert.ok(match, 'README must state the npm test count');
-  // 780/781: the one failure is the pre-existing missing
-  // .github/workflows/price-refresh.yml (integration cannot write it).
-  assert.equal(Number(match[2]) - Number(match[1]), 1);
+  // Integrator 2026-12-27: both known-red tests closed (Cloudflare
+  // cron asserted as the one scheduler; real KV id asserted), so the
+  // suite is fully green and README must say so.
+  assert.equal(Number(match[2]) - Number(match[1]), 0);
   assert.ok(Number(match[1]) >= 144, 'count must not regress below round 4');
   assert.doesNotMatch(readme, /77 deterministic tests/);
 });

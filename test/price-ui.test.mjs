@@ -33,11 +33,16 @@ test('embedded rows are verbatim extracted rows, none invented or dropped', () =
   const key = r => JSON.stringify([r.ingredient, r.seller, r.priceEgp,
     r.pack, r.observedAt, r.validTo ?? null, r.productName]);
   assert.deepEqual(extractedRows.map(key).sort(), source.map(key).sort());
-  // Every embedded row still has a source URL in the data file, even
-  // though web sources may not reference external URLs themselves.
+  // Every embedded row still has a source URL in the data file. The
+  // only external origin the UI may name is Kaffini's own price API;
+  // fetch itself lives in the client modules, never in the page.
   for (const r of source) assert.match(r.sourceUrl, /^https:\/\//);
-  assert.doesNotMatch(app, /https?:\/\//);
-  assert.doesNotMatch(app, /\bfetch\s*\(/);
+  assert.deepEqual([...app.matchAll(/https?:\/\/[^'\s]+/g)].map(m => m[0]),
+    ['https://kaffini-prices.ahmedgamalhq.workers.dev']);
+  // Price rows are embedded, never fetched. The only fetches in the
+  // app are the calories photo analyze/delete contract plans.
+  for (const target of [...app.matchAll(/\bfetch\(([^,)]+)/g)].map(m => m[1]))
+    assert.equal(target, 'KAFFINI_API_BASE+plan.endpoint');
 });
 
 test('UI freshness agrees with src/price-extract.mjs on every row', () => {
@@ -136,9 +141,11 @@ test('shopping view wiring and AR/EN labels are in the shipped UI', () => {
     assert.ok(app.includes(label), 'missing label: ' + label);
   // Delivery/minimum honesty and not-live wording, both languages.
   assert.match(app, /من غير توصيل ولا حد أدنى/);
-  assert.match(app, /exclude delivery and order minimums/);
+  assert.match(app, /excludes delivery and order minimums/);
   assert.match(app, /مش أسعار مباشرة/);
   assert.match(app, /not live prices/);
+  assert.match(app, /أسعار البائعين وصلت دلوقتي/);
+  assert.match(app, /Seller prices just arrived/);
 });
 
 test('price styles use only the olive/cream/tomato identity variables', () => {

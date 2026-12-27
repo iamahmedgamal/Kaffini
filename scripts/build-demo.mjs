@@ -178,6 +178,13 @@ async function main() {
     'src/cheaper-swap.mjs',
     'src/core-flow.mjs',
     'src/price-book.mjs',
+    'src/price-api-core.mjs',
+    'src/price-api-client.mjs',
+    'src/ai-layer.mjs',
+    'src/nutrition.mjs',
+    'src/nutrition-data.mjs',
+    'src/photo-calories.mjs',
+    'src/calories-ui.mjs',
     'web/app.mjs',
   ];
   if (new Set(modules).size !== modules.length)

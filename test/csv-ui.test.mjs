@@ -65,7 +65,7 @@ test('both csv builders and filename helpers are imported and called with live s
 
 test('csv buttons folded under share/menu, bilingual and fictional-labelled', () => {
   assert.match(app, /phrase\('نزّل الخطة CSV \(أسعار افتراضية\)','Download plan CSV \(fictional prices\)'\)/);
-  assert.match(app, /phrase\('نزّل قائمة الشرا CSV \(أسعار افتراضية\)','Download shopping list CSV \(fictional prices\)'\)/);
+  assert.match(app, /phrase\('نزّل قائمة التسوق CSV \(أسعار افتراضية\)','Download shopping list CSV \(fictional prices\)'\)/);
   assert.match(app, /planCsvBtn\.dataset\.csvDownload='plan';planShareMenu\.append\(planCsvBtn\)/);
   assert.match(app, /listCsvBtn\.dataset\.csvDownload='shopping';shopMenu\.append\(listCsvBtn\)/);
   // Built through action(): a real <button type="button">, so Enter/Space and
@@ -126,7 +126,7 @@ test('standalone demo carries the csv wiring (regenerated, not drifted)', () => 
   for (const needle of ['Download plan CSV (fictional prices)',
       'Download shopping list CSV (fictional prices)',
       'نزّل الخطة CSV (أسعار افتراضية)',
-      'نزّل قائمة الشرا CSV (أسعار افتراضية)',
+      'نزّل قائمة التسوق CSV (أسعار افتراضية)',
       "text/csv;charset=utf-8", 'csvDownload'])
     assert.ok(demo.includes(needle), 'demo contains: ' + needle);
 });

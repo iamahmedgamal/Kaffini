@@ -43,7 +43,7 @@ test('selected-only joins search+meal, resets on clear, never deselects/persists
   assert.match(applyBlock, /\(!catalogSelectedOnly\|\|cb\.checked\)/);
   assert.doesNotMatch(applyBlock, /checked\s*=/, 'filter must not change selection');
   assert.match(app, /catalogSelectedOnly=false;\$\('catalog-selected-only'\)\.setAttribute\('aria-pressed','false'\)/);
-  assert.match(app, /\$\('catalog-selected-only'\)\.onclick=\(\)=>\{catalogSelectedOnly=!catalogSelectedOnly;\$\('catalog-selected-only'\)\.setAttribute\('aria-pressed',String\(catalogSelectedOnly\)\);applyCatalogFilter\(\)\}/);
+  assert.match(app, /\$\('catalog-selected-only'\)\.onclick=\(\)=>\{catalogDeselectGrace\.clear\(\);catalogSelectedOnly=!catalogSelectedOnly;\$\('catalog-selected-only'\)\.setAttribute\('aria-pressed',String\(catalogSelectedOnly\)\);applyCatalogFilter\(\)\}/);
   assert.doesNotMatch(app, /localStorage\.(?:setItem|getItem)\('kaffini-(?:catalog|search|selected)/,
     'browse filter state is session-only, never persisted');
   // Validation still reveals hidden rows because active includes the chip.

@@ -200,7 +200,12 @@ const hashedSources = [
   'src/cheaper-swap.mjs',
   'src/core-flow.mjs',
   'src/price-book.mjs',
+  'src/price-api-core.mjs', 'src/price-api-client.mjs',
+  'src/ai-layer.mjs',
   'data/recipes.json', 'data/synthetic-fixtures.json',
+  'src/nutrition.mjs', 'src/nutrition-data.mjs',
+  'src/photo-calories.mjs', 'src/ai-layer.mjs', 'src/calories-ui.mjs',
+  'data/recipes.json', 'data/nutrition-sources.json', 'data/synthetic-fixtures.json',
   'meal-budget-demo.html',
   'scripts/build-demo.mjs', 'scripts/dom-snapshot.mjs',
 ];
@@ -644,7 +649,7 @@ check('CSV download buttons wired and fictional-labelled in web/app.mjs',
   && app.includes('Download plan CSV (fictional prices)')
   && app.includes('Download shopping list CSV (fictional prices)')
   && app.includes('نزّل الخطة CSV (أسعار افتراضية)')
-  && app.includes('نزّل قائمة الشرا CSV (أسعار افتراضية)'));
+  && app.includes('نزّل قائمة التسوق CSV (أسعار افتراضية)'));
 
 // Tracked standalone demo drift gate: the single file Ahmed may open must
 // be the current web/ + src/, with its fictional labels intact and no

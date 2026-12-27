@@ -456,3 +456,30 @@ nothing missing. Read the final section first for current heads/blockers.
 - Tests before deploy: 780/781, sole failure missing GitHub workflow.
 - Next: watch first Mon/Thu cron health in KV, spot-check AI Arabic,
   wire app client baseUrl to live URL, screenshots still unproven.
+
+## Integrator round L+J (2026-12-27, base main d3d178e)
+- Integrated in order A (live API UI) B (calories/photo screens)
+  C (60 recipes/46 ingredients, 291 extracted rows) H (audit:
+  allergy fail-open closed, AI rate/concurrency caps, CORS echo,
+  SW body-size guard) I (opt-in persistence, deselect grace, print
+  scope, offline wording, onboarding, icon proposal as .b64+SVG)
+  D (screenshot-audit filler fixes) F (docs/CLOSURE-CHECKLIST.md)
+  J (photo-vision endpoint 7394d4d).
+- Integrator decisions: SW VERSION v9, precache union 25 entries;
+  one endpoint base KAFFINI_API_BASE for prices/AI/photo; seller
+  basket is the result hero when extracted prices cover every line
+  (143.25 EGP on the default plan) with the fictional 158.00 total
+  labelled underneath, seller panel before the fictional receipt;
+  plan dates are real today/tomorrow (fictional offers shifted by
+  the same delta, still labelled fictional); known-red tests closed
+  — workflow test now asserts the Cloudflare cron as the one
+  scheduler, KV test asserts the injected namespace id.
+- Demo regenerated once at integration end: 845,227 bytes.
+- Tests: 836/836 pass (TMPDIR outside repo). Screenshots: 74 real
+  headless-shell captures (6 states incl. calories x AR/EN x
+  light/dark x 320/390/1440 + print), 0 overflow, 0 contrast
+  failures; plan/shopping/calories frames reviewed by eye. The
+  matrix caught and fixed a pantry-draft-pending bug from the
+  real-dates change. Device/Ahmed screenshots still owed.
+- Deploy/KV/live proof: appended below after the push (deploy runs
+  from the pushed SHA, as before).

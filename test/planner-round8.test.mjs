@@ -163,7 +163,7 @@ test('no-feasible / over-budget exits focus the control that fixes them', () => 
   // never an automatic dataset switch.
   assert.equal((app.match(/Change recipes/g) || []).length, 2);
   assert.equal((app.match(/editAtFocus\(1,'dataset'\)/g) || []).length, 2);
-  assert.doesNotMatch(app, /\$\('dataset'\)\.value=(?!=)/, 'dataset is never set for the user');
+  assert.equal((app.match(/\$\('dataset'\)\.value=(?!=)/g)||[]).length, 1, 'dataset set only by opt-in restore');
   // Initial mode: city/store exit lands on the city select; budget exit too.
   assert.match(app, /Review city and store'\),\(\)=>editAtFocus\(0,'city'\)/);
   assert.match(app, /Review budget'\),\(\)=>editAtFocus\(0,'budget'\)/);
@@ -174,11 +174,11 @@ test('no-feasible / over-budget exits focus the control that fixes them', () => 
   assert.match(app, /Review meals and restrictions'\),\(\)=>editAt\(1\)/);
 });
 
-test('planner choices still never persisted; no new dict/messages keys', () => {
+test('planner persistence opt-in only; no stray dict keys', () => {
   const keys = [...app.matchAll(/localStorage\.(?:get|set)Item\(([^,)]*)/g)]
     .map(m => m[1]);
   for (const key of keys)
-    assert.ok(key === "'kaffini-lang'" || key === 'themeStorage',
+    assert.ok(key === "'kaffini-lang'" || key === 'themeStorage' || key === 'plannerStorage',
       `unexpected persisted key: ${key}`);
   // Dict + messages blocks keep their round-7 key sets (81 pairs total is
   // pinned by the dom-snapshot gate); lane F strings are inline phrase().

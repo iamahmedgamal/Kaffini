@@ -3,7 +3,7 @@
 Status: framework only (2026-12-27). Nothing here is scheduled, no workflow
 is enabled, and no new prices were fetched to build it. It is the reviewed
 path for refreshing `data/extracted-prices.json` (see
-`docs/PRICE-EXTRACTION.md` for the 241-row extraction it refreshes) without
+`docs/PRICE-EXTRACTION.md` for the 291-row extraction it refreshes) without
 a manual price ledger and without inventing prices.
 
 Files:

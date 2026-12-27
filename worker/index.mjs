@@ -6,6 +6,8 @@
 //   GET  /api/prices            ?ingredient=&seller=&includeStale=&limit=&asOf=
 //   GET  /api/prices/manifest   counts/sellers/ingredients + datasetVersion
 //   POST /api/ai                {schemaVersion, task, payload} -> {ok, result}
+//   POST /api/photo-calories/analyze   multipart photo -> {items, photoDeleted}
+//   DELETE /api/photo-calories/analyze/:photoId  idempotent deletion confirm
 // HEAD mirrors GET headers; OPTIONS answers CORS preflight; anything
 // else is a JSON 404, wrong method a JSON 405. There is no public
 // write route for prices: only the cron (below) writes, to KV only.
@@ -33,6 +35,25 @@
 //   (source:'fallback' + fallbackReason): the app keeps working and
 //   can always tell which path answered. Malformed requests (bad
 //   JSON, unknown task/fields, oversized) are 4xx, never a guess.
+//
+// POST /api/photo-calories/analyze (lane J, docs/PHOTO-CALORIES.md):
+//   Consent-gated (consentVersion must equal the current copy version,
+//   retention 'none', task identify-only), mime sniffed from magic
+//   bytes, size capped, EXIF stripped again server-side fail-closed,
+//   then Workers AI vision (env.AI, zero-data-retention model, no key)
+//   identifies food + portion ranges only — calorie claims are
+//   dropped, ranges widen by confidence, and the wire shape is
+//   exactly what parseVisionResponse accepts. Zero retention by
+//   construction: the photo is never written to KV/R2/cache/log, it
+//   lives only in request memory and the buffers are zeroed in a
+//   finally before responding (photoDeleted:true on every path).
+//   DELETE confirms idempotently that nothing is held. Per-IP rate
+//   limit protects the shared free Neuron quota. Kill switch:
+//   PHOTO_VISION_ENABLED=0. Disabled / binding missing / model error
+//   (incl. Meta license not yet agreed, free quota exhausted) /
+//   timeout / invalid output all answer a JSON error carrying
+//   photoDeleted:true + fallback manual_search — never invented
+//   items; the client lands in manual search with the photo dropped.
 //
 // Cron (Mon+Thu 04:17 UTC, worker/wrangler.toml [triggers]) — the
 // Cloudflare alternative to the GitHub price-refresh workflow, same
@@ -78,6 +99,21 @@ import {
   fallbackExplainSuggestion,
 } from '../src/ai-layer.mjs';
 import {
+  PHOTO_CONSENT_VERSION,
+  PHOTO_LIMITS,
+  parseVisionResponse,
+} from '../src/photo-calories.mjs';
+import {
+  PHOTO_VISION_PROVIDER,
+  DEFAULT_PHOTO_VISION_MODEL,
+  PHOTO_VISION_MAX_TOKENS,
+  PHOTO_RATE_LIMIT_DEFAULTS,
+  stripPhotoMetadata,
+  createPhotoRateLimiter,
+  buildPhotoVisionPrompt,
+  normalizeVisionItems,
+} from '../src/photo-vision-core.mjs';
+import {
   createFetchPolicy,
   runPriceRefresh,
 } from '../src/price-refresh-core.mjs';
@@ -95,22 +131,40 @@ export const AI_MAX_BODY_BYTES = 32_768;
 // models must be spot-checked; invalid output falls back anyway.
 export const DEFAULT_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
 export const PRICE_REFRESH_CRON = '17 4 * * 1,4'; // Mon+Thu 04:17 UTC
+export {DEFAULT_PHOTO_VISION_MODEL};
+// Multipart overhead allowance over the 8 MiB photo cap for the
+// content-length precheck; the photo itself is capped exactly.
+export const PHOTO_MULTIPART_OVERHEAD_BYTES = 65_536;
 
 const jsonResponse = (bodyText, status, headers) => new Response(
   status === 304 ? null : bodyText,
   {status, headers},
 );
 
-function corsHeaders(env) {
-  const origin = typeof env?.ALLOWED_ORIGIN === 'string' && env.ALLOWED_ORIGIN.trim()
-    ? env.ALLOWED_ORIGIN.trim() : '*';
-  return {
-    'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
+// CORS: '*' (default) is fine for these public, credential-free routes.
+// A specific ALLOWED_ORIGIN is echoed ONLY to that exact Origin — never
+// sent to every caller (the old code returned it unconditionally, which
+// also poisoned shared caches keyed without Origin). A malformed
+// ALLOWED_ORIGIN fails closed (no ACAO) instead of becoming a header
+// value. No credentials are ever allowed.
+function corsHeaders(env, request) {
+  const configured = typeof env?.ALLOWED_ORIGIN === 'string'
+    ? env.ALLOWED_ORIGIN.trim() : '';
+  const headers = {
+    'Access-Control-Allow-Methods': 'GET, HEAD, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Accept, Content-Type, If-None-Match',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
   };
+  if (!configured || configured === '*') {
+    headers['Access-Control-Allow-Origin'] = '*';
+  } else if (/^https?:\/\/[a-z0-9.-]+(?::\d{1,5})?$/i.test(configured)
+      && request?.headers?.get?.('origin') === configured) {
+    headers['Access-Control-Allow-Origin'] = configured;
+  }
+  return headers;
 }
 
 function parseBoolParam(value, name) {
@@ -180,7 +234,7 @@ function aiContextFor(task, payload) {
     return {canonicalIds: payload.canonicalIngredients.map((c) => c.id)};
   }
   if (task === 'normalize_arabic') return {inputText: payload.text};
-  return {allowedNumbers: [payload.people, ...(payload.cookMinutes ? [payload.cookMinutes] : [])]};
+  return {allowedNumbers: [payload.people, ...(payload.cookMinutes ? [payload.cookMinutes] : [])], withinBudget: payload.withinBudget};
 }
 
 // Workers AI answers {response: string|object}; be liberal in what we
@@ -216,7 +270,42 @@ export function createPriceWorker(deps = {}) {
   const sleep = deps.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   const random = deps.random ?? Math.random;
   const bundled = normalizePriceDataset(deps.bundledData ?? null);
+  const photoRateLimiter = deps.photoRateLimiter ?? createPhotoRateLimiter();
+  let photoLimiterOverride = null; // {key, limiter} for env-tuned limits
   let memo = null; // {atMs, dataset, dataSource, fallbackReason}
+  // AI abuse guard (audit lane H): /api/ai is unauthenticated and every
+  // model call spends the shared free Workers AI neuron budget, so one
+  // script could exhaust the day's quota for everyone (fallback keeps
+  // the app honest, but AI would be dead). Per-isolate fixed window per
+  // client IP + a concurrency cap; exceeding either answers the same
+  // 200 deterministic fallback as any other AI failure, never a model
+  // call. This is per-isolate, not global — Cloudflare rate-limiting
+  // rules are the global layer (docs/AI-LAYER.md); this bounds the
+  // common single-source flood. Env: AI_RATE_LIMIT_PER_MINUTE
+  // (default 20, 0 disables), AI_MAX_CONCURRENT (default 4).
+  const aiWindows = new Map(); // ip -> {windowStartMs, count}
+  let aiInFlight = 0;
+  function aiRateLimited(request, env) {
+    const perMinute = envBoundedInt(env?.AI_RATE_LIMIT_PER_MINUTE, 20, 0, 600);
+    if (!perMinute) return false;
+    const ip = request.headers.get('cf-connecting-ip')
+      || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+      || 'unknown';
+    const atMs = now().getTime();
+    if (aiWindows.size > 4096) { // bound memory under IP churn
+      for (const [key, w] of aiWindows) {
+        if (atMs - w.windowStartMs >= 60_000) aiWindows.delete(key);
+      }
+      if (aiWindows.size > 4096) aiWindows.clear();
+    }
+    const w = aiWindows.get(ip);
+    if (!w || atMs - w.windowStartMs >= 60_000) {
+      aiWindows.set(ip, {windowStartMs: atMs, count: 1});
+      return false;
+    }
+    w.count += 1;
+    return w.count > perMinute;
+  }
 
   async function readBoundDataset(env) {
     // Returns {dataset, dataSource} or {fallbackReason} or null (no binding).
@@ -267,14 +356,14 @@ export function createPriceWorker(deps = {}) {
     return memo;
   }
 
-  function baseHeaders(env, loaded, kind) {
+  function baseHeaders(env, loaded, kind, request) {
     const ttlOverride = Number(env?.PRICE_CACHE_TTL_SECONDS);
     const headers = {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': priceCacheControl(kind, Number.isSafeInteger(ttlOverride) ? ttlOverride : undefined),
       'X-Kaffini-Data-Source': loaded.dataSource,
       'X-Kaffini-Dataset-Version': loaded.dataset.datasetVersion,
-      ...corsHeaders(env),
+      ...corsHeaders(env, request),
     };
     if (loaded.dataset.generatedAt) {
       headers['Last-Modified'] = new Date(`${loaded.dataset.generatedAt}T00:00:00Z`).toUTCString();
@@ -309,7 +398,7 @@ export function createPriceWorker(deps = {}) {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
         ...(status === 405 ? {Allow: allow} : {}),
-        ...corsHeaders(env),
+        ...corsHeaders(env, request),
       },
     });
   }
@@ -325,7 +414,7 @@ export function createPriceWorker(deps = {}) {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
-        ...corsHeaders(env),
+        ...corsHeaders(env, request),
       },
     });
     const aiError = (status, code, message) => aiJson(
@@ -339,12 +428,39 @@ export function createPriceWorker(deps = {}) {
     if (Number.isFinite(declared) && declared > AI_MAX_BODY_BYTES) {
       return aiError(413, 'payload_too_large', `Body must be at most ${AI_MAX_BODY_BYTES} bytes.`);
     }
+    // Read with a hard cap while streaming: request.text() first would
+    // buffer an unbounded chunked body (no content-length) in memory
+    // before the size check ever ran.
     let bodyText;
-    try { bodyText = await request.text(); } catch {
+    try {
+      if (request.body && typeof request.body.getReader === 'function') {
+        const reader = request.body.getReader();
+        const chunks = [];
+        let total = 0;
+        for (;;) {
+          const {done, value} = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > AI_MAX_BODY_BYTES) {
+            await reader.cancel().catch(() => {});
+            return aiError(413, 'payload_too_large',
+              `Body must be at most ${AI_MAX_BODY_BYTES} bytes.`);
+          }
+          chunks.push(value);
+        }
+        const bytes = new Uint8Array(total);
+        let offset = 0;
+        for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+        bodyText = new TextDecoder().decode(bytes);
+      } else {
+        bodyText = await request.text();
+        if (new TextEncoder().encode(bodyText).length > AI_MAX_BODY_BYTES) {
+          return aiError(413, 'payload_too_large',
+            `Body must be at most ${AI_MAX_BODY_BYTES} bytes.`);
+        }
+      }
+    } catch {
       return aiError(400, 'bad_request', 'Could not read request body.');
-    }
-    if (new TextEncoder().encode(bodyText).length > AI_MAX_BODY_BYTES) {
-      return aiError(413, 'payload_too_large', `Body must be at most ${AI_MAX_BODY_BYTES} bytes.`);
     }
     let body;
     try { body = JSON.parse(bodyText); } catch {
@@ -385,6 +501,10 @@ export function createPriceWorker(deps = {}) {
     const model = typeof env.AI_MODEL === 'string' && env.AI_MODEL.trim()
       ? env.AI_MODEL.trim() : DEFAULT_AI_MODEL;
     if (!aiModelPattern.test(model)) return fallback('invalid_ai_model');
+    if (aiRateLimited(request, env)) return fallback('ai_rate_limited');
+    const maxConcurrent = envBoundedInt(env.AI_MAX_CONCURRENT, 4, 1, 32);
+    if (aiInFlight >= maxConcurrent) return fallback('ai_busy');
+    aiInFlight += 1;
 
     const timeoutMs = envBoundedInt(env.AI_TIMEOUT_MS, 8000, 100, 20000);
     let output;
@@ -410,6 +530,7 @@ export function createPriceWorker(deps = {}) {
       return fallback(err?.code === 'ai_timeout' ? 'ai_timeout' : 'ai_provider_error');
     } finally {
       if (timer) clearTimeout(timer);
+      aiInFlight -= 1;
     }
     const result = parseAiModelOutput(output);
     if (!result) return fallback('ai_invalid_json');
@@ -424,14 +545,289 @@ export function createPriceWorker(deps = {}) {
     });
   }
 
+  // -------------------------------------------------- photo calories
+  // See header + docs/PHOTO-CALORIES.md. Every response from these
+  // routes carries photoDeleted:true because nothing is ever stored:
+  // the photo exists only in this request's memory and the buffers
+  // are zeroed in the finally below, before any response is sent.
+  function photoJson(env, body, status = 200, extraHeaders = {}) {
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        ...corsHeaders(env),
+        ...extraHeaders,
+      },
+    });
+  }
+
+  function photoError(env, status, code, message, photoId, extraHeaders) {
+    return photoJson(env, {
+      ok: false,
+      error: {code, message},
+      photoDeleted: true,
+      ...(photoId ? {photoId} : {}),
+      // Deterministic fallback: manual search over the same nutrition
+      // index, no photo, no provider. The client renders this path
+      // for every failure; the server never invents items instead.
+      fallback: {mode: 'manual_search', reason: 'vision_unavailable'},
+    }, status, extraHeaders);
+  }
+
+  function photoVisionModel(env) {
+    return typeof env?.PHOTO_VISION_MODEL === 'string' &&
+      env.PHOTO_VISION_MODEL.trim()
+      ? env.PHOTO_VISION_MODEL.trim() : DEFAULT_PHOTO_VISION_MODEL;
+  }
+
+  async function handlePhotoAnalyze(request, env) {
+    const startedMs = now().getTime();
+    const photoId = `photo_${startedMs.toString(36)}_${
+      Math.floor(random() * 0xffffffff).toString(36)}`;
+    let original = null;
+    let clean = null;
+    const fail = (status, code, message, extraHeaders) =>
+      photoError(env, status, code, message, photoId, extraHeaders);
+    try {
+      const contentType = (request.headers.get('content-type') ?? '')
+        .toLowerCase();
+      if (!contentType.startsWith('multipart/form-data')) {
+        return fail(415, 'unsupported_media_type',
+          'POST /api/photo-calories/analyze expects multipart/form-data.');
+      }
+      const declared = Number(request.headers.get('content-length'));
+      if (Number.isFinite(declared) &&
+          declared > PHOTO_LIMITS.maxBytes + PHOTO_MULTIPART_OVERHEAD_BYTES) {
+        return fail(413, 'photo_too_large',
+          `Photo must be at most ${PHOTO_LIMITS.maxBytes} bytes.`);
+      }
+      // Rate-limit before reading the body or spending Neurons.
+      // cf-connecting-ip is set by Cloudflare; the forwarded fallback
+      // only matters off-Cloudflare (tests/local), and an unknown
+      // client shares one bucket rather than bypassing the limit.
+      const clientKey = request.headers.get('cf-connecting-ip') ||
+        (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() ||
+        'unknown';
+      const perMinute = envBoundedInt(env?.PHOTO_RATE_LIMIT_PER_MINUTE,
+        PHOTO_RATE_LIMIT_DEFAULTS.perMinute, 1, 60);
+      const perHour = envBoundedInt(env?.PHOTO_RATE_LIMIT_PER_HOUR,
+        PHOTO_RATE_LIMIT_DEFAULTS.perHour, 1, 600);
+      let limiter = photoRateLimiter;
+      if (perMinute !== PHOTO_RATE_LIMIT_DEFAULTS.perMinute ||
+          perHour !== PHOTO_RATE_LIMIT_DEFAULTS.perHour) {
+        const key = `${perMinute}/${perHour}`;
+        if (photoLimiterOverride?.key !== key) {
+          photoLimiterOverride = {
+            key, limiter: createPhotoRateLimiter({perMinute, perHour}),
+          };
+        }
+        limiter = photoLimiterOverride.limiter;
+      }
+      const verdict = limiter.check(clientKey, startedMs);
+      if (!verdict.allowed) {
+        return fail(429, 'rate_limited',
+          'Too many photo analyses; search manually or retry later.',
+          {'Retry-After': String(verdict.retryAfterSeconds)});
+      }
+
+      let form;
+      try { form = await request.formData(); } catch {
+        return fail(400, 'bad_request', 'Body must be multipart/form-data.');
+      }
+      const allowedFields = new Set(
+        ['photo', 'locale', 'consentVersion', 'retention', 'task']);
+      for (const key of form.keys()) {
+        if (!allowedFields.has(key)) {
+          return fail(400, 'bad_request', `Unknown field: ${key}`);
+        }
+      }
+      // Consent gate: exact current version, retention none,
+      // identify-only task. Anything else means the privacy copy the
+      // user agreed to is not the one this server implements.
+      if (form.get('consentVersion') !== PHOTO_CONSENT_VERSION) {
+        return fail(403, 'invalid_consent_version',
+          'Consent for the current privacy copy is required.');
+      }
+      if (form.get('retention') !== 'none' ||
+          form.get('task') !== 'identify_food_and_portion_only') {
+        return fail(400, 'bad_request',
+          'retention must be none and task identify_food_and_portion_only.');
+      }
+      const locale = form.get('locale') ?? 'ar';
+      if (!['ar', 'en'].includes(locale)) {
+        return fail(400, 'invalid_locale', 'locale must be ar or en.');
+      }
+      const photo = form.get('photo');
+      if (!photo || typeof photo === 'string' ||
+          typeof photo.arrayBuffer !== 'function') {
+        return fail(400, 'invalid_photo', 'A photo file field is required.');
+      }
+      if (photo.size > PHOTO_LIMITS.maxBytes) {
+        return fail(413, 'photo_too_large',
+          `Photo must be at most ${PHOTO_LIMITS.maxBytes} bytes.`);
+      }
+      original = new Uint8Array(await photo.arrayBuffer());
+      if (!original.length) {
+        return fail(400, 'invalid_photo', 'Photo file is empty.');
+      }
+      if (original.length > PHOTO_LIMITS.maxBytes) {
+        return fail(413, 'photo_too_large',
+          `Photo must be at most ${PHOTO_LIMITS.maxBytes} bytes.`);
+      }
+      // Sniff + strip EXIF again server-side, fail closed: a
+      // malformed container is rejected, never forwarded as-is.
+      let stripped;
+      try {
+        stripped = stripPhotoMetadata(original);
+      } catch (err) {
+        return fail(415, err?.code ?? 'unsupported_photo_type',
+          'Photo must be a valid JPEG, PNG, or WebP image.');
+      }
+      clean = stripped.bytes;
+
+      if (!envEnabled(env?.PHOTO_VISION_ENABLED) ||
+          !envEnabled(env?.AI_ENABLED)) {
+        return fail(503, 'vision_disabled',
+          'Photo analysis is disabled; search manually.');
+      }
+      if (typeof env?.AI?.run !== 'function') {
+        return fail(503, 'vision_binding_missing',
+          'Photo analysis is unavailable; search manually.');
+      }
+      const model = photoVisionModel(env);
+      if (!aiModelPattern.test(model)) {
+        return fail(503, 'vision_unavailable',
+          'Photo analysis is unavailable; search manually.');
+      }
+
+      // Base64 in chunks: spreading a multi-MB array into
+      // String.fromCharCode would blow the call stack.
+      let binary = '';
+      for (let i = 0; i < clean.length; i += 0x8000) {
+        binary += String.fromCharCode(...clean.subarray(i, i + 0x8000));
+      }
+      const prompt = buildPhotoVisionPrompt(locale);
+      const timeoutMs = envBoundedInt(env.PHOTO_VISION_TIMEOUT_MS,
+        20000, 1000, 60000);
+      let output;
+      let timer = null;
+      try {
+        output = await Promise.race([
+          Promise.resolve().then(() => env.AI.run(model, {
+            messages: [
+              {role: 'system', content: prompt.system},
+              {role: 'user', content: prompt.user},
+            ],
+            image: `data:${stripped.mimeType};base64,${btoa(binary)}`,
+            temperature: 0,
+            max_tokens: PHOTO_VISION_MAX_TOKENS,
+          })),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => {
+              const e = new Error('vision_timeout');
+              e.code = 'vision_timeout';
+              reject(e);
+            }, timeoutMs);
+          }),
+        ]);
+      } catch (err) {
+        // Includes Meta license not yet agreed on the account and
+        // the free Neuron quota being exhausted: both are honest
+        // manual-search fallbacks, never a bill and never fake items.
+        logger.warn?.('kaffini-photo: model call failed',
+          err?.code === 'vision_timeout' ? 'timeout' : 'provider_error');
+        return fail(503,
+          err?.code === 'vision_timeout'
+            ? 'vision_timeout' : 'vision_provider_error',
+          'Photo analysis is unavailable; search manually.');
+      } finally {
+        if (timer) clearTimeout(timer);
+        binary = '';
+      }
+
+      const items = normalizeVisionItems(parseAiModelOutput(output));
+      if (items === null) {
+        logger.warn?.('kaffini-photo: model output rejected');
+        return fail(502, 'vision_invalid_output',
+          'Photo analysis could not read this photo; search manually.');
+      }
+      // Wire shape is exactly what parseVisionResponse accepts
+      // (items/photoDeleted/provider/model); validate against the
+      // client contract before sending, send the wire items.
+      const wire = {
+        items,
+        photoDeleted: true,
+        provider: PHOTO_VISION_PROVIDER,
+        model,
+      };
+      try {
+        parseVisionResponse(wire);
+      } catch {
+        logger.warn?.('kaffini-photo: normalized output failed contract');
+        return fail(502, 'vision_invalid_output',
+          'Photo analysis could not read this photo; search manually.');
+      }
+      // Log only status/item count/latency — never bytes, labels, or
+      // the provider payload.
+      logger.log?.('kaffini-photo: analyzed', JSON.stringify({
+        items: items.length,
+        strippedSegments: stripped.stripped,
+        latencyMs: now().getTime() - startedMs,
+      }));
+      return photoJson(env, wire);
+    } finally {
+      // Zero retention: wipe both buffers before the response leaves.
+      if (original) original.fill(0);
+      if (clean) clean.fill(0);
+    }
+  }
+
+  // Idempotent explicit deletion. Nothing is ever stored, so any
+  // well-formed id confirms immediately; a malformed id is a 400,
+  // never a silent success. Safe to retry (lane B deletion-pending
+  // path) and safe to call after a cancel.
+  function handlePhotoDelete(env, photoId) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(photoId)) {
+      return photoError(env, 400, 'invalid_photo_id',
+        'photoId is malformed.', null);
+    }
+    return photoJson(env, {
+      ok: true,
+      photoId,
+      photoDeleted: true,
+      retention: 'none',
+      stored: false,
+    });
+  }
+
   async function handleFetch(request, env = {}, ctx = {}) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
-    if (request.method === 'OPTIONS') {
-      return new Response(null, {status: 204, headers: corsHeaders(env)});
+    const routes = ['/api/health', '/api/prices', '/api/prices/manifest',
+      '/api/ai', '/api/photo-calories/analyze'];
+    if (request.method === 'OPTIONS' && (routes.includes(path) ||
+        /^\/api\/photo-calories\/analyze\/[^/]+$/.test(path))) {
+      return new Response(null, {status: 204, headers: corsHeaders(env, request)});
     }
-    const routes = ['/api/health', '/api/prices', '/api/prices/manifest', '/api/ai'];
+    if (path === '/api/photo-calories/analyze') {
+      if (request.method !== 'POST') {
+        return errorResponse(request, env, 405, 'method_not_allowed',
+          'POST /api/photo-calories/analyze with multipart photo + consent.',
+          'POST, OPTIONS');
+      }
+      return handlePhotoAnalyze(request, env);
+    }
+    const photoDelete = path.match(
+      /^\/api\/photo-calories\/analyze\/([^/]+)$/);
+    if (photoDelete) {
+      if (request.method !== 'DELETE') {
+        return errorResponse(request, env, 405, 'method_not_allowed',
+          'DELETE /api/photo-calories/analyze/:photoId.', 'DELETE, OPTIONS');
+      }
+      return handlePhotoDelete(env, decodeURIComponent(photoDelete[1]));
+    }
     if (!routes.includes(path)) {
       return errorResponse(request, env, 404, 'not_found',
         `No such route. Available: ${routes.join(', ')}`);
@@ -476,12 +872,26 @@ export function createPriceWorker(deps = {}) {
             ? env.AI_MODEL.trim() : DEFAULT_AI_MODEL,
           tasks: [...AI_TASKS],
         },
+        photoCalories: {
+          enabled: envEnabled(env?.PHOTO_VISION_ENABLED) &&
+            envEnabled(env?.AI_ENABLED),
+          binding: typeof env?.AI?.run === 'function',
+          model: photoVisionModel(env),
+          provider: PHOTO_VISION_PROVIDER,
+          retention: 'none',
+          consentVersion: PHOTO_CONSENT_VERSION,
+          rateLimitPerMinute: envBoundedInt(
+            env?.PHOTO_RATE_LIMIT_PER_MINUTE,
+            PHOTO_RATE_LIMIT_DEFAULTS.perMinute, 1, 60),
+          rateLimitPerHour: envBoundedInt(env?.PHOTO_RATE_LIMIT_PER_HOUR,
+            PHOTO_RATE_LIMIT_DEFAULTS.perHour, 1, 600),
+        },
         priceRefresh: {
           enabled: envEnabled(env?.PRICE_REFRESH_ENABLED),
           cron: PRICE_REFRESH_CRON,
           kvBound: Boolean(env?.PRICES_KV?.put),
         },
-      }, baseHeaders(env, loaded, 'health'));
+      }, baseHeaders(env, loaded, 'health', request));
       return response;
     }
 
@@ -499,9 +909,14 @@ export function createPriceWorker(deps = {}) {
     if (cache && request.method === 'GET' && !originSpecific
         && !request.headers.get('if-none-match')) {
       const canonical = new URL(url);
-      canonical.search = [...url.searchParams.entries()]
-        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
+      // Only params the handler actually reads may key the cache, first
+      // value wins (matching searchParams.get): unknown/duplicate params
+      // otherwise mint unbounded cache variants for one identical answer.
+      const knownParams = path === '/api/prices'
+        ? ['asOf', 'includeStale', 'ingredient', 'limit', 'seller'] : ['asOf'];
+      canonical.search = knownParams
+        .filter((k) => url.searchParams.has(k))
+        .map((k) => `${k}=${encodeURIComponent(url.searchParams.get(k))}`).join('&');
       cacheKey = new Request(canonical.toString(), {method: 'GET'});
       try {
         const hit = await cache.match(cacheKey);
@@ -515,7 +930,7 @@ export function createPriceWorker(deps = {}) {
         ...buildPriceManifest(dataset, {asOf}),
         dataSource,
         ...(fallbackReason ? {fallbackReason} : {}),
-      }, baseHeaders(env, loaded, 'manifest'));
+      }, baseHeaders(env, loaded, 'manifest', request));
     } else {
       const parsed = parsePricesQuery(url.searchParams);
       if (!parsed.ok) return errorResponse(request, env, 400, 'bad_request', parsed.error);
@@ -535,7 +950,7 @@ export function createPriceWorker(deps = {}) {
         prices: result.prices,
         note: 'Extracted snapshots with seller + sourceUrl + observedAt on every row; '
           + 'stale rows are demoted below fresh ones and labelled. Not live shelf prices.',
-      }, baseHeaders(env, loaded, 'prices'));
+      }, baseHeaders(env, loaded, 'prices', request));
     }
 
     if (cache && cacheKey && served.cacheable) {

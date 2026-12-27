@@ -1,9 +1,11 @@
 # Kaffini photo calories — design & contract
 
-Lane M (nutrition). Code: `src/photo-calories.mjs` (pure, no network, no
-key). Tests: `test/photo-calories.test.mjs` (33 tests). This document is
-the design the coordinator/server implementer builds against; the module
-enforces the client-side half of every rule below.
+Lane M (nutrition) designed it; lane J built the server endpoint
+(2026-12-27). Client code: `src/photo-calories.mjs` (pure, no network,
+no key; tests `test/photo-calories.test.mjs`). Server code:
+`src/photo-vision-core.mjs` (sniff/EXIF-strip/rate-limit/prompt/
+normalize, pure) wired in `worker/index.mjs`; tests
+`test/photo-vision-endpoint.test.mjs` (15 tests, fake AI binding).
 
 ## What it is
 
@@ -99,24 +101,44 @@ changes server code only, never the client.
 | `retention` | `none` |
 | `task` | `identify_food_and_portion_only` |
 
-Server duties, in order: authenticate/rate-limit → validate consent
-version → sniff mime + size → strip EXIF again → hold in memory (or a
-temp file outside any backup path) → call provider with the
-server-env key, with a prompt that asks **only** for food items,
-Arabic/English labels, search queries, portion gram ranges, and
-confidence, and instructs it to ignore people, faces, text, and
-documents and never to identify a person → normalize to the response
-shape → **delete the photo in a `finally`** → respond with
-`photoDeleted: true`. If deletion somehow fails, respond with
-`photoDeleted: false` + a `photoId` so the client can call DELETE and
-the orphan sweep (≤ 15 min ceiling — a deletion deadline, not a
-retention period) removes it. Never log image bytes or the provider
-payload; log only status, item count, latency, and error code.
+Server duties, in order (as built, lane J): rate-limit per IP
+(4/min + 20/hour default, env-tunable, isolate-local) → validate
+consent version / retention / task / locale, unknown fields rejected
+→ sniff mime from magic bytes + 8 MiB cap → strip EXIF again
+server-side, fail-closed on a malformed container (JPEG APP1/APP12/
+APP13/COM, PNG eXIf/text/time chunks, WebP EXIF/XMP chunks + VP8X
+flags) → hold **only in request memory** → call the provider with a
+prompt that asks **only** for food items, Arabic/English labels,
+search queries, portion gram ranges, and confidence, and instructs
+it to ignore people, faces, text, and documents and never to
+identify a person → normalize (calorie claims and unknown fields
+dropped; portion ranges widened by confidence: medium ≥ ±30%, low
+≥ ±45% — the uncertainty breakdown the review UI renders) →
+validate against `parseVisionResponse` → **zero the buffers in a
+`finally`** → respond with `photoDeleted: true`. The photo is never
+written to KV/R2/cache/disk/log, so there is no orphan to sweep and
+deletion cannot fail; error responses also carry `photoDeleted:
+true`, a `photoId`, and `fallback: {mode: 'manual_search'}`. Logs
+carry only item count, stripped-segment count, and latency. No
+server-side downscale exists on the free Worker (no image decode);
+the client already caps at 1600px and the server caps bytes.
 
-Provider choice must satisfy the privacy copy: zero-retention / no
-training on submitted images, and the provider named as a subprocessor
-in the privacy policy before launch. If a provider cannot contractually
-promise that, it is not eligible, whatever its accuracy.
+Provider as built: **Cloudflare Workers AI** via the existing
+`env.AI` binding — no key anywhere — model
+`@cf/meta/llama-3.2-11b-vision-instruct` (zero data retention per
+Cloudflare's model page, checked 2026-12-27; LLaVA-1.5 deprecated
+2026-11-20). Zero cost on Workers Free: the 10,000 Neurons/day cap
+fails requests past it instead of billing, and every provider
+failure (disabled, binding missing, timeout, invalid output, quota
+exhausted, license not yet agreed) answers the manual-search
+fallback, never invented items. Kill switch
+`PHOTO_VISION_ENABLED=0`; model/rate-limit/timeout are wrangler vars.
+**One-time account step before first live use:** agree to Meta's
+license for the model (Cloudflare llama-vision tutorial:
+`cf ai run @cf/meta/llama-3.2-11b-vision-instruct --body
+'{ "prompt": "agree" }'`); until then the endpoint honestly answers
+`vision_provider_error` + manual fallback. Cloudflare must be named
+as a subprocessor in the privacy policy before launch.
 
 ### Response (normalized, provider-agnostic)
 
@@ -146,7 +168,10 @@ provider emits them, are stripped by `parseVisionResponse`.
 ### `DELETE /api/photo-calories/analyze/:photoId`
 
 Idempotent explicit deletion for the pending/cancel path
-(`buildDeletionRequestPlan`). Same-origin, no client key.
+(`buildDeletionRequestPlan`). Same-origin, no client key. As built:
+nothing is ever stored, so any well-formed id confirms immediately
+with `{ok, photoId, photoDeleted: true, retention: 'none', stored:
+false}` and is safe to retry; a malformed id is a 400.
 
 ## Nutrition mapping & manual correction
 
@@ -191,19 +216,36 @@ search works with no photo; and the estimate is general guidance, not
 medical/dietary advice. Consent copy changes require a new
 `PHOTO_CONSENT_VERSION` and re-consent.
 
-## Not built here / integration checklist
+## Web UI wiring (lane B, 2026-12-27)
 
-- No server code, provider adapter, or UI in this lane — the module is
-  the client contract + flow logic only. Server implementer: endpoint
-  above, env key, zero-retention provider terms, subprocessor listing,
-  rate limits, orphan sweep, deletion confirmation.
-- Coordinator: wire the upload UI to `transitionPhotoFlow` +
-  `buildAnalyzeRequestPlan`, render ranges (never a point), candidates
-  for `needs_manual_choice`, correction controls, deletion-pending and
-  partial-total states, and the manual-search fallback entry on the
-  consent screen itself.
+The calories screens in `web/` now wire this contract end to end on
+the client: photo pick -> on-device EXIF strip (canvas re-encode,
+max 1600px, JPEG) -> consent copy verbatim -> grant uploads the
+stripped blob to `POST /api/photo-calories/analyze`, decline/delete
+send nothing and land in manual search. The review renders the range
+breakdown with confidence wording, source labels, candidates for
+`needs_manual_choice`, portion/weighed/rename/remove correction,
+partial totals, and deletion-pending blocking the save until
+confirmed (DELETE retry when the server returns a `photoId`;
+`parseVisionResponse` accepts and surfaces that field). Any
+analysis failure falls back to manual search with the photo dropped
+locally. The nutrition index comes from
+`src/calories-ui.mjs:photoNutritionIndex` over the bundled
+USDA/Open Food Facts book; pending items stay `kcalPer100g: null`.
+
+## Integration state / checklist
+
+- Server endpoint built (lane J, above); UI wired client-side in
+  lane B. Success wire shape is exactly `{items, photoDeleted,
+  provider, model}` so `parseVisionResponse` accepts it unchanged.
+- Coordinator before deploy: agree to Meta's license on the
+  Cloudflare account (above), deploy, then live-probe with a real
+  food photo (Arabic labels + portion sanity are unproven until a
+  real model answer is reviewed — the fake-binding tests prove the
+  contract, not model quality).
 - Nutrition lane: supply the index in the injected shape with real
   sources; `kcalPer100g: null` wherever a value is not sourced.
-- Before launch: privacy-policy subprocessor entry, consent-version
-  review, and a deletion drill (kill a request mid-flight, prove the
-  sweep removes the photo and nothing reaches backups/logs).
+- Before launch: privacy-policy subprocessor entry (Cloudflare),
+  consent-version review, and a deletion drill (kill a request
+  mid-flight; nothing should exist in KV/logs/backups because
+  nothing is ever written).

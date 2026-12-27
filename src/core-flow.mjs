@@ -135,6 +135,11 @@ export const INGREDIENT_CATEGORIES=Object.freeze(Object.fromEntries(Object.entri
  salt:['spices_seasoning'],cumin:['spices_seasoning'],spice_mix:['spices_seasoning'],
  sugar:['sweets'],
  parsley:['herbs'],
+ spinach:['vegetables','herbs'],cauliflower:['vegetables'],green_beans:['vegetables'],
+ peas:['vegetables','legumes'],sweet_potato:['vegetables'],cilantro:['herbs'],
+ coriander_ground:['spices_seasoning'],black_pepper:['spices_seasoning'],
+ turmeric:['spices_seasoning'],vinegar:['spices_seasoning'],
+ tomato_paste:['vegetables'],minced_meat:['meat'],bulgur:['grains_bread'],
 }).map(([id,cats])=>[id,Object.freeze(cats)])));
 export const PLANNED_PRICE_SOURCES=Object.freeze([
  {id:'amazon',ar:'أمازون',en:'Amazon'},

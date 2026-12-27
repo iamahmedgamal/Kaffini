@@ -553,8 +553,17 @@ const pcVisionItemFields = new Set([
 // from the nutrition layer or not at all.
 export function parseVisionResponse(raw) {
   if (!pcIsObject(raw)) pcFail('invalid_vision_response');
-  pcCheckFields(raw, new Set(['items', 'photoDeleted', 'provider', 'model']),
+  pcCheckFields(raw,
+    new Set(['items', 'photoDeleted', 'photoId', 'provider', 'model']),
     'invalid_vision_response');
+  // photoId is present only when deletion is unconfirmed, so the
+  // client can call DELETE (docs/PHOTO-CALORIES.md); it is an opaque
+  // server handle, validated like the deletion plan validates it.
+  if (raw.photoId !== undefined && raw.photoId !== null &&
+      (typeof raw.photoId !== 'string' ||
+       !pcPhotoIdPattern.test(raw.photoId))) {
+    pcFail('invalid_photo_id');
+  }
   if (!Array.isArray(raw.items) || raw.items.length > PHOTO_LIMITS.maxItems) {
     pcFail('invalid_vision_response');
   }
@@ -608,6 +617,7 @@ export function parseVisionResponse(raw) {
     fallbackReason: items.length ? null : 'vision_no_food_found',
     items: Object.freeze(items),
     photoDeleted: raw.photoDeleted === true,
+    photoId: raw.photoId ?? null,
     ignoredProviderCalories,
     // Provider/model names are for server logs/support, not a user claim.
     provider: pcOptionalText(raw.provider, 60, 'invalid_vision_response'),

@@ -153,10 +153,10 @@ test('canonicalIngredientId merges observed drift, keeps unknowns extensible', (
 test('real catalog: canonical ingredients, counts, source/date preserved', () => {
   const catalog = realCatalog();
   assert.deepEqual({ ...catalog.stats }, {
-    rowsIn: 241, products: 241, rejected: 0, duplicatesRemoved: 0, superseded: 0,
-    fresh: 165, stale: 76, upcoming: 0, unknownFreshness: 0,
-    unavailable: 0, unknownAvailability: 241, unparsedPack: 2,
-    sellers: 23, ingredients: 18,
+    rowsIn: 291, products: 291, rejected: 0, duplicatesRemoved: 0, superseded: 0,
+    fresh: 213, stale: 78, upcoming: 0, unknownFreshness: 0,
+    unavailable: 0, unknownAvailability: 291, unparsedPack: 2,
+    sellers: 23, ingredients: 45,
   });
   // Drift merged: oil+cooking_oil, eggs->egg, fava beans+fava_beans, minced meat.
   assert.equal(catalog.byIngredient.oil.productCount, 24);
@@ -165,7 +165,7 @@ test('real catalog: canonical ingredients, counts, source/date preserved', () =>
   assert.equal(catalog.byIngredient.minced_meat.productCount, 11);
   assert.deepEqual(catalog.byIngredient.oil.rawIngredients, ['cooking_oil', 'oil']);
   // Ingredients outside the recipe catalog are flagged, never dropped.
-  assert.equal(catalog.byIngredient.minced_meat.inCatalog, false);
+  assert.equal(catalog.byIngredient.minced_meat.inCatalog, true); // lane C promoted it into the catalog
   assert.equal(catalog.byIngredient.tea.inCatalog, false);
   assert.equal(catalog.byIngredient.rice.inCatalog, true);
   // Every product keeps seller + source + observed date.

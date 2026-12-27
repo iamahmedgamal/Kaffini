@@ -412,6 +412,7 @@ fresh screenshot pass (see *Current state*).
 | `src/price-refresh.mjs` | Manifest-on-open cache TTL/SWR/offline last-known |
 | `src/price-api-core.mjs` / `src/price-api-client.mjs` / `worker/` | Price API core, app client (own API), Cloudflare Worker (prices + `POST /api/ai` Workers AI + Mon/Thu refresh cron) |
 | `src/price-refresh-core.mjs` | Server-only refresh logic shared by Worker cron + Node runner (explicit-EGP structured only, pack-aware match, robots, stop-on-block, per-slice fetch budget; never in web bundle) |
+| `src/price-refresh-guard.mjs` | Persistent Worker source-refusal guard: hard refusal held for reviewed clearance, ordinary 429 cooldown respects Retry-After, no seller fetch if guard storage unavailable; docs/PRICE-SOURCE-REFUSAL-GUARD-2026-12-27.md |
 | `src/price-coverage.mjs` / `scripts/price-coverage.mjs` | Price-coverage audit: missing/thin catalog ingredients, tier-0/1 expansion staples, refresh-pass slice plan (no network, no invented prices; docs/PRICE-COVERAGE-AUDIT-2026-12-27.md) |
 | `src/ingredient-taxonomy.mjs` / `data/ingredient-taxonomy.json` | 178 canonical ingredients scaling taxonomy |
 | `src/ai-layer.mjs` | Provider-agnostic in-app AI abstraction, deterministic fallback, no client key |

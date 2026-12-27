@@ -108,7 +108,7 @@ function validModel(rawInput){
   if(!['g','ml','unit'].includes(i.unit))fail('invalid_ingredient_unit');
   ingredients.set(i.id,{id:i.id,unit:i.unit,allergens:i.allergens===null?null:strSet(i.allergens,'ingredient_allergens')});
  }
- const slotList=dense(input.slots,'invalid_slots',6);
+ const slotList=dense(input.slots,'invalid_slots',21);
  if(!slotList.length)fail('invalid_slots');
  const slots=slotList.map(raw=>{const x=snapshot(raw,SLOT_FIELDS,'invalid_slots');return {date:x.date,ts:dateMs(x.date),meal:x.meal}}).sort((a,b)=>a.ts-b.ts||MEALS.indexOf(a.meal)-MEALS.indexOf(b.meal));
  if(slots.some(x=>!MEALS.includes(x.meal)||x.ts<asOf||x.ts>asOf+6*DAY)||new Set(slots.map(x=>x.date+':'+x.meal)).size!==slots.length)fail('invalid_slots');
@@ -306,9 +306,29 @@ export function solveMealBudget(input){
   }
  }
  function menus(i,choices){if(counter.limited)return;if(i===bySlot.length){evaluate(choices);return}for(const r of bySlot[i]){choices.push(r);menus(i+1,choices);choices.pop();if(counter.limited)break}}
- menus(0,[]);
- diagnostics.splitNodes=counter.nodes;diagnostics.searchComplete=!counter.limited;diagnostics.missingIngredients=[...missingIngredients].sort(compareCodePoints);diagnostics.missingInputs=missingInputs;
- const best=top[0]??null,alternatives=top.slice(1),minimumFeasiblePiasters=counter.limited?null:best?.totalPiasters??null;
+ // Keep historical exact enumeration for <=6 slots. For larger menus,
+ // enumerate small spaces exactly; a deterministic width-48 beam only ranks
+ // prefixes, then prices complete menus using the original checkout engine.
+ // Pruning is NOT proof that an omitted menu is more expensive or impossible.
+ const menuSpace=bySlot.reduce((n,rows)=>Math.min(20_001,n*rows.length),1);
+ const bounded=m.slots.length>6&&menuSpace>20_000;
+ if(bounded){
+  diagnostics.searchMode='bounded_beam';diagnostics.beamWidth=48;diagnostics.rankedPrefixes=0;
+  let beam=[{choices:[],ids:[],missing:0,cost:0,variety:0}];
+  for(const rows of bySlot){const next=[];
+   for(const existing of beam)for(const recipe of rows){
+    const choices=[...existing.choices,recipe],ids=[...existing.ids,recipe.id];
+    const {shopping}=prepareNeed(m,choices);let missing=0,cost=0;
+    for(const [id,amount] of shopping){let cheapest=Infinity;for(const store of m.stores){const line=offerLine(store,id,amount);if(line)cheapest=Math.min(cheapest,line.costPiasters)}if(cheapest===Infinity)missing++;else cost+=cheapest}
+    next.push({choices,ids,missing,cost,variety:new Set(ids).size});diagnostics.rankedPrefixes++;
+   }
+   next.sort((a,b)=>a.missing-b.missing||a.cost-b.cost||b.variety-a.variety||compareSequences(a.ids,b.ids));beam=next.slice(0,48);
+  }
+  for(const entry of beam){evaluate(entry.choices);if(counter.limited)break}
+ }else menus(0,[]);
+ diagnostics.splitNodes=counter.nodes;diagnostics.searchComplete=!counter.limited&&!bounded;diagnostics.missingIngredients=[...missingIngredients].sort(compareCodePoints);diagnostics.missingInputs=missingInputs;
+ const best=top[0]??null,alternatives=top.slice(1),minimumFeasiblePiasters=diagnostics.searchComplete?best?.totalPiasters??null:null;
+ if(bounded){diagnostics.candidateWithinBudget=best!==null&&best.totalPiasters<=m.budget;return finish('search_limited',diagnostics.candidateWithinBudget?'feasible':'not_computable',best,bestSingle,bestSplit,alternatives,null,null,['no_proven_minimum','change_meal_scope_only_by_choice'])}
  if(counter.limited)return finish('search_limited','not_computable',best,bestSingle,bestSplit,alternatives,null,null,['reduce_meal_scope','no_proven_minimum']);
  if(!best)return finish('no_priced_plan',missingInputs?'not_computable':'infeasible',null,bestSingle,bestSplit,alternatives,null,null,['verify_prices_stock_and_minimums','change_equipment_or_meal_scope','never_relax_allergy']);
  const extra=Math.max(0,best.totalPiasters-m.budget);

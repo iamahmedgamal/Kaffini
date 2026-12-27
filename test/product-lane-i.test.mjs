@@ -55,6 +55,7 @@ function loadPersistence(stored) {
   const store = new Map(stored ? [['kaffini-planner', stored]] : []);
   const ctx = {
     $: node,
+    duration: () => 2,
     localStorage: {
       getItem: k => store.get(k) ?? null,
       setItem: (k, v) => store.set(k, String(v)),
@@ -129,7 +130,7 @@ test('savePlanner writes nothing while opt-in is off', () => {
   const saved = JSON.parse(store.get('kaffini-planner'));
   assert.equal(saved.v, 1);
   assert.deepEqual(Object.keys(saved).sort(),
-    ['allergies', 'budget', 'city', 'dataset', 'dislikes', 'equipment',
+    ['allergies', 'budget', 'city', 'dataset', 'dislikes', 'durationDays', 'equipment',
      'pantry', 'people', 'recipes', 'slots', 'split', 'store', 'v']);
 });
 
@@ -168,7 +169,7 @@ test('offline wording in-app and in the SW fallback', () => {
   assert.match(app, /مفيش اتصال دلوقتي\. كفّيني شغال من النسخة المحفوظة على الجهاز/);
   assert.match(sw, /Choices you saved on /);
   assert.match(sw, /اختياراتك المحفوظة على الجهاز، لو كنت فعّلت الحفظ/);
-  assert.match(sw, /const VERSION = 'v15';/);
+  assert.match(sw, /const VERSION = 'v16';/);
 });
 
 test('icon proposal exists from identity, manifest still unwired', () => {

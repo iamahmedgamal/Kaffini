@@ -59,8 +59,8 @@ test('result: one hero, at most three facts, no kicker/city-store repeat', () =>
   assert.doesNotMatch(app, /ledger-kicker|ledger-label/);
   const hero = app.slice(app.indexOf("const hero=el('section'"),
                          app.indexOf('const ledgerActions='));
-  // budget + (remaining|gap) + meals: four append sites, max three rendered.
-  assert.equal((hero.match(/ledgerFacts\.append/g) || []).length, 4);
+  // budget + (remaining|gap) + meals: five append sites, remaining/gap/candidate mutually exclusive, max three rendered.
+  assert.equal((hero.match(/ledgerFacts\.append/g) || []).length, 5);
   assert.doesNotMatch(hero, /ledgerFacts\.append\(append\(el\('div'\),el\('small',phrase\('للفرد'/);
   assert.doesNotMatch(hero, /cityLabels|storeLabels|expandedMode/);
   // Recipe warning once, at the top of the plan list.

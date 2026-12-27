@@ -1172,3 +1172,6 @@ body[data-screen=plan] main[data-state=pending] .api-strip{display:none}
 }
 
 body[data-screen=recipes] .api-strip{display:none}
+
+/* One-week control: duration is explicit; selected meal count remains live. */
+.week-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:12px;margin-block:14px 8px}.week-controls button,.week-controls select{min-height:48px;width:100%}.week-controls label{min-width:0}.week-controls label span{display:block;margin-bottom:4px}.slot-day[hidden]{display:none!important}

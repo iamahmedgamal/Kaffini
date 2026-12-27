@@ -1,3 +1,5 @@
+Weekly planner review: SW v16; standalone 1,338,860 bytes. 1–7 days, all 21 slots optional, complete candidate only; no proven minimum after bounded search. Prices remain fictional checkout inputs and dated observations are not a live cart.
+
 # Kaffini — كفّيني · Egyptian meal-budget prototype
 
 > ## ⚠ TWO PRICE WORLDS — READ FIRST

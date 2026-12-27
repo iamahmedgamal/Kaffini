@@ -1,3 +1,5 @@
+Weekly planner review: SW v16; standalone 1,338,860 bytes. 1–7 days, all 21 slots optional, complete candidate only; no proven minimum after bounded search. Prices remain fictional checkout inputs and dated observations are not a live cart.
+
 # Kaffini — canonical handoff / status
 ## Current review checkpoint — exact asset restoration and preview integration (2026-12-27)
 - Base from Muse: c251b46c1323e9731a97bce8e7f4fb7b2abeee6d (26 commits ahead of the prior Dot premium). No functional rollback: all 158 recipe drafts/82 ingredients, seller snapshot/coverage/AI/photo code, worker and existing data remain unchanged.

@@ -70,3 +70,21 @@ CAPMAS catalogues describe the consumer-price bulletin as monthly; third-party
 machine-readable copies have source-specific/other licensing and no verified fresh
 daily observations. The official government open-data policy announces a framework,
 not an automatic license to every webpage. No CAPMAS ingestion in this branch.
+
+## Optional daily metadata-only probe
+
+For a single sequential daily job, keep private persistent paths (outside Git):
+`python3 -B scripts/wfp_daily_check.py --cache /private/wfp-probe-state.json --output /private/wfp-reference.json`.
+This is an opt-in executable, not an installed cron or deployment. One UTC-day
+attempt is recorded atomically before fetching metadata; failures may retry on
+the next UTC day, not in a loop. Use one writer, not concurrent invocations.
+Unchanged digest skips the CSV entirely, even when dataset metadata timestamps
+change. The initial digest/observation date above were independently verified.
+Only a changed well-formed hash triggers the existing validated CSV parser;
+a stale observation updates private probe state only, never output. A failed
+digest/schema/license/regression leaves the previous output and verified digest
+unchanged. A valid newer dated reference uses the existing atomic publication
+gate; stale age is recomputed when reporting, not rolled forward from fetch time.
+No retailer/planner/market-average integration or production scheduling.
+Do not publish the private probe cache. Run deterministic tests with
+`python3 -B -m unittest discover -s test -p 'test_wfp*.py' -v`.

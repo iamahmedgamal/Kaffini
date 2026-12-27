@@ -223,6 +223,8 @@ const hashedSources = [
   'web/photos/meal-stuffed-pepper.webp',
   'web/photos/ingredient-zucchini.webp',
   'web/photos/meal-cabbage-mahshi.webp',
+  'web/photos/meal-shakshuka.webp',
+  'web/photos/meal-hummus-cucumber.webp',
   'web/photos/ingredient-pasta-dry.webp',
   'web/photos/meal-tomato-pasta.webp',
   'web/photos/ingredient-ground-cumin.webp',

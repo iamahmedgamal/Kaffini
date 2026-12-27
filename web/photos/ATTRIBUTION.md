@@ -77,3 +77,9 @@ These are representative dish and ingredient images individually licensed; not e
 - **./photos/ingredient-zucchini.webp** — Evan-Amos; [File:Zucchini-Whole.jpg](https://commons.wikimedia.org/wiki/File:Zucchini-Whole.jpg); [Public domain](https://creativecommons.org/publicdomain/mark/1.0/); two-stage thumbnail resize/recompression; EXIF removed.
 
 - **./photos/meal-cabbage-mahshi.webp** — نجاح العلم; [File:محشي كرنب اكل مصري تقليدي.jpg](https://commons.wikimedia.org/wiki/File:%D9%85%D8%AD%D8%B4%D9%8A_%D9%83%D8%B1%D9%86%D8%A8_%D8%A7%D9%83%D9%84_%D9%85%D8%B5%D8%B1%D9%8A_%D8%AA%D9%82%D9%84%D9%8A%D8%AF%D9%8A.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+### Additional representative dish photos (2026-12-27)
+
+- [Shakshoka.jpg](https://commons.wikimedia.org/wiki/File:Shakshoka.jpg), Chubbychef, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Tomato, peppers and eggs; bread/serving quantities may differ.
+- [Eargon hummus 3.jpg](https://commons.wikimedia.org/wiki/File:Eargon_hummus_3.jpg), Haus, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Hummus served with cucumber; illustrative dill garnish and bread may differ.
+Both downscaled (320px maximum edge), recompressed WebP, metadata removed, no synthetic edits. Each derivative retains its respective source license.

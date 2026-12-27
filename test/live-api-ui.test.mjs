@@ -68,7 +68,7 @@ test('UI wiring: health + prices on load, AI explain on tap, fallback labelled',
   assert.match(app, /a\.rel='noopener noreferrer'/);
   // The service worker never intercepts the cross-origin API.
   assert.match(sw, /if \(url\.origin !== self\.location\.origin\) return;/);
-  assert.match(sw, /const VERSION = 'v23';/);
+  assert.match(sw, /const VERSION = 'v24';/);
   // Standalone demo carries the same wiring (offline = saved copy).
   assert.ok(demo.includes('kaffini-prices.ahmedgamalhq.workers.dev'));
   assert.ok(demo.includes('api-status'));

@@ -202,7 +202,7 @@ async function main() {
     if(bytes.length!==item.bytes||createHash('sha256').update(bytes).digest('hex')!==item.sha256||bytes.subarray(8,12).toString()!=='WEBP')throw new Error('photo bytes or hash drifted: '+item.file);
     photoBytes+=bytes.length;photoData.set(item.file,'data:image/webp;base64,'+bytes.toString('base64'));
   }
-  if(photoData.size!==41||photoBytes>450000)throw new Error('photo asset coverage or size budget exceeded');
+  if(photoData.size!==43||photoBytes>500000)throw new Error('photo asset coverage or size budget exceeded');
   const stepArt=JSON.parse(await read('docs/brand/step-hero-art.json'));const stepArtData=new Map();let stepArtBytes=0;
   if(stepArt.source!=='docs/brand/step-hero-art-source.png'||!stepArt.generated||createHash('sha256').update(await fs.readFile(path.join(root,stepArt.source))).digest('hex')!==stepArt.sourceSha256)throw new Error('step artwork source mismatch');
   for(const a of stepArt.assets){if(!/^\.\/illustrations\/(budget|kitchen|pantry)\.webp$/.test(a.file)||stepArtData.has(a.file)||a.sourceType!=='project_generated_generic_illustration')throw new Error('invalid step artwork');const bytes=await fs.readFile(path.join(root,'web',a.file.slice(2)));if(bytes.length!==a.bytes||bytes.subarray(8,12).toString()!=='WEBP'||createHash('sha256').update(bytes).digest('hex')!==a.sha256)throw new Error('step artwork hash mismatch');stepArtBytes+=bytes.length;stepArtData.set(a.file,'data:image/webp;base64,'+bytes.toString('base64'))}if(stepArtData.size!==3||stepArtBytes>120000)throw new Error('step-art coverage or size budget exceeded');

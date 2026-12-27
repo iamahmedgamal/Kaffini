@@ -15,7 +15,9 @@
       "lentil_rice_onions": "meal-lentil-rice",
       "eggplant_mesaqaa_vinegar": "meal-mesaqaa",
       "stuffed_pepper_rice_herbs": "meal-stuffed-pepper",
-      "cabbage_rice_rolls_herbs": "meal-cabbage-mahshi"
+      "cabbage_rice_rolls_herbs": "meal-cabbage-mahshi",
+      "shakshuka_pan": "meal-shakshuka",
+      "chickpea_tahini_bread": "meal-hummus-cucumber"
     },
     "categories": {
       "ful_medames": "meal-ful",
@@ -1520,7 +1522,75 @@
         "kind": "recipes",
         "id": "cabbage_rice_rolls_herbs"
       }
+    },
+    {
+      "id": "meal-shakshuka",
+      "kind": "meal",
+      "file": "./photos/meal-shakshuka.webp",
+      "altAr": "شكشوكة بالبيض والطماطم والفلفل",
+      "altEn": "Tomato, pepper and egg shakshuka",
+      "commonsTitle": "File:Shakshoka.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Shakshoka.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Shakshoka.jpg",
+      "downloadedUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Shakshoka.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Chubbychef",
+      "originalSize": [
+        733,
+        600
+      ],
+      "downloadSize": [
+        733,
+        600
+      ],
+      "webpSize": [
+        320,
+        262
+      ],
+      "bytes": 9544,
+      "sha256": "c10ac3cc5c46716729881b8dab9ee4b257bf6bbce7612527ace95c4f06e79685",
+      "modifications": "Original Wikimedia photo thumbnail downscale to 320 px maximum edge and recompression to WebP; EXIF removed, no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "recipes",
+        "id": "shakshuka_pan"
+      }
+    },
+    {
+      "id": "meal-hummus-cucumber",
+      "kind": "meal",
+      "file": "./photos/meal-hummus-cucumber.webp",
+      "altAr": "حمص بالطحينة والخيار",
+      "altEn": "Hummus with cucumber",
+      "commonsTitle": "File:Eargon hummus 3.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Eargon_hummus_3.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Eargon_hummus_3.jpg",
+      "downloadedUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Eargon_hummus_3.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "author": "Haus",
+      "originalSize": [
+        1280,
+        1024
+      ],
+      "downloadSize": [
+        1280,
+        1024
+      ],
+      "webpSize": [
+        320,
+        256
+      ],
+      "bytes": 10074,
+      "sha256": "0d2c9a169549329d2072483b59cbc48fbb8cce41d856ac28ca889852e37dd4b5",
+      "modifications": "Original Wikimedia photo thumbnail downscale to 320 px maximum edge and recompression to WebP; EXIF removed, no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "recipes",
+        "id": "chickpea_tahini_bread"
+      }
     }
   ],
-  "thumbnailBytes": 437846
+  "thumbnailBytes": 457464
 }

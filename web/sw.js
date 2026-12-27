@@ -61,7 +61,7 @@
 // v13: approved exact logo asset files and manifest.
 // v14: 19 exact local photo thumbnails and module.
 // v16: studio equipment illustrations and compact guided settings shell.
-const VERSION = 'v23';
+const VERSION = 'v24';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -111,6 +111,8 @@ const PRECACHE = [
   './photos/meal-stuffed-pepper.webp',
   './photos/ingredient-zucchini.webp',
   './photos/meal-cabbage-mahshi.webp',
+  './photos/meal-shakshuka.webp',
+  './photos/meal-hummus-cucumber.webp',
   './photos/ingredient-pasta-dry.webp',
   './photos/meal-tomato-pasta.webp',
   './photos/ingredient-ground-cumin.webp',

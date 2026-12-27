@@ -6507,7 +6507,7 @@
         "en": [
           "Prepare banana in small pieces.",
           "Cook oats, milk, dates, cinnamon and salt in a pot over low heat, stirring, until thick and creamy. Add the water with the milk.",
-          "Add banana and  on top and serve warm straight away."
+          "Add banana on top and serve warm straight away."
         ]
       },
       "recipeRole": "light",
@@ -10450,12 +10450,12 @@
         "ar": [
           "اغسل وقطّع البنجر، البطاطس والبصل قطع متوسطة. قطّع البنجر أصغر من البطاطس عشان يستووا مع بعض.",
           "رصّ البنجر، البطاطس والبصل والفراخ، الزيت، الفلفل الأسود والملح في صينية واخبز عند 200°C لحد ما يستوي ويتحمّر خفيف من الأطراف. حط الميه في قاع الصينية.",
-          "ضيف  على الوش وقدّم سخن على طول. تأكد أن الفراخ وصلت 74°C داخليًا بترمومتر."
+          "قدّم الصينية سخنة على طول. تأكد أن الفراخ وصلت 74°C داخليًا بترمومتر."
         ],
         "en": [
           "Wash and cut beetroot, potatoes and onion into medium pieces. Cut the beetroot smaller than the potatoes so they finish together.",
           "Arrange beetroot, potatoes and onion and chicken, oil, black pepper and salt in a tray and bake at 200°C until tender and lightly browned at the edges. Put the water in the bottom of the tray.",
-          "Finish with  on top and serve hot straight away. Make sure the chicken reaches 74°C internally on a thermometer."
+          "Check the chicken reaches 74°C internally with a thermometer, then serve the tray hot."
         ]
       },
       "recipeRole": "main",
@@ -10708,12 +10708,12 @@
         "ar": [
           "اغسل وقطّع البطاطس والبصل قطع متوسطة. اخلط الطحينة بالليمون والميه وحطها على الكفتة في نص وقت الفرن.",
           "رصّ البطاطس والبصل واللحمة المفرومة، الطحينة، البقدونس، الليمون، الزيت، الفلفل الأسود والملح في صينية واخبز عند 200°C لحد ما يستوي ويتحمّر خفيف من الأطراف.",
-          "ضيف  على الوش وقدّم سخن على طول. تأكد أن اللحمة المفرومة وصلت 71°C داخليًا بترمومتر."
+          "قدّم الصينية سخنة. تأكد أن اللحمة المفرومة وصلت 71°C داخليًا بترمومتر."
         ],
         "en": [
           "Wash and cut potatoes and onion into medium pieces. Whisk the tahini with lemon and water and pour it over the kofta halfway through baking.",
           "Arrange potatoes and onion and minced beef, tahini, parsley, lemon, oil, black pepper and salt in a tray and bake at 200°C until tender and lightly browned at the edges.",
-          "Finish with  on top and serve hot straight away. Make sure the minced beef reaches 71°C internally on a thermometer."
+          "Check the minced beef reaches 71°C internally with a thermometer, then serve the tray hot."
         ]
       },
       "recipeRole": "main",
@@ -14179,12 +14179,12 @@
         "ar": [
           "جهّز البرتقال وقطّعه قطع صغيرة. عصير البرتقال وميته هيشربهم الشوفان في الفرن.",
           "اخلط البرتقال مع الشوفان، التمر، اللبن، البيض، القرفة، الزبيب والملح وحطه في صينية صغيرة واخبز عند 180°C لحد ما يمسك ويتحمّر خفيف. حط الميه في قاع الصينية.",
-          "ضيف  على الوش وقدّم دافي."
+          "سيب الصينية تهدى شوية وقدّم دافي."
         ],
         "en": [
           "Prepare orange in small pieces. The orange juice and water will be absorbed by the oats in the oven.",
           "Mix orange with oats, dates, milk, eggs, cinnamon, raisins and salt, put it in a small tray and bake at 180°C until set and lightly browned. Put the water in the bottom of the tray.",
-          "Finish with  on top and serve warm."
+          "Let the bake cool slightly and serve warm."
         ]
       },
       "recipeRole": "light",
@@ -14326,18 +14326,1649 @@
       ],
       "steps": {
         "ar": [
-          "اغسل وقطّع البنجر والبرتقال. اسلق البنجر وسيبه يبرد تمامًا قبل البرتقال.",
-          "اسلق  في الميه لحد ما يستوي، صفّيه وسيبه يهدى شوية.",
-          "قلّبه مع البنجر والبرتقال والنعناع الطازج، الليمون، الزيت والملح وقدّم على طول من غير ما يبات بره."
+          "اغسل البنجر واسلقه في الميه لحد ما يطرى، وصفّيه وسيبه يبرد.",
+          "قشّر البنجر وقطّعه، وقشّر البرتقال وقطّعه بعيد عن ميه السلق.",
+          "قلّب البنجر والبرتقال مع النعناع والليمون والزيت والملح وقدّم فورًا."
         ],
         "en": [
-          "Wash and chop beetroot and orange. Boil the beetroot and let it cool completely before the orange.",
-          "Boil  in the water until cooked, drain and leave to cool a little.",
-          "Toss with beetroot and orange and fresh mint, lemon, oil and salt and serve straight away; do not leave it sitting out."
+          "Wash beetroot and boil in water until tender; drain and cool.",
+          "Peel and cut beetroot. Peel and cut oranges separately from the cooking water.",
+          "Toss beetroot and orange with mint, lemon, oil and salt; serve immediately."
         ]
       },
       "recipeRole": "light",
       "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "baladi_potato_tahini_sandwich",
+      "ar": "ساندوتش بطاطس بالطحينة",
+      "en": "Baladi potato and tahini sandwiches",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 25,
+      "waterMl": 500,
+      "items": [
+        {
+          "ingredient": "potato",
+          "amount": 420,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "tahini",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 120,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قشّر البطاطس وقطّعها مكعبات واسلقها في الميه لحد ما تطرى، وصفيها.",
+          "قلّب الطحينة بالليمون والكمون والملح مع معلقة من ميه السلق لعمل صوص.",
+          "احشي العيش بالبطاطس والصوص والخيار المقطّع."
+        ],
+        "en": [
+          "Peel and cube the potatoes, boil in the water until tender and drain.",
+          "Stir tahini, lemon, cumin and salt with a spoonful of cooking water.",
+          "Fill the bread with potatoes, sauce and sliced cucumber."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "sesame",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "eggplant_tahini_baladi_sandwich",
+      "ar": "ساندوتش باذنجان بالطحينة",
+      "en": "Baladi eggplant and tahini sandwiches",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 25,
+      "waterMl": 30,
+      "items": [
+        {
+          "ingredient": "eggplant",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "tahini",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 5,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 140,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع الباذنجان شرائح وادهَنها بالزيت، وشوّحها في طاسة لحد ما تطرى.",
+          "اخلط الطحينة بالليمون والثوم والميه والملح.",
+          "افتح العيش ووزّع الباذنجان والطماطم والصوص."
+        ],
+        "en": [
+          "Slice eggplant, brush with oil and cook in a skillet until tender.",
+          "Mix tahini with lemon, garlic, water and salt.",
+          "Open the bread and fill with eggplant, tomato and sauce."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "sesame",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "fava_cumin_stuffed_bread",
+      "ar": "عيش محشي فول بالكمون والفلفل",
+      "en": "Baladi pockets with spiced fava beans",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 15,
+      "waterMl": 60,
+      "items": [
+        {
+          "ingredient": "fava",
+          "amount": 370,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 1,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "شوّح البصل والفلفل المقطّعين في الزيت.",
+          "ضيف الفول المطبوخ والميه والكمون والملح وسخّنه لحد ما يبقى سخن كله.",
+          "اهرِس جزء من الفول، ضيف الليمون واحشي العيش."
+        ],
+        "en": [
+          "Cook diced onion and pepper in oil.",
+          "Add cooked fava beans, water, cumin and salt; heat thoroughly.",
+          "Mash some beans, add lemon and fill the bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "fava",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": true,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "skillet_cheese_flatbread",
+      "ar": "فطير طاسة محشي جبنة",
+      "en": "Skillet cheese-stuffed flatbread",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 35,
+      "waterMl": 120,
+      "items": [
+        {
+          "ingredient": "flour",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cheese",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 120,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اعجن الدقيق والملح والميه تدريجيًا لحد عجينة طرية، وسيبها ترتاح 10 دقايق.",
+          "اقسمها قطعتين وافرد كل قطعة، وزّع الجبنة واقفل الأطراف كويس. ادهَن الطاسة بالزيت واطهي الناحيتين لحد العجينة ما تستوي.",
+          "قدّم الفطير مع الطماطم والخيار."
+        ],
+        "en": [
+          "Knead flour, salt and water gradually to a soft dough; rest 10 minutes.",
+          "Divide in two, flatten, fill with cheese and seal. Oil a skillet and cook both sides until the dough is cooked through.",
+          "Serve with tomatoes and cucumber."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "egg_cheese_baladi_toast",
+      "ar": "عيش محمّص بالبيض والجبنة",
+      "en": "Toasted baladi egg and cheese pockets",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 15,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "egg",
+          "amount": 3,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "cheese",
+          "amount": 90,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 8,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 1,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اخفق البيض مع الفلفل الأسود واطهيه في طاسة مدهونة بالزيت لحد ما يمسك تمامًا ويصل 71°C.",
+          "افتح العيش وحط البيض والجبنة والطماطم المقطعة.",
+          "حمّص العيش على الناحيتين على نار هادية لحد ما يبقى مقرمش."
+        ],
+        "en": [
+          "Beat eggs with black pepper and cook in an oiled skillet until set and 71°C.",
+          "Open bread and layer eggs, cheese and chopped tomatoes.",
+          "Toast both sides gently until crisp."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "sweet_couscous_milk_raisins",
+      "ar": "كسكسي باللبن والزبيب",
+      "en": "Sweet couscous with milk and raisins",
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 18,
+      "waterMl": 180,
+      "items": [
+        {
+          "ingredient": "couscous",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "ingredient": "milk",
+          "amount": 300,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "raisins",
+          "amount": 35,
+          "unit": "g"
+        },
+        {
+          "ingredient": "sugar",
+          "amount": 15,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cinnamon",
+          "amount": 1,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "سخّن الميه لحد الغليان وغطّي الكسكسي بيها حسب تعليمات العبوة.",
+          "فلفل الكسكسي بالشوكة وسخّن اللبن مع السكر والقرفة في حلة صغيرة.",
+          "قسّم الكسكسي على طبقين وضيف اللبن والزبيب وقدّم دافي."
+        ],
+        "en": [
+          "Bring water to a boil and cover couscous according to its package directions.",
+          "Fluff with a fork and heat milk with sugar and cinnamon in a saucepan.",
+          "Divide into two bowls, add milk and raisins, and serve warm."
+        ]
+      },
+      "recipeRole": "light",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "stuffed_eggplant_rice_herbs",
+      "ar": "محشي باذنجان بالأرز والخضرة",
+      "en": "Egyptian herb and rice stuffed eggplant",
+      "meals": [
+        "lunch"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 60,
+      "waterMl": 650,
+      "items": [
+        {
+          "ingredient": "eggplant",
+          "amount": 850,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 420,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 28,
+          "unit": "g"
+        },
+        {
+          "ingredient": "dill",
+          "amount": 25,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cilantro",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قوّر الباذنجان وسيب جداره سميك شوية. اغسل الأرز الجاف وقطّع الطماطم والبصل والخضرة.",
+          "اخلط الأرز والطماطم والبصل والبقدونس والشبت والكزبرة الخضراء والزيت والملح والفلفل الأسود. احشي الباذنجان لحد تلات أرباعه.",
+          "رصّه في حلة صغيرة وضيف الميه، غطّيها واطبخ على نار هادية لحد الأرز والباذنجان ما يستووا."
+        ],
+        "en": [
+          "Hollow the eggplants leaving sturdy walls. Rinse dry rice and chop tomatoes, onion and herbs.",
+          "Mix rice, tomatoes, onion, parsley, dill, cilantro, oil, salt and black pepper; fill eggplants three-quarters full.",
+          "Arrange snugly in a pot, add water, cover and simmer until both rice and eggplants are tender."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "stuffed_onion_rice",
+      "ar": "محشي بصل بالأرز والصلصة",
+      "en": "Rice-stuffed onion rolls",
+      "meals": [
+        "lunch"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 60,
+      "waterMl": 1100,
+      "items": [
+        {
+          "ingredient": "onion",
+          "amount": 800,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato_paste",
+          "amount": 35,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "dill",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قشّر البصل الكبير واشقّه من الجنب لحد النص. اسلقه في جزء من الميه لحد الطبقات تفك من غير ما تتقطع.",
+          "اخلط الأرز المغسول والطماطم وصلصة الطماطم والبقدونس والشبت والزيت والملح والفلفل الأسود، وحط كمية صغيرة في كل طبقة بصل ولفّها.",
+          "رصّ اللفّات والفتحة لتحت في حلة، وضيف باقي الميه وغطّيها لحد الأرز ما يستوي."
+        ],
+        "en": [
+          "Peel large onions and cut a slit halfway through. Simmer in part of the water until layers separate without breaking.",
+          "Mix rinsed rice, tomato, tomato paste, parsley, dill, oil, salt and black pepper; roll a small amount inside each onion layer.",
+          "Pack rolls seam down in a pot, add remaining water and cover until the rice is tender."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "sayadeya_tilapia_brown_rice",
+      "ar": "أرز صيادية وفيليه بلطي",
+      "en": "Sayadiya brown-onion rice with tilapia",
+      "meals": [
+        "lunch"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 650,
+      "items": [
+        {
+          "ingredient": "tilapia",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 35,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 35,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "حمّر البصل المفروم في جزء من الزيت لدرجة بني ذهبي غامق من غير ما يتحرق.",
+          "ضيف الأرز المغسول والكمون ونص الملح والميه، وغطّيه على نار هادية لحد ما يستوي.",
+          "تبّل البلطي بباقي الملح والفلفل الأسود والليمون، واطهيه في الزيت الباقي لحد 63°C داخليًا. قدّمه مع الرز."
+        ],
+        "en": [
+          "Brown chopped onions in part of the oil until deep golden without burning.",
+          "Add rinsed rice, cumin, half the salt and water; cover and simmer until tender.",
+          "Season tilapia with remaining salt, black pepper and lemon; cook in remaining oil to 63°C internally. Serve with rice."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "fish"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chicken_shawarma_baladi",
+      "ar": "شاورما فراخ في عيش بلدي",
+      "en": "Home-style chicken shawarma pockets",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 35,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "chicken",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 4,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "yogurt",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 18,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "paprika",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 130,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 150,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "قطّع الفراخ شرائح رفيعة وتبّلها بنص الزبادي والليمون والثوم والبابريكا والكمون والملح. افصل الزبادي الباقي عن الفراخ النية.",
+          "شوّح الفراخ بالزيت على دفعات مع البصل والفلفل لحد كل القطع توصل 74°C داخليًا.",
+          "احشي العيش بالفراخ والخضار والزبادي النضيف اللي اتساب للتقديم."
+        ],
+        "en": [
+          "Slice chicken thinly and coat with half the yogurt, lemon, garlic, paprika, cumin and salt. Keep remaining yogurt separate from raw chicken.",
+          "Cook chicken in oil in batches with onion and pepper until every batch reaches 74°C internally.",
+          "Fill bread with cooked chicken, vegetables and reserved uncontaminated yogurt."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chicken_fatta_vinegar_rice",
+      "ar": "فتة فراخ بالخل والثوم",
+      "en": "Chicken fatta with garlic and vinegar",
+      "meals": [
+        "lunch"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 50,
+      "waterMl": 720,
+      "items": [
+        {
+          "ingredient": "chicken",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 18,
+          "unit": "g"
+        },
+        {
+          "ingredient": "vinegar",
+          "amount": 35,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "tomato_paste",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 100,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق الفراخ مع البصل والملح والفلفل الأسود في الميه لحد 74°C داخليًا، واحتفظ بالشوربة السخنة. اطبخ الأرز بجزء منها.",
+          "قطّع العيش وحمّصه في طاسة بجزء من الزيت. شوّح الثوم في الباقي وضيف الخل والطماطم وصلصة الطماطم ومغرفة شوربة وسيبها تتسبك.",
+          "رصّ العيش والرز، واسقِ العيش بقليل من الشوربة السخنة. وزّع الصلصة والفراخ وقدّم فورًا."
+        ],
+        "en": [
+          "Simmer chicken with onion, salt and black pepper in water to 74°C internally; reserve hot broth and cook rice with part of it.",
+          "Tear bread and toast in a skillet with some oil. Cook garlic in remaining oil, add vinegar, tomatoes, tomato paste and a ladle of broth; simmer.",
+          "Layer bread and rice, moisten bread with hot broth, top with sauce and chicken and serve immediately."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "dawood_basha_rice",
+      "ar": "كفتة داوود باشا بالصلصة والأرز",
+      "en": "Dawood basha meatballs with rice",
+      "meals": [
+        "lunch"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 650,
+      "items": [
+        {
+          "ingredient": "minced_meat",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 450,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato_paste",
+          "amount": 35,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اخلط اللحمة المفرومة بنص البصل المبشور والبقدونس ونص الملح والفلفل الأسود وشكّل كور صغيرة.",
+          "شوّح الكور في الزيت، ثم ضيف باقي البصل والثوم والطماطم وصلصة الطماطم وقليل ميه. غطّيها لحد الكفتة توصل 71°C داخليًا.",
+          "اطبخ الأرز بباقي الميه والملح وقدّمه مع الكفتة والصلصة."
+        ],
+        "en": [
+          "Mix minced beef with half the grated onion, parsley, half the salt and black pepper; form small balls.",
+          "Brown in oil, add remaining onion, garlic, tomato, tomato paste and some water. Cover until meatballs reach 71°C internally.",
+          "Cook rice in remaining water and salt; serve with meatballs and sauce."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "macarona_red_meat_sauce",
+      "ar": "مكرونة بالصلصة واللحمة المعصجة",
+      "en": "Egyptian pasta with minced beef and tomato sauce",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 35,
+      "waterMl": 1400,
+      "items": [
+        {
+          "ingredient": "pasta",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "minced_meat",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato_paste",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 130,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق المكرونة في الميه حسب تعليمات العبوة وصفيها.",
+          "شوّح البصل والثوم في الزيت وضيف اللحمة وفتّتها بالمعلقة لحد 71°C داخليًا.",
+          "ضيف الطماطم وصلصة الطماطم والملح والفلفل الأسود وسيب الصوص يتسبك، ثم قلّب مع المكرونة."
+        ],
+        "en": [
+          "Boil pasta in the water according to package directions and drain.",
+          "Cook onion and garlic in oil; add minced beef and break it up until 71°C internally.",
+          "Add tomatoes, tomato paste, salt and black pepper; simmer to thicken and toss with pasta."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "red_lentil_vermicelli_soup",
+      "ar": "شوربة عدس بالشعرية",
+      "en": "Red lentil and vermicelli soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "equipment": [
+        "stove"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 40,
+      "waterMl": 1300,
+      "items": [
+        {
+          "ingredient": "red_lentils",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "vermicelli",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "carrot",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 10,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اغسل العدس واتركه يغلي مع الجزر والبصل والثوم ونص الميه. كمّل بالميه تدريجيًا لحد ما يطرى واهرِسه.",
+          "حمّر الشعرية في الزيت خفيف وضيفها للعدس مع باقي الميه والكمون والملح لحد ما تستوي.",
+          "قدّم الشوربة بالليمون والعيش."
+        ],
+        "en": [
+          "Rinse lentils; boil with carrot, onion, garlic and half the water. Add water gradually until tender and mash.",
+          "Lightly brown vermicelli in oil and add to lentils with remaining water, cumin and salt; cook until soft.",
+          "Serve soup with lemon and bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chicken_pane_pan_rice",
+      "ar": "فراخ بانيه في الطاسة وأرز",
+      "en": "Skillet chicken pane with rice",
+      "meals": [
+        "lunch"
+      ],
+      "equipment": [
+        "stove",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 45,
+      "waterMl": 580,
+      "items": [
+        {
+          "ingredient": "chicken",
+          "amount": 620,
+          "unit": "g"
+        },
+        {
+          "ingredient": "flour",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 1,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "egg",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "rice",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 35,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "lemon",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "paprika",
+          "amount": 3,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "حمّص العيش وفتّته ناعم بعيد عن الفراخ النية. اطبخ الأرز في الميه مع جزء من الملح.",
+          "افرد الفراخ شرائح متساوية وتبّلها بالليمون والملح والفلفل الأسود والبابريكا. غطّيها بالدقيق ثم البيض ثم فتات العيش.",
+          "اطهي الشرائح في طاسة بالزيت على دفعات لحد 74°C داخليًا. تخلّص من أي تغطية لمست الفراخ النية وقدّم مع الرز."
+        ],
+        "en": [
+          "Toast bread and crush to crumbs away from raw chicken. Cook rice in water with part of the salt.",
+          "Cut chicken into even thin slices and season with lemon, salt, black pepper and paprika. Coat with flour, eggs and breadcrumbs.",
+          "Cook in oil in batches until 74°C internally. Discard coating that touched raw chicken; serve with rice."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "baladi_bread_pizza",
+      "ar": "بيتزا عيش بلدي بالخضار",
+      "en": "Baladi bread vegetable pizza",
+      "meals": [
+        "dinner"
+      ],
+      "equipment": [
+        "oven"
+      ],
+      "servings": 2,
+      "cookMinutesEstimate": 20,
+      "waterMl": 0,
+      "items": [
+        {
+          "ingredient": "bread",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato_paste",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cheese",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "ingredient": "pepper",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "ingredient": "olives",
+          "amount": 35,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 8,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 1,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "سخّن الفرن على 200°C وافرد العيش على صينية.",
+          "اخلط الطماطم المفرومة وصلصة الطماطم والفلفل الأسود وافرد الخليط على العيش. وزّع الجبنة والفلفل والبصل والزيتون والزيت.",
+          "اخبز لحد الجبنة ما تسخن والخضار يطرى شوية ووش العيش يقرمش."
+        ],
+        "en": [
+          "Preheat oven to 200°C and lay bread on a baking tray.",
+          "Mix chopped tomato, tomato paste and black pepper; spread on bread. Add cheese, pepper, onion, olives and oil.",
+          "Bake until cheese is hot, vegetables soften slightly and bread edges crisp."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "potato_cheese_baked_patties",
+      "ar": "أقراص بطاطس محشية جبنة",
+      "en": "Baked cheese-filled potato patties",
+      "meals": [
+        "dinner"
+      ],
+      "equipment": [
+        "stove",
+        "oven",
+        "food_thermometer"
+      ],
+      "servings": 3,
+      "cookMinutesEstimate": 45,
+      "waterMl": 900,
+      "items": [
+        {
+          "ingredient": "potato",
+          "amount": 650,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cheese",
+          "amount": 135,
+          "unit": "g"
+        },
+        {
+          "ingredient": "egg",
+          "amount": 2,
+          "unit": "unit"
+        },
+        {
+          "ingredient": "flour",
+          "amount": 45,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 18,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "parsley",
+          "amount": 20,
+          "unit": "g"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cucumber",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "ingredient": "bread",
+          "amount": 3,
+          "unit": "unit"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اسلق البطاطس المقشرة في الميه وصفيها واهرِسها، وسيبها تبرد شوية.",
+          "اخلط البطاطس بالبيض والدقيق والبقدونس والملح والفلفل الأسود. شكّل أقراص محشية بقطع الجبنة وادهَنها بالزيت.",
+          "اخبز عند 200°C مع التقليب مرة لحد الأقراص ما تتحمّر وتوصل 71°C في النص. قدّم مع الخيار والعيش."
+        ],
+        "en": [
+          "Boil peeled potatoes in water, drain, mash and cool slightly.",
+          "Mix potatoes with eggs, flour, parsley, salt and black pepper; shape patties around pieces of cheese and brush with oil.",
+          "Bake at 200°C, turning once, until golden and 71°C at the centre. Serve with cucumber and bread."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "egg",
+        "gluten",
+        "milk",
+        "wheat"
+      ],
+      "unknownAllergenIngredientIds": [
+        "oil"
+      ],
+      "checkActualLabels": true,
+      "crossContactUnknown": true,
+      "containsFava": false,
+      "nutrition": null,
+      "nutritionStatus": "unavailable",
+      "price": null,
+      "priceStatus": "not_provided",
+      "leftoverDays": 0,
+      "leftoverPolicy": "manual_only_confirm_safe_storage",
+      "provenance": "original_kaffini_draft_not_kitchen_validated"
+    },
+    {
+      "id": "chicken_freekeh_tomato_bake",
+      "ar": "طاجن فريك بالفراخ والصلصة",
+      "en": "Oven freekeh casserole with chicken",
+      "meals": [
+        "lunch"
+      ],
+      "equipment": [
+        "stove",
+        "oven",
+        "food_thermometer"
+      ],
+      "servings": 4,
+      "cookMinutesEstimate": 55,
+      "waterMl": 750,
+      "items": [
+        {
+          "ingredient": "freekeh",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "chicken",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "ingredient": "onion",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "ingredient": "tomato_paste",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "ingredient": "garlic",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "ingredient": "oil",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredient": "salt",
+          "amount": 4,
+          "unit": "g"
+        },
+        {
+          "ingredient": "black_pepper",
+          "amount": 2,
+          "unit": "g"
+        },
+        {
+          "ingredient": "cumin",
+          "amount": 2,
+          "unit": "g"
+        }
+      ],
+      "steps": {
+        "ar": [
+          "اغسل الفريك كويس وانقعه 10 دقايق في جزء من الميه، وصفّيه. سخّن الفرن على 190°C.",
+          "شوّح البصل والثوم والزيت، وضيف الفريك والطماطم وصلصة الطماطم والملح والفلفل الأسود والكمون. انقلهم لطاجن مع باقي الميه وحط الفراخ عليه.",
+          "غطّ الطاجن واخبزه لحد الفريك ما يطرى والفراخ توصل 74°C داخليًا، واكشفه آخر دقايق للتحمير."
+        ],
+        "en": [
+          "Rinse freekeh thoroughly, soak in part of the water for 10 minutes and drain. Preheat oven to 190°C.",
+          "Cook onion and garlic in oil; stir in freekeh, tomato, tomato paste, salt, black pepper and cumin. Transfer to a casserole with remaining water and lay chicken on top.",
+          "Cover and bake until freekeh is tender and chicken reaches 74°C internally; uncover for the last few minutes to brown."
+        ]
+      },
+      "recipeRole": "main",
+      "knownAllergens": [
+        "gluten",
+        "wheat"
+      ],
       "unknownAllergenIngredientIds": [
         "oil"
       ],

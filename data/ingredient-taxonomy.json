@@ -1,10 +1,10 @@
 {
   "schemaVersion": "kaffini-ingredient-taxonomy-0.1",
   "generatedFrom": {
-    "commit": "b8e30d4",
-    "catalogRecipes": 158,
+    "commit": "95038a5",
+    "catalogRecipes": 176,
     "catalogIngredients": 82,
-    "catalogIngredientSlots": 1251,
+    "catalogIngredientSlots": 1408,
     "extractedRows": 291,
     "extractedRawLabels": 48,
     "extractedCanonicalIngredients": 45,
@@ -406,7 +406,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 8,
+        "recipeCount": 9,
         "extractedRows": 10,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -468,7 +468,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 76,
+        "recipeCount": 86,
         "extractedRows": 9,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -527,7 +527,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 82,
+        "recipeCount": 92,
         "extractedRows": 10,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -591,7 +591,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 128,
+        "recipeCount": 144,
         "extractedRows": 24,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -651,7 +651,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 28,
+        "recipeCount": 31,
         "extractedRows": 12,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -708,7 +708,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 45,
+        "recipeCount": 51,
         "extractedRows": 21,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -827,7 +827,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 108,
+        "recipeCount": 119,
         "extractedRows": 9,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -884,7 +884,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 20,
+        "recipeCount": 22,
         "extractedRows": 11,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -951,7 +951,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 7,
+        "recipeCount": 11,
         "extractedRows": 21,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1009,7 +1009,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 5,
+        "recipeCount": 6,
         "extractedRows": 1,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1069,7 +1069,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 12,
+        "recipeCount": 13,
         "extractedRows": 19,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1179,7 +1179,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 20,
+        "recipeCount": 21,
         "extractedRows": 2,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1236,7 +1236,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 59,
+        "recipeCount": 66,
         "extractedRows": 2,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1292,7 +1292,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 153,
+        "recipeCount": 168,
         "extractedRows": 8,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1348,7 +1348,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 38,
+        "recipeCount": 44,
         "extractedRows": 3,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1404,7 +1404,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 45,
+        "recipeCount": 52,
         "extractedRows": 3,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1459,7 +1459,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 18,
+        "recipeCount": 21,
         "extractedRows": 2,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1518,7 +1518,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 17,
+        "recipeCount": 20,
         "extractedRows": 2,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1574,7 +1574,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 7,
+        "recipeCount": 9,
         "extractedRows": 2,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1860,7 +1860,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 12,
+        "recipeCount": 16,
         "extractedRows": 12,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1917,7 +1917,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 7,
+        "recipeCount": 8,
         "extractedRows": 2,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -1977,7 +1977,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 11,
+        "recipeCount": 12,
         "extractedRows": 15,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -2037,7 +2037,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 9,
+        "recipeCount": 12,
         "extractedRows": 15,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -2093,7 +2093,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 8,
+        "recipeCount": 10,
         "extractedRows": 1,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -2147,7 +2147,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 24,
+        "recipeCount": 28,
         "extractedRows": 1,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -2204,7 +2204,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
+        "recipeCount": 4,
         "extractedRows": 13,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -2380,7 +2380,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 11,
+        "recipeCount": 13,
         "extractedRows": 11,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -4451,7 +4451,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 7,
+        "recipeCount": 8,
         "extractedRows": 1,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -4501,7 +4501,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 6,
+        "recipeCount": 8,
         "extractedRows": 0,
         "priceStatus": "missing",
         "rawExtractedLabels": []
@@ -4745,7 +4745,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
+        "recipeCount": 4,
         "extractedRows": 0,
         "priceStatus": "missing",
         "rawExtractedLabels": []
@@ -4795,7 +4795,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
+        "recipeCount": 4,
         "extractedRows": 0,
         "priceStatus": "missing",
         "rawExtractedLabels": []
@@ -4991,7 +4991,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
+        "recipeCount": 4,
         "extractedRows": 0,
         "priceStatus": "missing",
         "rawExtractedLabels": []
@@ -5959,7 +5959,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
+        "recipeCount": 4,
         "extractedRows": 0,
         "priceStatus": "missing",
         "rawExtractedLabels": []
@@ -6973,7 +6973,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 4,
+        "recipeCount": 5,
         "extractedRows": 2,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -7025,7 +7025,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
+        "recipeCount": 9,
         "extractedRows": 2,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -7463,7 +7463,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 3,
+        "recipeCount": 4,
         "extractedRows": 0,
         "priceStatus": "missing",
         "rawExtractedLabels": []
@@ -7513,7 +7513,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 16,
+        "recipeCount": 27,
         "extractedRows": 1,
         "priceStatus": "extracted_label_present",
         "rawExtractedLabels": [
@@ -7565,7 +7565,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 20,
+        "recipeCount": 22,
         "extractedRows": 0,
         "priceStatus": "missing",
         "rawExtractedLabels": []
@@ -7765,7 +7765,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 8,
+        "recipeCount": 9,
         "extractedRows": 0,
         "priceStatus": "missing",
         "rawExtractedLabels": []
@@ -9359,7 +9359,7 @@
         ]
       },
       "usage": {
-        "recipeCount": 4,
+        "recipeCount": 5,
         "extractedRows": 0,
         "priceStatus": "missing",
         "rawExtractedLabels": []
@@ -9590,7 +9590,7 @@
     "catalogMissingByRecipeUse": [
       {
         "id": "paprika",
-        "recipeCount": 20
+        "recipeCount": 22
       },
       {
         "id": "spring_onion",
@@ -9602,6 +9602,10 @@
       },
       {
         "id": "cinnamon",
+        "recipeCount": 9
+      },
+      {
+        "id": "dill",
         "recipeCount": 8
       },
       {
@@ -9614,10 +9618,6 @@
       },
       {
         "id": "bulgur",
-        "recipeCount": 6
-      },
-      {
-        "id": "dill",
         "recipeCount": 6
       },
       {
@@ -9653,11 +9653,23 @@
         "recipeCount": 5
       },
       {
+        "id": "raisins",
+        "recipeCount": 5
+      },
+      {
         "id": "banana",
         "recipeCount": 4
       },
       {
+        "id": "couscous",
+        "recipeCount": 4
+      },
+      {
         "id": "dates",
+        "recipeCount": 4
+      },
+      {
+        "id": "freekeh",
         "recipeCount": 4
       },
       {
@@ -9673,11 +9685,11 @@
         "recipeCount": 4
       },
       {
-        "id": "orange",
+        "id": "olives",
         "recipeCount": 4
       },
       {
-        "id": "raisins",
+        "id": "orange",
         "recipeCount": 4
       },
       {
@@ -9685,7 +9697,15 @@
         "recipeCount": 4
       },
       {
+        "id": "tilapia",
+        "recipeCount": 4
+      },
+      {
         "id": "turmeric",
+        "recipeCount": 4
+      },
+      {
+        "id": "vermicelli",
         "recipeCount": 4
       },
       {
@@ -9697,19 +9717,7 @@
         "recipeCount": 3
       },
       {
-        "id": "couscous",
-        "recipeCount": 3
-      },
-      {
         "id": "curry_powder",
-        "recipeCount": 3
-      },
-      {
-        "id": "freekeh",
-        "recipeCount": 3
-      },
-      {
-        "id": "olives",
         "recipeCount": 3
       },
       {
@@ -9725,15 +9733,7 @@
         "recipeCount": 3
       },
       {
-        "id": "tilapia",
-        "recipeCount": 3
-      },
-      {
         "id": "turnip",
-        "recipeCount": 3
-      },
-      {
-        "id": "vermicelli",
         "recipeCount": 3
       },
       {
@@ -9745,8 +9745,8 @@
       "tea"
     ],
     "coverage": {
-      "ingredientSlotsCovered": 1058,
-      "ingredientSlotsTotal": 1251,
+      "ingredientSlotsCovered": 1204,
+      "ingredientSlotsTotal": 1408,
       "fullyCoveredRecipeIds": [
         "fava_lemon_plate",
         "fava_tahini",
@@ -9810,7 +9810,16 @@
         "eggplant_minced_rice",
         "chickpea_spinach_tomato_bread",
         "oven_cauliflower_tahini_lemon",
-        "oven_eggplant_chickpea_tomato"
+        "oven_eggplant_chickpea_tomato",
+        "baladi_potato_tahini_sandwich",
+        "eggplant_tahini_baladi_sandwich",
+        "fava_cumin_stuffed_bread",
+        "skillet_cheese_flatbread",
+        "egg_cheese_baladi_toast",
+        "chicken_fatta_vinegar_rice",
+        "dawood_basha_rice",
+        "macarona_red_meat_sauce",
+        "potato_cheese_baked_patties"
       ]
     },
     "extractedMatchAudit": [
@@ -9974,9 +9983,9 @@
     "targetProducts": 1000,
     "taxonomyCanonicalIngredients": 178,
     "expansionCandidates": 95,
-    "currentAvgIngredientSlotsPerRecipe": 7.918,
-    "projectedSlotsAt500RecipesSameAverage": 3959.0,
-    "projectionNote": "Arithmetic projection from the current 158-recipe average only; not a recipe claim.",
+    "currentAvgIngredientSlotsPerRecipe": 8,
+    "projectedSlotsAt500RecipesSameAverage": 4000,
+    "projectionNote": "Arithmetic projection from the current 176-recipe average only; not a recipe claim.",
     "productsPerCanonicalNeededAtCurrentMapped35": 22.22,
     "productsPerCanonicalNeededAtTaxonomySize": 5.62,
     "productGrowthAxes": [

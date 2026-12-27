@@ -1,13 +1,14 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
 android {
     namespace = "eg.kaffini.lab"
-    compileSdk = 35
+    compileSdk = 36
+    buildToolsVersion = "35.0.0"
     defaultConfig { applicationId = "eg.kaffini.lab"; minSdk = 23; targetSdk = 35; versionCode = 1; versionName = "0.1-lab" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/demoAssets"))
 }
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 val generateDemoAssets by tasks.registering(Exec::class) {
     val base = rootProject.projectDir.parentFile
     val out = layout.buildDirectory.dir("generated/demoAssets")

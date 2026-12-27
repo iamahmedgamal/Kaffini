@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -20,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -63,7 +65,7 @@ class MainActivity:ComponentActivity(){
             Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()){
                 Row(Modifier.fillMaxWidth().heightIn(min=60.dp).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
                     if(route=="recipe")TextButton(onClick={route=recipeFrom},modifier=Modifier.heightIn(min=48.dp)){Text(t(ar,"رجوع","Back"))}
-                    else Text(t(ar,"كفّيني","Kaffini"),fontSize=26.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+                    else Row(verticalAlignment=Alignment.CenterVertically){Image(painterResource(if(dark)R.drawable.kaffini_mark_dark else R.drawable.kaffini_mark_light),contentDescription=null,modifier=Modifier.size(34.dp));Spacer(Modifier.width(7.dp));Text(t(ar,"كفّيني","Kaffini"),fontSize=24.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)}
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick={ar=!ar},modifier=Modifier.heightIn(min=48.dp)){Text(if(ar)"EN" else "ع")}
                     TextButton(onClick={dark=!dark},modifier=Modifier.heightIn(min=48.dp)){Text(if(dark)t(ar,"فاتح","Light")else t(ar,"داكن","Dark"))}

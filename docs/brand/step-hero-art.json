@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "kaffini-step-art-1",
+  "source": "docs/brand/step-hero-art-source.png",
+  "sourceSha256": "2b9371ec287d72a14d00364becd0d946ae18e190da51267fbb820a94c24df187",
+  "generated": true,
+  "note": "User-authorized original generated 3D decorative step imagery. Generic, no actual products/models/receipt/market prices or brand affiliation. Does not alter appliance selection, ingredients or exact recipe photographs.",
+  "assets": [
+    {
+      "id": "budget",
+      "file": "./illustrations/budget.webp",
+      "sourceType": "project_generated_generic_illustration",
+      "sourceCrop": [
+        72,
+        46,
+        637,
+        688
+      ],
+      "dimensions": [
+        384,
+        384
+      ],
+      "bytes": 26832,
+      "sha256": "2204f38cbe91516b8ef1ebd024a1bcb92b4fed4ed85fc676c1ad12577254c9de",
+      "altAr": "",
+      "altEn": ""
+    },
+    {
+      "id": "kitchen",
+      "file": "./illustrations/kitchen.webp",
+      "sourceType": "project_generated_generic_illustration",
+      "sourceCrop": [
+        724,
+        52,
+        1452,
+        690
+      ],
+      "dimensions": [
+        384,
+        384
+      ],
+      "bytes": 31594,
+      "sha256": "605648494f159f7054e6fadda50eb992c28456ec358447ea432593924863b1b9",
+      "altAr": "",
+      "altEn": ""
+    },
+    {
+      "id": "pantry",
+      "file": "./illustrations/pantry.webp",
+      "sourceType": "project_generated_generic_illustration",
+      "sourceCrop": [
+        1518,
+        58,
+        2148,
+        676
+      ],
+      "dimensions": [
+        384,
+        384
+      ],
+      "bytes": 48354,
+      "sha256": "608f28d8c7d67993f289296de23e0f5f3f1a4dbb1921cd0310be1865c2e70317",
+      "altAr": "",
+      "altEn": ""
+    }
+  ]
+}

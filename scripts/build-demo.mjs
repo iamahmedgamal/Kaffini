@@ -202,6 +202,10 @@ async function main() {
     photoBytes+=bytes.length;photoData.set(item.file,'data:image/webp;base64,'+bytes.toString('base64'));
   }
   if(photoData.size!==41||photoBytes>450000)throw new Error('photo asset coverage or size budget exceeded');
+  const stepArt=JSON.parse(await read('docs/brand/step-hero-art.json'));const stepArtData=new Map();let stepArtBytes=0;
+  if(stepArt.source!=='docs/brand/step-hero-art-source.png'||!stepArt.generated||createHash('sha256').update(await fs.readFile(path.join(root,stepArt.source))).digest('hex')!==stepArt.sourceSha256)throw new Error('step artwork source mismatch');
+  for(const a of stepArt.assets){if(!/^\.\/illustrations\/(budget|kitchen|pantry)\.webp$/.test(a.file)||stepArtData.has(a.file)||a.sourceType!=='project_generated_generic_illustration')throw new Error('invalid step artwork');const bytes=await fs.readFile(path.join(root,'web',a.file.slice(2)));if(bytes.length!==a.bytes||bytes.subarray(8,12).toString()!=='WEBP'||createHash('sha256').update(bytes).digest('hex')!==a.sha256)throw new Error('step artwork hash mismatch');stepArtBytes+=bytes.length;stepArtData.set(a.file,'data:image/webp;base64,'+bytes.toString('base64'))}if(stepArtData.size!==3||stepArtBytes>120000)throw new Error('step-art coverage or size budget exceeded');
+
   const parts = await Promise.all(modules.map(async rel => {
     const source = await read(rel);
     const {imports, spans} = parseImports(source, rel);
@@ -336,7 +340,7 @@ async function main() {
   if (new Set(precache).size !== precache.length)
     throw new Error('web/sw.js PRECACHE contains duplicate entries');
   for (const entry of precache) {
-    if (!/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png|photos\/[a-z0-9-]+\.webp)|\.\.\/src\/[a-z-]+\.mjs)$/
+    if (!/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png|photos\/[a-z0-9-]+\.webp|illustrations\/(?:budget|kitchen|pantry)\.webp)|\.\.\/src\/[a-z-]+\.mjs)$/
         .test(entry))
       throw new Error(`web/sw.js PRECACHE entry is not a shell file: ${entry} `
         + '(no query/fragment, no data/export files, not the worker itself)');
@@ -346,7 +350,7 @@ async function main() {
   }
   const precacheRequired = ['./index.html', './style.css', './app.mjs',
     './manifest.webmanifest', './brand/mark-inverse-192.png',
-    ...expectedIcons.map(i=>i.src), ...photoData.keys(),
+    ...expectedIcons.map(i=>i.src), ...photoData.keys(), ...stepArtData.keys(),
     ...modules.map(mod => mod.startsWith('src/') ? '../' + mod : './app.mjs')];
   const precacheMissing = [...new Set(precacheRequired)]
     .filter(entry => !precache.includes(entry));
@@ -392,7 +396,8 @@ async function main() {
   // No resource-loading reference may survive inlining. Bare https URLs
   // inside catalog citation strings are text, not loads, and stay allowed;
   // src=/data=/action= attributes and external link hrefs are loads.
-  const loadScan=standalone.replace(inlineMarkTag,'');
+  const inlineArtTags=[];for(const [file,data] of stepArtData){const tag='<img src="'+file+'" alt="" aria-hidden="true" width="384" height="384">';assertOnce(standalone,tag,'approved step art');const embedded=tag.replace(file,data);standalone=standalone.replace(tag,embedded);inlineArtTags.push(embedded)}
+  const loadScan=inlineArtTags.reduce((text,tag)=>text.replace(tag,''),standalone.replace(inlineMarkTag,''));
   if (/\bsrc\s*=\s*['"]?(?:https?:)?\/\//i.test(loadScan)
     || /<(?:img|iframe|source|video|audio|embed|track|object|form|base|input)\b[^>]*(?:\bsrc|\bdata|\baction|\bhref)\s*=/i.test(loadScan)
     || /<link\b[^>]*\bhref\s*=/i.test(loadScan)

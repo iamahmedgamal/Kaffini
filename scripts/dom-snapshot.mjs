@@ -192,7 +192,7 @@ const hashedSources = [
   'web/index.html', 'web/app.mjs', 'web/style.css',
   'web/manifest.webmanifest', 'web/sw.js',
   'web/brand/mark-inverse-192.png','web/brand/launcher-192.png','web/brand/launcher-512.png','web/brand/launcher-maskable-512.png',
-  'src/photo-assets.mjs', 'web/photos/manifest.json',
+  'src/photo-assets.mjs', 'web/photos/manifest.json', 'docs/brand/step-hero-art.json', 'docs/brand/step-hero-art-source.png', 'web/illustrations/budget.webp', 'web/illustrations/kitchen.webp', 'web/illustrations/pantry.webp',
   'web/photos/meal-koshari.webp',
   'web/photos/meal-macarona-bechamel.webp',
   'web/photos/meal-molokhia.webp',
@@ -370,7 +370,7 @@ const precache = precacheBlock === null ? []
 const precacheMissing = precache
   .filter(entry => !existsSync(path.normalize(path.join(root, 'web', entry))));
 const precacheShapeBad = precache.filter(entry =>
-  !/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png|photos\/[a-z0-9-]+\.webp)|\.\.\/src\/[a-z-]+\.mjs)$/
+  !/^(\.\/(index\.html|style\.css|app\.mjs|manifest\.webmanifest|brand\/(?:mark-inverse-192|launcher-192|launcher-512|launcher-maskable-512)\.png|photos\/[a-z0-9-]+\.webp|illustrations\/(?:budget|kitchen|pantry)\.webp)|\.\.\/src\/[a-z-]+\.mjs)$/
     .test(entry));
 const appImports = [...app.matchAll(/from\s+(['"])(\.\.\/src\/[^'"]+)\1/g)]
   .map(m => m[2]);

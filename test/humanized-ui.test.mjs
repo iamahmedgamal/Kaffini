@@ -87,8 +87,9 @@ test('settings merged to one edit; pantry tab only on actual deduction', () => {
   assert.equal((app.match(/phrase\('عدّل الخطة','Edit plan'\)/g) || []).length >= 1, true);
   const settings = app.slice(app.indexOf('const settings=panel('),
                              app.indexOf('if(hard&&best)'));
-  assert.equal((settings.match(/action\(/g) || []).length, 1,
-    'one edit action in settings');
+  assert.equal((settings.match(/action\(/g) || []).length, 2, 'one edit action and one local return');
+  assert.equal((settings.match(/Edit plan/g) || []).length, 1);
+  assert.equal((settings.match(/Back to plan/g) || []).length, 1);
   assert.match(app, /best\?\.pantryUsed\?\.length\?\{pantry:/);
 });
 

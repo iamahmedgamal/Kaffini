@@ -11,13 +11,13 @@ const ALL_EQUIPMENT=['stove','oven','fridge','food_thermometer'];
 // Round 8 counts, for the coordinator's wiring (web/docs strings are not
 // edited in this lane): 36 -> 40 recipes, 35 -> 39 mains, light stays 1,
 // ingredients stay 33 (existing ingredients only, no new allergen source).
-test('round8+expansion: 158 draft recipes (150 mains + 8 light) over 82 ingredients; mirror exact',()=>{
+test('round8+expansion: 176 draft recipes (167 mains + 9 light) over 82 ingredients; mirror exact',()=>{
  const source=JSON.parse(fs.readFileSync(new URL('../data/recipes.json',import.meta.url)));
  assert.deepEqual(CATALOG,source);
  assert.equal(CATALOG.ingredients.length,82);
- assert.equal(CATALOG.recipes.length,158);
- assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='main').length,150);
- assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='light').length,8);
+ assert.equal(CATALOG.recipes.length,176);
+ assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='main').length,167);
+ assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='light').length,9);
  assert.equal(validateCatalog(CATALOG),true);
  const ingredientIds=new Set(CATALOG.ingredients.map(i=>i.id));
  for(const id of NEW){
@@ -41,15 +41,15 @@ test('round8+expansion: 158 draft recipes (150 mains + 8 light) over 82 ingredie
 
 test('round8: new drafts close coverage gaps, not duplicates of existing plates',()=>{
  const mealCount=meal=>CATALOG.recipes.filter(r=>r.meals.includes(meal)).length;
- assert.equal(mealCount('breakfast'),51);
- assert.equal(mealCount('lunch'),107);
- assert.equal(mealCount('dinner'),158);
+ assert.equal(mealCount('breakfast'),57);
+ assert.equal(mealCount('lunch'),117);
+ assert.equal(mealCount('dinner'),169);
  // Equipment vocabulary is fully exercised across the expanded catalog.
  const equipCount=x=>CATALOG.recipes.filter(r=>r.equipment.includes(x)).length;
- assert.equal(equipCount('stove'),125);
- assert.equal(equipCount('oven'),17);
+ assert.equal(equipCount('stove'),142);
+ assert.equal(equipCount('oven'),20);
  assert.equal(equipCount('fridge'),3);
- assert.equal(equipCount('food_thermometer'),26);
+ assert.equal(equipCount('food_thermometer'),35);
  assert.equal(CATALOG.recipes.filter(r=>r.equipment.length===0).length,14);
  assert.deepEqual(byId('chickpea_yogurt_cucumber_bread').equipment,['fridge']);
  assert.deepEqual(byId('oven_zucchini_eggplant_peppers').equipment,['oven']);
@@ -57,13 +57,13 @@ test('round8: new drafts close coverage gaps, not duplicates of existing plates'
  const uses=new Map(CATALOG.ingredients.map(i=>[i.id,0]));
  for(const r of CATALOG.recipes)for(const item of r.items)uses.set(item.ingredient,uses.get(item.ingredient)+1);
  for(const [id,count] of uses)assert.ok(count>=2,`${id} used ${count} times`);
- assert.equal(uses.get('milk'),11);assert.equal(uses.get('sugar'),3);
- assert.equal(uses.get('tahini'),8);assert.equal(uses.get('lentils'),7);
- assert.equal(uses.get('zucchini'),5);assert.equal(uses.get('yogurt'),7);
+ assert.equal(uses.get('milk'),12);assert.equal(uses.get('sugar'),4);
+ assert.equal(uses.get('tahini'),10);assert.equal(uses.get('lentils'),7);
+ assert.equal(uses.get('zucchini'),5);assert.equal(uses.get('yogurt'),8);
  const sugarRecipes=CATALOG.recipes.filter(r=>r.items.some(i=>i.ingredient==='sugar'));
- assert.deepEqual(sugarRecipes.map(r=>r.id),['milk_rice_pudding','sweet_potato_milk_bake','peanut_pasta_cucumber_carrot']);
+ assert.deepEqual(sugarRecipes.map(r=>r.id),['milk_rice_pudding','sweet_potato_milk_bake','peanut_pasta_cucumber_carrot','sweet_couscous_milk_raisins']);
  // Three of the round-8 four need no unknown-allergen oil; only the oven tray does.
- assert.equal(CATALOG.recipes.filter(r=>r.unknownAllergenIngredientIds.length===0).length,30);
+ assert.equal(CATALOG.recipes.filter(r=>r.unknownAllergenIngredientIds.length===0).length,32);
  assert.deepEqual(byId('pasta_milk_cheese_sauce').unknownAllergenIngredientIds,[]);
  assert.deepEqual(byId('chickpea_yogurt_cucumber_bread').unknownAllergenIngredientIds,[]);
  assert.deepEqual(byId('brown_lentil_tahini_rice').unknownAllergenIngredientIds,[]);
@@ -81,7 +81,7 @@ test('round8: eligibility follows the new equipment/allergen shape exactly',()=>
  for(const id of NEW)assert.equal(plain.find(c=>c.recipe.id===id).eligible,true,id);
  // Every main is eligible with a full kitchen and no allergies; this is
  // the count the catalog browser script's enabled-input assertion uses.
- assert.equal(plain.filter(c=>c.eligible).length,150);
+ assert.equal(plain.filter(c=>c.eligible).length,167);
  // The fridge draft is the only recipe a fridge-less kitchen loses among
  // the new four, and it stays eligible with no heat source at all.
  const noFridge=catalogCandidates(CATALOG,

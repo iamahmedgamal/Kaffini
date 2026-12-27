@@ -10,7 +10,7 @@ import {validateCatalog,catalogCandidates,RECIPE_PROVENANCE} from '../src/catalo
 // nutrition claim rides along, and every safety instruction the adapter
 // requires (chicken 74°C, minced beef 71°C, oven temperature) plus the
 // tilapia 63°C check is present in both languages.
-const NEW = CATALOG.recipes.slice(60);
+const NEW = CATALOG.recipes.slice(60,158); // Historical 98; new household drafts have dedicated full-catalog tests.
 const NEW_INGREDIENTS = CATALOG.ingredients.slice(46);
 const ALL_EQUIPMENT = ['stove','oven','fridge','food_thermometer'];
 

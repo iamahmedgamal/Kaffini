@@ -77,7 +77,7 @@ test('shopping: total once, share/print visible, rest in menu, one-line prices',
   assert.equal((app.match(/receipt-total/g) || []).length, 1);
   assert.match(app, /shopActions\.append\(action\(phrase\('اطبع الخطة وقائمة التسوق','Print plan & shopping list'\)/);
   assert.match(app, /shopMenu\.append\(listCsvBtn\)/);
-  assert.match(app, /sellerSourceLine\(phrase\('أرخص سعر: ','Cheapest: '\),best/);
+  assert.match(app, /sellerSourceLine\('',o,o.packPiasters,asOf\)/);
   assert.doesNotMatch(app, /price-badge|علامة الاختيار لتنظيم القائمة/);
   assert.match(app, /compare-line muted/);
   assert.match(app, /how-calculated/);

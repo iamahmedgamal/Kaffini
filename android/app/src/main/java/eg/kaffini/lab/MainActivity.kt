@@ -50,7 +50,7 @@ private val Dark=darkColorScheme(primary=Color(0xFFAFC6A0),onPrimary=Color(0xFF1
 private fun t(ar:Boolean,a:String,e:String)=if(ar)a else e
 private fun unit(ar:Boolean,u:String)=when(u){"g"->t(ar,"جم","g");"ml"->t(ar,"مل","ml");else->t(ar,"قطعة","item(s)")}
 private fun meal(ar:Boolean,m:String)=when(m){"breakfast"->t(ar,"فطار","Breakfast");"lunch"->t(ar,"غدا","Lunch");else->t(ar,"عشا","Dinner")}
-private fun date(ar:Boolean,iso:String):String=when(iso){"2026-12-26"->t(ar,"السبت 26 ديسمبر","Sat 26 December");"2026-12-27"->t(ar,"الأحد 27 ديسمبر","Sun 27 December");else->iso}
+private fun date(ar:Boolean,iso:String):String=PlannerDateLabels.format(ar,iso)
 private fun money(ar:Boolean,p:Long?)=if(p==null)"—" else Rules.money(p)+" "+t(ar,"ج.م","EGP")
 private fun allergy(ar:Boolean,k:String)=if(!ar)k else when(k){"milk"->"لبن";"egg"->"بيض";"wheat"->"قمح";"gluten"->"جلوتين";"sesame"->"سمسم";"fish"->"سمك";"fava"->"فول";"peanut"->"فول سوداني";"soy"->"صويا";"tree_nut"->"مكسرات";"shellfish"->"محار وقشريات";"mustard"->"خردل";"celery"->"كرفس";"sulfites"->"كبريتيت";"lupin"->"ترمس";else->k}
 
@@ -132,7 +132,7 @@ class MainActivity:ComponentActivity(){
         }
     }
 }
-@Composable private fun Banner(text:String){Text(text,modifier=Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal=16.dp,vertical=9.dp),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,fontWeight=FontWeight.Medium)}
+@Composable private fun Banner(text:String){Text(text,modifier=Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal=16.dp,vertical=9.dp),fontSize=14.sp,lineHeight=20.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,fontWeight=FontWeight.Medium)}
 @Composable private fun Title(text:String){Text(text,fontSize=25.sp,lineHeight=33.sp,fontWeight=FontWeight.Bold)}
 @Composable private fun Heading(text:String){Text(text,fontSize=20.sp,lineHeight=28.sp,fontWeight=FontWeight.SemiBold)}
 @Composable private fun Line(title:String,detail:String,secondary:String?=null,onClick:(()->Unit)?=null){
@@ -155,7 +155,7 @@ class MainActivity:ComponentActivity(){
             val active=route==id
             Column(Modifier.weight(1f).heightIn(min=58.dp).selectable(selected=active,role=Role.Tab,onClick={nav(id)}).padding(2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
                 Box(Modifier.width(22.dp).height(3.dp).background(if(active)MaterialTheme.colorScheme.primary else Color.Transparent))
-                Spacer(Modifier.height(5.dp));Text(label,fontSize=12.sp,lineHeight=16.sp,fontWeight=if(active)FontWeight.Bold else FontWeight.Normal,color=if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(5.dp));Text(label,fontSize=13.sp,lineHeight=18.sp,fontWeight=if(active)FontWeight.Bold else FontWeight.Normal,color=if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

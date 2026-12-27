@@ -20,9 +20,9 @@ const end = app.indexOf('// price-ui:end');
 assert.ok(start >= 0 && end > start, 'price-ui block markers exist');
 const api = new Function(app.slice(start, end) +
   ';return {EXTRACTED_PRICE_ROWS,extractedRows,extractedFreshness,' +
-  'parseExtractedPack,extractedLineOptions,extractedPriceBasket}')();
+  'extractedLineReferences}')();
 const {EXTRACTED_PRICE_ROWS, extractedRows, extractedFreshness,
-  parseExtractedPack, extractedLineOptions, extractedPriceBasket} = api;
+  extractedLineReferences} = api;
 
 const BASKET_KEYS = ['fava beans', 'fava_beans', 'bread', 'tomato', 'oil',
   'cooking_oil', 'eggs', 'rice', 'lentils', 'onion', 'potato', 'cheese'];
@@ -31,7 +31,7 @@ test('embedded rows are verbatim extracted rows, none invented or dropped', () =
   const source = doc.prices.filter(r => BASKET_KEYS.includes(r.ingredient));
   assert.equal(EXTRACTED_PRICE_ROWS.length, source.length);
   const key = r => JSON.stringify([r.ingredient, r.seller, r.priceEgp,
-    r.pack, r.observedAt, r.validTo ?? null, r.productName]);
+    r.pack, r.observedAt, r.validTo ?? null, r.productName, r.validFrom ?? null]);
   assert.deepEqual(extractedRows.map(key).sort(), source.map(key).sort());
   // Every embedded row still has a source URL in the data file. The
   // only external origin the UI may name is Kaffini's own price API;
@@ -54,98 +54,51 @@ test('UI freshness agrees with src/price-extract.mjs on every row', () => {
     'unknown', 'future-observed rows are excluded, not shown');
 });
 
-test('pack parsing handles Arabic and English units, rejects the rest', () => {
-  assert.deepEqual(parseExtractedPack('1 kg'), {amount: 1000, unit: 'g'});
-  assert.deepEqual(parseExtractedPack('500 جم'), {amount: 500, unit: 'g'});
-  assert.deepEqual(parseExtractedPack('1 كيلو'), {amount: 1000, unit: 'g'});
-  assert.deepEqual(parseExtractedPack('700 مل'), {amount: 700, unit: 'ml'});
-  assert.deepEqual(parseExtractedPack('2.2 لتر'), {amount: 2200, unit: 'ml'});
-  assert.deepEqual(parseExtractedPack('30 pieces'), {amount: 30, unit: 'unit'});
-  assert.deepEqual(parseExtractedPack('500g dry'), {amount: 500, unit: 'g'});
-  assert.equal(parseExtractedPack('bag, count not shown'), null);
-  assert.equal(parseExtractedPack('bag of 4 pieces'), null);
-  assert.equal(parseExtractedPack(''), null);
-});
-
-test('default basket: cheapest extracted per item, split vs single seller', () => {
+test('seller records carry original pack price only, never simulated coverage', () => {
   const r = solveMealBudget(demoInput());
   const lines = r.best.carts.flatMap(c => c.lines);
-  const b = extractedPriceBasket(lines, r.asOf);
-  assert.equal(b.covered, lines.length);
-  // Hand-checked from data/extracted-prices.json at 2026-12-26:
-  // bread 4x2.25 Spinneys, fava 2x23.99, onion 17, potato 3x16.25,
-  // tomato 2x14.25 (Carrefour Egypt unless named).
-  assert.equal(b.splitPiasters, 15123);
-  assert.deepEqual(b.single,
-    {seller: 'Carrefour Egypt', covered: 5, totalPiasters: 16023});
-  assert.ok(b.splitPiasters < b.single.totalPiasters);
-  for (const x of b.perLine) {
-    assert.ok(x.options.length >= 2, x.line.ingredient + ' alternatives');
-    const costs = x.options.map(o => o.coverPiasters);
-    assert.deepEqual(costs, [...costs].sort((a, c) => a - c),
-      'alternatives sorted cheapest first');
-    for (const o of x.options) {
-      assert.ok(o.seller && o.observedAt <= r.asOf, 'seller + source date');
-      assert.equal(o.coverPiasters,
-        Math.round(o.packs * o.priceEgp * 100));
+  for (const line of lines) {
+    const refs = extractedLineReferences(line, r.asOf);
+    for (const ref of refs) {
+      assert.equal(ref.packPiasters, Math.round(ref.priceEgp*100));
+      assert.ok(ref.productName && ref.pack && ref.seller && ref.observedAt);
+      assert.equal(Object.hasOwn(ref,'coverPiasters'),false);
+      assert.equal(Object.hasOwn(ref,'packs'),false);
     }
   }
+  const fava=extractedLineReferences({ingredient:'fava',need:2400,unit:'g'},'2026-12-27');
+  assert.ok(fava.some(x=>x.pack==='500g dry'));
+  const bread=extractedLineReferences({ingredient:'bread',need:14,unit:'unit'},'2026-12-27');
+  assert.ok(bread.some(x=>x.pack==='1 piece small'));
+  // Both remain navigation-related references; no cost or quantity conversion.
+  assert.ok([...fava,...bread].every(x=>!('coverPiasters' in x)));
+  assert.deepEqual(extractedLineReferences({ingredient:'spice_mix'},'2026-12-27'),[]);
 });
-
-test('unit mismatch and aliases: bread pieces only, eggs/oil/fava mapped', () => {
-  const bread = extractedLineOptions(
-    {ingredient: 'bread', need: 4, unit: 'unit'}, '2026-12-26');
-  assert.ok(bread.options.every(o => /piece|pcs/i.test(o.pack)),
-    'toast-by-weight packs never price a baladi-bread line');
-  for (const [ingredient, need, unit] of
-    [['egg', 6, 'unit'], ['oil', 750, 'ml'], ['fava', 800, 'g'],
-     ['rice', 1000, 'g'], ['cheese', 250, 'g'], ['lentils', 500, 'g']])
-    assert.ok(extractedLineOptions({ingredient, need, unit}, '2026-12-26')
-      .options.length, ingredient + ' has a fresh extracted option');
+test('stale or expired rows remain explicitly old; future and invalid excluded',()=>{
+  const refs=extractedLineReferences({ingredient:'rice'},'2027-06-01');
+  assert.ok(refs.length&&refs.every(x=>x.referenceState==='stale'));
+  assert.equal(extractedFreshness({observedAt:'2026-12-20',validFrom:'2026-12-28'},'2026-12-27'),'unknown');
+  assert.equal(extractedFreshness({observedAt:'2026-12-20',validTo:'2026-12-26'},'2026-12-27'),'stale');
 });
-
-test('stale demotion and fictional fallback stay out of totals', () => {
-  const later = extractedPriceBasket(
-    [{ingredient: 'rice', need: 1000, unit: 'g', costPiasters: 3100}],
-    '2027-06-01');
-  assert.equal(later.splitPiasters, null);
-  assert.equal(later.partialPiasters, 0);
-  assert.equal(later.single, null);
-  assert.ok(later.perLine[0].stale, 'stale row kept for the old-price label');
-  assert.deepEqual(extractedLineOptions(
-    {ingredient: 'spice_mix', need: 50, unit: 'g'}, '2026-12-26'),
-    {options: [], stale: null}, 'no extracted row -> fictional label');
-  const partial = extractedPriceBasket([
-    {ingredient: 'rice', need: 1000, unit: 'g', costPiasters: 3100},
-    {ingredient: 'spice_mix', need: 50, unit: 'g', costPiasters: 1200},
-  ], '2026-12-26');
-  assert.equal(partial.splitPiasters, null, 'partial is never a total');
-  assert.equal(partial.covered, 1);
-  assert.ok(partial.partialPiasters > 0);
-  assert.equal(partial.single, null);
-  assert.equal(partial.bestCoverage, 1);
+test('hero budget status, total and gap share the solver basis only',()=>{
+  const hero=app.slice(app.indexOf("const hero=el('section'"),app.indexOf('const ledgerActions='));
+  assert.match(hero,/money\(shownTrial\)/);
+  assert.match(hero,/money\(r\.budgetPiasters-r\.minimumFeasiblePiasters\)/);
+  assert.doesNotMatch(hero,/sellerHero|extractedPriceBasket|coverPiasters/);
 });
-
 test('shopping view wiring and AR/EN labels are in the shipped UI', () => {
   assert.match(app, /info\.append\(extractedPriceBlock\(l,r\.asOf\)\)/);
   assert.match(app,
     /extractedBasketPanel\(best\.carts\.flatMap\(c=>c\.lines\),r\.asOf,subt\)/);
   for (const label of [
-    'أرخص سعر: ', 'Cheapest: ',
-    'سعر قديم: ', 'Old price: ',
-    'مفيش سعر مستخرج للمكوّن ده.', 'No extracted price for this ingredient.',
-    'بدائل تانية', 'Other options',
-    'الأرخص لكل بند', 'Cheapest per item',
-    'بائع واحد: ', 'Single seller: ',
-    'اتحسبت إزاي؟', 'How is this calculated?'])
+    'أسعار منتجات مرتبطة (مرجع فقط)','Related product prices (reference only)',
+    'سعر قديم','Old price','للعبوة المرصودة','per observed pack',
+    'أسعار استرشادية','Price references','ليه مفيش إجمالي من الأسعار دي؟','Why no seller total?'])
     assert.ok(app.includes(label), 'missing label: ' + label);
-  // Delivery/minimum honesty and not-live wording, both languages.
-  assert.match(app, /من غير توصيل ولا حد أدنى/);
-  assert.match(app, /excludes delivery and order minimums/);
-  assert.match(app, /مش أسعار مباشرة/);
-  assert.match(app, /not live prices/);
-  assert.match(app, /أسعار البائعين وصلت دلوقتي/);
-  assert.match(app, /Seller prices just arrived/);
+  assert.doesNotMatch(app,/sellerHeroPiasters|extractedPriceBasket|coverPiasters/);
+  assert.match(app,/مش داخلين في تكلفة الخطة/);
+  assert.match(app,/excluded from plan cost/);
+  assert.match(app,/not live prices/);
 });
 
 test('price styles use only the olive/cream/tomato identity variables', () => {
@@ -161,4 +114,11 @@ test('price styles use only the olive/cream/tomato identity variables', () => {
   const hexes = [...section.matchAll(/#[0-9A-Fa-f]{6}/g)]
     .map(m => m[0].toUpperCase());
   assert.deepEqual(hexes, [], 'theme variables only, no new colour');
+});
+
+test('reference family aliases never imply pack equivalence or checkout quantity',()=>{
+ const q=extractedLineReferences({ingredient:'fava',need:1,unit:'g'},'2026-12-27');
+ const r=extractedLineReferences({ingredient:'fava',need:999999,unit:'ml'},'2026-12-27');
+ assert.deepEqual(q,r,'reference list independent of recipe quantity');
+ assert.ok(q.length);
 });

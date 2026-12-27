@@ -16,7 +16,7 @@ const end = app.indexOf('// price-ui:end');
 assert.ok(start >= 0 && end > start, 'price-ui block markers exist');
 const api = new Function(app.slice(start, end) +
   ';return {extractedRows:()=>extractedRows,setLiveExtractedRows,' +
-  'extractedLineOptions}')();
+  'extractedLineReferences}')();
 
 const liveRow = {
   ingredient: 'rice', seller: 'Live Seller', priceEgp: 40, pack: '1 kg',
@@ -28,12 +28,12 @@ test('live rows replace the snapshot whole, with source kept', () => {
   const before = api.extractedRows().length;
   assert.ok(before > 1, 'snapshot present before live answer');
   assert.equal(api.setLiveExtractedRows([liveRow]), 1);
-  const opts = api.extractedLineOptions(
+  const opts = api.extractedLineReferences(
     {ingredient: 'rice', need: 1000, unit: 'g'}, '2026-12-26');
-  assert.equal(opts.options.length, 1);
-  assert.equal(opts.options[0].seller, 'Live Seller');
-  assert.equal(opts.options[0].sourceUrl, 'https://seller.example/rice');
-  assert.equal(opts.options[0].coverPiasters, 4000);
+  assert.equal(opts.length, 1);
+  assert.equal(opts[0].seller, 'Live Seller');
+  assert.equal(opts[0].sourceUrl, 'https://seller.example/rice');
+  assert.equal(opts[0].packPiasters, 4000);
 });
 
 test('invalid or empty live answers never touch the current rows', () => {
@@ -68,7 +68,7 @@ test('UI wiring: health + prices on load, AI explain on tap, fallback labelled',
   assert.match(app, /a\.rel='noopener noreferrer'/);
   // The service worker never intercepts the cross-origin API.
   assert.match(sw, /if \(url\.origin !== self\.location\.origin\) return;/);
-  assert.match(sw, /const VERSION = 'v22';/);
+  assert.match(sw, /const VERSION = 'v23';/);
   // Standalone demo carries the same wiring (offline = saved copy).
   assert.ok(demo.includes('kaffini-prices.ahmedgamalhq.workers.dev'));
   assert.ok(demo.includes('api-status'));

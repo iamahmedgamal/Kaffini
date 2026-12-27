@@ -169,7 +169,7 @@ test('offline wording in-app and in the SW fallback', () => {
   assert.match(app, /مفيش اتصال دلوقتي\. كفّيني شغال من النسخة المحفوظة على الجهاز/);
   assert.match(sw, /Choices you saved on /);
   assert.match(sw, /اختياراتك المحفوظة على الجهاز، لو كنت فعّلت الحفظ/);
-  assert.match(sw, /const VERSION = 'v22';/);
+  assert.match(sw, /const VERSION = 'v23';/);
 });
 
 test('icon proposal exists from identity, manifest still unwired', () => {

@@ -1,0 +1,190 @@
+{
+  "schema": "kaffini-cookwala-licensed-review-v1",
+  "sourceCommit": "02c13579d2acaee9df0827cbb8717fe45a85ddf6",
+  "termsUrl": "https://cookwala.ai/terms/",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "candidateOnly": true,
+  "notInPlanner": true,
+  "quantitativeCandidates": 0,
+  "sourceQuantityIssues": {
+    "unmapped_or_ambiguous_ingredient": 1858,
+    "unsupported_unit": 968,
+    "unspecified_quantity": 623,
+    "unit_family_mismatch": 183,
+    "fractional_count": 37
+  },
+  "accepted": 384,
+  "rejected": [],
+  "counts": {
+    "archive": 334,
+    "kids": 50
+  },
+  "courses": {
+    "bread": 15,
+    "drink": 14,
+    "dessert": 123,
+    "main": 146,
+    "salad": 11,
+    "soup": 5,
+    "side": 51,
+    "snack": 11,
+    "breakfast": 8
+  },
+  "plannerBlockers": {
+    "unmapped_or_ambiguous_ingredient": 384,
+    "unsupported_unit": 345,
+    "human_safety_and_slot_review_required": 384,
+    "not_main_meal_source_course": 230,
+    "unspecified_quantity": 297,
+    "unit_family_mismatch": 127,
+    "allergen_mapping_review": 49,
+    "fractional_source_servings": 15,
+    "fractional_count": 37
+  },
+  "shards": [
+    {
+      "name": "records-00.json",
+      "records": 16,
+      "bytes": 77255,
+      "sha256": "5a05088303b3256f57c7e391de06207576fe5ce85b7a0d0d5e5f9b409e0101ba"
+    },
+    {
+      "name": "records-01.json",
+      "records": 16,
+      "bytes": 76174,
+      "sha256": "1bd81c589a4a290de1a01923c26795fa848dd5e6f06f06886419313f8665a28e"
+    },
+    {
+      "name": "records-02.json",
+      "records": 16,
+      "bytes": 71819,
+      "sha256": "2672e989774eab1373747e89c0c16035f285c4e2b57c5ac2a68b2caf900c1ad2"
+    },
+    {
+      "name": "records-03.json",
+      "records": 16,
+      "bytes": 77159,
+      "sha256": "56cce6b3429722c0651d1c5383fdf05663ecc9bbc84634b5638856d24183684e"
+    },
+    {
+      "name": "records-04.json",
+      "records": 16,
+      "bytes": 67295,
+      "sha256": "83c7738efd7ad1da24527f20cfcc512f8043791c9785548d15e073feb73d0f1e"
+    },
+    {
+      "name": "records-05.json",
+      "records": 16,
+      "bytes": 71257,
+      "sha256": "b622fe7434ba1e21b81322fe24eae3e83e950734be39a0a947c44de3e4b2b5fa"
+    },
+    {
+      "name": "records-06.json",
+      "records": 16,
+      "bytes": 71433,
+      "sha256": "cab18aaa52b04c6b34863bfc5f6a247dd58520b7449525a6259a5e14d52d3c8d"
+    },
+    {
+      "name": "records-07.json",
+      "records": 16,
+      "bytes": 78739,
+      "sha256": "0f495a782d57a28c4b80d53897f12c6ca6eb4f90b93ff6c93fd6e6b8dea75a51"
+    },
+    {
+      "name": "records-08.json",
+      "records": 16,
+      "bytes": 84532,
+      "sha256": "e62b679e467ef1250c7da688ee5841c0c67fe6d0e56e72c7ad4aa3e62ff0e92d"
+    },
+    {
+      "name": "records-09.json",
+      "records": 16,
+      "bytes": 73883,
+      "sha256": "dc21340529d5cc7846f8b9361ea15d6de3f85317ae9f43d3700dc41e0a5c9bb5"
+    },
+    {
+      "name": "records-10.json",
+      "records": 16,
+      "bytes": 74669,
+      "sha256": "a31fb06001913f6dc8818df10859631047cf24a078a4f5abe7d55f5c90729fd0"
+    },
+    {
+      "name": "records-11.json",
+      "records": 16,
+      "bytes": 72968,
+      "sha256": "e078d83a5132a30d7a0228e7a43bcb389de49899dd464d97cf5dd5a7db72b058"
+    },
+    {
+      "name": "records-12.json",
+      "records": 16,
+      "bytes": 74148,
+      "sha256": "d25bb594cfcb39b82b39574e1e74479e79d8941f58d3f10d84d8d55e63cff281"
+    },
+    {
+      "name": "records-13.json",
+      "records": 16,
+      "bytes": 77811,
+      "sha256": "95519ab51c61f419ff9348f9403e198267804014935fc7f34f6068f4c8bf0ebc"
+    },
+    {
+      "name": "records-14.json",
+      "records": 16,
+      "bytes": 72059,
+      "sha256": "4714fff2384d38ec110b6150877602478bad3cb32611125479fa9d082afc083d"
+    },
+    {
+      "name": "records-15.json",
+      "records": 16,
+      "bytes": 71605,
+      "sha256": "694487ea9282dbe3e10b500bd8d33eb42ef8781973b1bc7c28631b5d01b36474"
+    },
+    {
+      "name": "records-16.json",
+      "records": 16,
+      "bytes": 84616,
+      "sha256": "ed92c86e2ec13190f674b3d91f178223b08f883e68019c5bb57a57f36f43d96a"
+    },
+    {
+      "name": "records-17.json",
+      "records": 16,
+      "bytes": 72109,
+      "sha256": "5e1011231e157dd487dda2d85af70ad6849b7fe3074a80af9eacfc308caa376d"
+    },
+    {
+      "name": "records-18.json",
+      "records": 16,
+      "bytes": 74403,
+      "sha256": "f076b828a6ae3429e509ff3d2808183f426c37078cca3eb5f51df17b874f510a"
+    },
+    {
+      "name": "records-19.json",
+      "records": 16,
+      "bytes": 84090,
+      "sha256": "8ae96009c8025c41db194d12c26ad902588d189b9db670e2e187498907e8bae5"
+    },
+    {
+      "name": "records-20.json",
+      "records": 16,
+      "bytes": 65397,
+      "sha256": "61dee04779750a8c3de2284a615eeabf247d9d3339b094b9dba2498d9433b7a5"
+    },
+    {
+      "name": "records-21.json",
+      "records": 16,
+      "bytes": 62793,
+      "sha256": "eecb09a162ce2933b1ac3ebd4154f18fe8bf359b24bc591a483fa5c5ad8394fd"
+    },
+    {
+      "name": "records-22.json",
+      "records": 16,
+      "bytes": 67141,
+      "sha256": "3f0a737cfa47fdf2c64edb868be7bb52279246174a17e083e76a7600a152f6d6"
+    },
+    {
+      "name": "records-23.json",
+      "records": 16,
+      "bytes": 68479,
+      "sha256": "53eef593a7ef2738e59b8e60f56910c39c9e511a8925cebe85b35d3aaccaea0f"
+    }
+  ]
+}

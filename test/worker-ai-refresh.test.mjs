@@ -288,7 +288,7 @@ test('cron: refreshes structured EGP only, stop-on-block, robots, writes dataset
     .every((r) => r.freshness === 'stale' && r.demoted), 'unrefreshed rows stale-demoted');
 });
 
-test('cron: no KV bound — refresh runs, nothing persists, bundled keeps serving', async () => {
+test('cron: no KV bound — refusal guard unavailable, no seller refresh, bundled keeps serving', async () => {
   const bundled = {generatedAt: '2026-11-01', method: 'fixture', counts: {}, prices: [row()]};
   const w = createPriceWorker({
     bundledData: bundled, now: NOW, logger, sleep: instantSleep, random: () => 0,
@@ -296,7 +296,9 @@ test('cron: no KV bound — refresh runs, nothing persists, bundled keeps servin
   });
   const summary = await w.scheduled({cron: PRICE_REFRESH_CRON},
     {PRICE_REFRESH_DELAY_MS: '0'}, {});
-  assert.equal(summary.refresh.changed, true);
+  assert.equal(summary.refresh.ran, false);
+  assert.equal(summary.refresh.changed, false);
+  assert.match(summary.refresh.error,/source guard unavailable/);
   assert.equal(summary.kvDatasetWritten, false);
   assert.equal(summary.kvBookkeeping, false);
   const health = await (await w.fetch(
@@ -324,8 +326,8 @@ test('cron: kill switch fetches no seller page; KV read failure never clobbers d
   assert.deepEqual(calls, [], 'kill switch: zero seller fetches');
   assert.equal(kv.store[PRICE_KV_KEY], undefined);
 
-  // KV get throws (transient): refresh may run on bundled, but the
-  // dataset key must not be overwritten; health/bookkeeping still land.
+  // KV get throws: cannot read refusal guard; no network refresh and no
+  // overwrite of previous health or dataset (possibly newer persisted state).
   const brokenKv = {
     store: {},
     async get() { throw new Error('kv unavailable'); },
@@ -335,7 +337,8 @@ test('cron: kill switch fetches no seller page; KV read failure never clobbers d
   assert.equal(summary.fallbackReason, 'kv_read_failed');
   assert.equal(summary.kvDatasetWritten, false);
   assert.equal(brokenKv.store[PRICE_KV_KEY], undefined, 'possibly-newer KV dataset not clobbered');
-  assert.ok(brokenKv.store[PRICE_HEALTH_KV_KEY]);
+  assert.equal(summary.refresh.ran,false);assert.deepEqual(calls,[]);
+  assert.equal(brokenKv.store[PRICE_HEALTH_KV_KEY],undefined);
 });
 
 test('wrangler.toml: AI + KV bindings, Mon/Thu sliced cron, kill switches, no secret', () => {
@@ -355,4 +358,15 @@ test('wrangler.toml: AI + KV bindings, Mon/Thu sliced cron, kill switches, no se
   // Refresh core is runtime-safe: no Node imports for the Worker bundle.
   const core = readFileSync(new URL('../src/price-refresh-core.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(core, /from 'node:|require\(|process\./);
+});
+
+test('cron persists hard refusal across fresh Worker isolates and does not touch an alternate seller hostname',async()=>{
+ const bundled={generatedAt:'2026-11-01',method:'fixture',prices:[row(),row({seller:'Seller B',sourceUrl:'https://shop-b.example/rice'}),row({seller:'Seller B',ingredient:'pasta',sourceUrl:'https://other-b.example/pasta'}),row({seller:'Seller C',sourceUrl:'https://shop-b.example/other'})]};
+ const kv=fakeKv(),calls=[];let time=new Date('2026-12-27T10:17:00Z');const opts=()=>({bundledData:bundled,now:()=>time,logger,sleep:instantSleep,random:()=>0,fetchImpl:fakeFetch({'https://shop-b.example/robots.txt':resp(403),'https://shop-a.example/rice':resp(200,jsonLd('Al Doha Rice 1 kg',31))},calls)});
+ await createPriceWorker(opts()).scheduled({cron:PRICE_REFRESH_CRON},refreshEnv(kv),{});
+ let guard=JSON.parse(kv.store[PRICE_HEALTH_KV_KEY]).blockGuard;assert.ok(guard.entries.some(x=>x.host==='shop-b.example'&&x.reason==='hard-refusal'&&x.retryAt===null));
+ calls.length=0;time=new Date('2026-12-28T10:17:00Z');const s=await createPriceWorker(opts()).scheduled({cron:PRICE_REFRESH_CRON},refreshEnv(kv),{});assert.ok(calls.includes('https://shop-a.example/rice'));assert.ok(!calls.some(u=>u.includes('shop-b.example')||u.includes('other-b.example')));assert.ok(s.refresh.degraded);assert.ok(s.refresh.totals.held>=1);guard=JSON.parse(kv.store[PRICE_HEALTH_KV_KEY]).blockGuard;assert.ok(guard.entries.some(x=>x.host==='shop-b.example'&&x.retryAt===null));
+});
+test('cron malformed existing guard fails closed and does not rewrite it',async()=>{
+ const calls=[],kv=fakeKv({[PRICE_HEALTH_KV_KEY]:JSON.stringify({blockGuard:{version:99,entries:[]}})});const old=kv.store[PRICE_HEALTH_KV_KEY];const w=createPriceWorker({bundledData:{generatedAt:'2026-11-01',method:'fixture',prices:[row()]},now:NOW,logger,sleep:instantSleep,fetchImpl:fakeFetch({},calls)});const s=await w.scheduled({cron:PRICE_REFRESH_CRON},refreshEnv(kv),{});assert.equal(s.refresh.ran,false);assert.equal(s.refresh.degraded,true);assert.deepEqual(calls,[]);assert.equal(kv.store[PRICE_HEALTH_KV_KEY],old);
 });

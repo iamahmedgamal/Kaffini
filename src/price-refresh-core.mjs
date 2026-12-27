@@ -59,11 +59,14 @@ export class PolicySkipError extends Error {
 }
 
 export class BlockedError extends Error {
-  constructor(message, { status = null, host = null } = {}) {
+  constructor(message, { status = null, host = null, retryAfter = null, guarded = false, challenge = false } = {}) {
     super(message);
     this.name = 'BlockedError';
     this.status = status;
     this.host = host;
+    this.retryAfter = retryAfter;
+    this.guarded = guarded;
+    this.challenge = challenge;
   }
 }
 
@@ -457,10 +460,12 @@ export function createFetchPolicy({
   // retries). Workers Free allows 50 subrequests/invocation; the
   // Worker passes a bounded budget, Node defaults to unbounded.
   maxSubrequests = Infinity,
+  heldHosts = new Set(),
 } = {}) {
   const robotsCache = new Map(); // origin -> groups | null (unavailable => disallow)
   const pageCache = new Map(); // url -> { status, body, finalUrl }
   const blockedHosts = new Set();
+  const blockEvidence = new Map();
   const seenHosts = new Set();
   let subrequestsUsed = 0;
   let budgetExhausted = false;
@@ -531,9 +536,10 @@ export function createFetchPolicy({
       // file, proceed to fetch the pages anyway".
       if (BLOCK_STATUSES.has(res.status) || isCaptchaPage(res.body)) {
         blockedHosts.add(host);
+        blockEvidence.set(host,{status:res.status,host,retryAfter:res.headers?.get?.('retry-after') ?? null,challenge:isCaptchaPage(res.body)});
         throw new BlockedError(
           `blocked by ${host} on robots.txt (HTTP ${res.status})`,
-          { status: res.status, host });
+          { status: res.status, host, retryAfter: res.headers?.get?.('retry-after') ?? null, challenge: isCaptchaPage(res.body) });
       }
       if (res.status === 200) groups = parseRobots(res.body);
       else if (res.status >= 400 && res.status < 500) groups = []; // no robots => allowed
@@ -554,9 +560,10 @@ export function createFetchPolicy({
     if (!isPublicHttpsUrl(url)) throw new Error(`refusing non-public URL: ${url}`);
     const parsed = new URL(url);
     const host = parsed.hostname.toLowerCase();
+    if (heldHosts.has(host)) throw new BlockedError(`source host held for review/cooldown: ${host}`,{host,guarded:true});
     if (SKIPPED_HOSTS.has(host)) throw new PolicySkipError(`skipped host ${host}`);
     if (blockedHosts.has(host)) {
-      throw new BlockedError(`host ${host} already blocked this run`, { host });
+      throw new BlockedError(`host ${host} already blocked this run`, blockEvidence.get(host)??{host});
     }
     if (pageCache.has(url)) return pageCache.get(url);
     const groups = await robotsFor(parsed.origin);
@@ -601,9 +608,10 @@ export function createFetchPolicy({
       }
       if (BLOCK_STATUSES.has(res.status) || isCaptchaPage(res.body)) {
         blockedHosts.add(host);
+        blockEvidence.set(host,{status:res.status,host,retryAfter:res.headers?.get?.('retry-after') ?? null,challenge:isCaptchaPage(res.body)});
         throw new BlockedError(
           `blocked by ${host} (HTTP ${res.status}${isCaptchaPage(res.body) ? ', challenge page' : ''})`,
-          { status: res.status, host },
+          { status: res.status, host, retryAfter: res.headers?.get?.('retry-after') ?? null, challenge: isCaptchaPage(res.body) },
         );
       }
       if (RETRY_STATUSES.has(res.status)) {
@@ -693,7 +701,9 @@ async function runBuiltinSeller(seller, rows, ctx) {
         continue;
       }
       if (err instanceof BlockedError) {
-        entry.status = 'blocked';
+        entry.status = err.guarded?'skipped':'blocked';
+        entry.sourceHeld=Boolean(err.guarded);
+        if (err.status!==null) entry.actualBlock={host:err.host,status:err.status,retryAfter:err.retryAfter,challenge:err.challenge};
         entry.errors.push({ kind: 'blocked', url, message: err.message });
         break; // stop-on-block: no more pages for this seller/host
       }
@@ -740,7 +750,7 @@ async function runBuiltinSeller(seller, rows, ctx) {
       else entry.rowsRejected += 1;
     }
   }
-  if (entry.status !== 'blocked') {
+  if (entry.status !== 'blocked' && !entry.sourceHeld) {
     entry.status = fetchedAny ? 'ok'
       : (entry.budgetExhausted
         || (capped.length && skippedPages === capped.length) ? 'skipped' : 'error');
@@ -768,9 +778,11 @@ async function runModuleSeller(mod, ctx) {
       `extractor ${mod.seller}`,
     );
   } catch (err) {
-    entry.status = err instanceof BlockedError ? 'blocked'
+    entry.status = err instanceof BlockedError ? (err.guarded?'skipped':'blocked')
       : err instanceof BudgetExhaustedError ? 'skipped' : 'error';
     if (err instanceof BudgetExhaustedError) entry.budgetExhausted = true;
+    if (err instanceof BlockedError && err.guarded) entry.sourceHeld=true;
+    if (err instanceof BlockedError && err.status!==null) entry.actualBlock={host:err.host,status:err.status,retryAfter:err.retryAfter,challenge:err.challenge};
     entry.errors.push({ kind: entry.status, message: String(err?.message ?? err) });
     return { entry, refreshed: [] };
   }
@@ -798,6 +810,7 @@ export async function runPriceRefresh({
   sellerTimeoutMs = 10 * 60 * 1000,
   log = () => {},
   policy = createFetchPolicy(),
+  heldSellers = new Set(),
 } = {}) {
   if (!doc || !Array.isArray(doc.prices)) throw new Error('data doc has no prices array');
   if (!isValidDateString(today)) throw new Error(`invalid today: ${today}`);
@@ -844,7 +857,9 @@ export async function runPriceRefresh({
   for (const job of jobs) { // sequential: ordinary rate, per-seller isolation
     const started = Date.now();
     let result;
-    if (budgetSpent) {
+    if (heldSellers.has(job.seller)) {
+      result={entry:{...ctx.newEntry(job.seller),status:'skipped',sourceHeld:true,errors:[{kind:'source-hold',message:'prior source refusal: held for review or cooldown'}]},refreshed:[]};
+    } else if (budgetSpent) {
       // Budget gone: record the seller as skipped without touching
       // the network. The next slice re-orders by oldest row anyway.
       result = {
@@ -881,6 +896,7 @@ export async function runPriceRefresh({
     sellers: sellers.length,
     ok: sellers.filter((s) => s.status === 'ok').length,
     blocked: sellers.filter((s) => s.status === 'blocked').length,
+    held: sellers.filter((s) => s.sourceHeld).length,
     error: sellers.filter((s) => s.status === 'error').length,
     skipped: sellers.filter((s) => s.status === 'skipped').length,
     // Fetched pages but matched nothing: the seller is rotting
@@ -903,7 +919,7 @@ export async function runPriceRefresh({
     // Degraded is honest, not alarmist: blocked/error/no-match
     // sellers, a spent budget with sellers deferred, or zero rows
     // refreshed all mean coverage is not self-sustaining yet.
-    degraded: totals.blocked > 0 || totals.error > 0
+    degraded: totals.blocked > 0 || totals.held > 0 || totals.error > 0
       || totals.sellersNoMatch > 0 || totals.rowsRefreshed === 0
       || (totals.budgetExhausted && totals.skipped > 0),
     dataChanged: merged.changed,

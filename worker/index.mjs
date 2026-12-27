@@ -124,6 +124,7 @@ import {
   createFetchPolicy,
   runPriceRefresh,
 } from '../src/price-refresh-core.mjs';
+import {readRefreshGuard,activeRefreshGuard,mergeRefreshGuard} from '../src/price-refresh-guard.mjs';
 
 export const PRICE_KV_KEY = 'extracted-prices.json';
 export const PRICE_MANIFEST_KV_KEY = 'manifest.json';
@@ -1016,6 +1017,7 @@ export function createPriceWorker(deps = {}) {
           enabled: envEnabled(env?.PRICE_REFRESH_ENABLED),
           cron: PRICE_REFRESH_CRON,
           kvBound: Boolean(env?.PRICES_KV?.put),
+          sourceGuardPolicy: "persisted-refusal-review-or-retry-after",
           maxSubrequestsPerRun: envBoundedInt(
             env?.PRICE_REFRESH_MAX_SUBREQUESTS,
             PRICE_REFRESH_DEFAULT_MAX_SUBREQUESTS, 1, 45),
@@ -1135,8 +1137,16 @@ export function createPriceWorker(deps = {}) {
           counts: {},
           prices: loaded.dataset.prices.map((r) => ({...r})),
         };
+      let attempted=false;
       try {
+        // Scheduled fetch must be able to retain refusals between slices. No
+        // KV binding or failed/invalid guard read means no seller fetch at all.
+        if (!env?.PRICES_KV?.get || !env?.PRICES_KV?.put) throw Error('persistent source guard unavailable');
+        const guardNow=now().toISOString();
+        const prior=readRefreshGuard(await env.PRICES_KV.get(PRICE_HEALTH_KV_KEY,'json'),guardNow);
+        const held=activeRefreshGuard(prior,guardNow);
         const policy = createFetchPolicy({
+          heldHosts: held.hosts,
           fetchImpl,
           sleep,
           random,
@@ -1149,16 +1159,19 @@ export function createPriceWorker(deps = {}) {
             env?.PRICE_REFRESH_MAX_SUBREQUESTS,
             PRICE_REFRESH_DEFAULT_MAX_SUBREQUESTS, 1, 45),
         });
+        attempted=true;
         const result = await runPriceRefresh({
           doc: baseDoc,
           today: asOf,
           policy,
+          heldSellers: held.sellers,
           maxPagesPerSeller: envBoundedInt(
             env?.PRICE_REFRESH_MAX_PAGES_PER_SELLER,
             PRICE_REFRESH_DEFAULT_MAX_PAGES_PER_SELLER, 1, 50),
           log: (line) => logger.log?.(`kaffini-prices refresh ${line}`),
         });
-        health = result.health;
+        health = {...result.health,blockGuard:mergeRefreshGuard(prior,result.health.sellers,guardNow)};
+        health.degraded=health.degraded||held.count>0;
         summary.refresh = {
           enabled: true,
           ran: true,
@@ -1174,6 +1187,7 @@ export function createPriceWorker(deps = {}) {
             rowsRejected: entry.rowsRejected,
             rowsSkippedWindow: entry.rowsSkippedWindow ?? 0,
             budgetExhausted: Boolean(entry.budgetExhausted),
+            sourceHeld: Boolean(entry.sourceHeld),
           })),
         };
         // Only a merged doc that still validates with rows may replace
@@ -1193,7 +1207,7 @@ export function createPriceWorker(deps = {}) {
         // A refresh crash degrades to bookkeeping; old rows keep
         // serving and stale-demote. It never takes the API down.
         summary.refresh = {
-          enabled: true, ran: true, changed: false, degraded: true,
+          enabled: true, ran: attempted, changed: false, degraded: true,
           totals: null, error: String(err?.message ?? err),
         };
         logger.warn?.('kaffini-prices cron: refresh failed', String(err));
@@ -1207,6 +1221,10 @@ export function createPriceWorker(deps = {}) {
         // KV content is safe to replace (it was not serving anyway).
         const mayWriteDataset = nextDoc
           && loaded.fallbackReason !== 'kv_read_failed';
+        if (health) {
+          await env.PRICES_KV.put(PRICE_HEALTH_KV_KEY, JSON.stringify(health));
+          summary.kvHealthWritten = true;
+        }
         if (mayWriteDataset) {
           await env.PRICES_KV.put(PRICE_KV_KEY, JSON.stringify(nextDoc));
           summary.kvDatasetWritten = true;
@@ -1218,10 +1236,6 @@ export function createPriceWorker(deps = {}) {
           };
           summary.dataSource = 'kv';
           delete summary.fallbackReason;
-        }
-        if (health) {
-          await env.PRICES_KV.put(PRICE_HEALTH_KV_KEY, JSON.stringify(health));
-          summary.kvHealthWritten = true;
         }
         const manifestDataset = nextDoc
           ? normalizePriceDataset(nextDoc) : loaded.dataset;

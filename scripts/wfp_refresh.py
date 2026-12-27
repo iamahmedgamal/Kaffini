@@ -177,6 +177,9 @@ def parse_reference(raw,metadata,as_of):
 def refresh(output,as_of,fetcher=fetch):
     meta=resource_from_metadata(fetcher(METADATA_URL,"metadata"))
     result=parse_reference(fetcher(meta["resourceUrl"],"csv"),meta,as_of)
+    return publish_reference(output,result)
+
+def publish_reference(output,result):
     if result["status"]=="stale":
         raise RefError(f"stale-observation:{result['observationDate']} age={result['ageDays']}d; preserved last reference")
     output=Path(output)
@@ -185,7 +188,16 @@ def refresh(output,as_of,fetcher=fetch):
         if previous.get("schemaVersion")!=1 or previous.get("checkoutEligible") is not False or previous.get("coverage")!="national_average_only":
             raise RefError("refusing-to-replace-unrecognized-output")
         if date(previous["observationDate"])>date(result["observationDate"]): raise RefError("observation-date-regression")
-        if len(result["rows"])<len(previous.get("rows",[])): raise RefError("mapped-coverage-regression")
+        # Equal row counts cannot hide a lost previously published commodity/unit.
+        old_keys={(r["commodity"],r["unit"]) for r in previous.get("rows",[])}
+        new_keys={(r["commodity"],r["unit"]) for r in result["rows"]}
+        if len(result["rows"])<len(previous.get("rows",[])) or not old_keys.issubset(new_keys):
+            raise RefError("mapped-coverage-regression")
+    atomic_json(output,result)
+    return result
+
+def atomic_json(output,result):
+    output=Path(output)
     output.parent.mkdir(parents=True,exist_ok=True)
     fd,tmp=tempfile.mkstemp(prefix=".wfp-",suffix=".tmp",dir=output.parent)
     try:
@@ -194,7 +206,7 @@ def refresh(output,as_of,fetcher=fetch):
         os.replace(tmp,output)
     finally:
         if os.path.exists(tmp): os.unlink(tmp)
-    return result
+
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

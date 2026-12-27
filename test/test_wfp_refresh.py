@@ -73,6 +73,16 @@ class Tests(unittest.TestCase):
             before=p.read_bytes()
             with self.assertRaisesRegex(w.RefError,"regression"): w.refresh(p,"2026-12-27",fetcher(fixture("2026-12-19")))
             self.assertEqual(p.read_bytes(),before)
+    def test_same_count_different_coverage_refused(self):
+        with tempfile.TemporaryDirectory() as t:
+            p=Path(t)/"reference.json"
+            w.refresh(p,"2026-12-27",fetcher(fixture()))
+            before=p.read_bytes()
+            commodity,unit=list(w.MAPPING)[17]
+            replacement=["2026-12-20","Cairo","Abdin",w.MARKET,commodity,unit,"actual","Retail","EGP","12.34"]
+            with self.assertRaisesRegex(w.RefError,"mapped-coverage-regression"):
+                w.refresh(p,"2026-12-27",fetcher(fixture(replace=replacement)))
+            self.assertEqual(p.read_bytes(),before)
     def test_official_current_file(self):
         path=os.environ.get("WFP_TEST_CSV")
         if not path: self.skipTest("Optional official snapshot not bundled")

@@ -70,3 +70,46 @@ CAPMAS catalogues describe the consumer-price bulletin as monthly; third-party
 machine-readable copies have source-specific/other licensing and no verified fresh
 daily observations. The official government open-data policy announces a framework,
 not an automatic license to every webpage. No CAPMAS ingestion in this branch.
+
+## Optional daily metadata-only probe
+
+For a single sequential daily job, keep private persistent paths (outside Git):
+`python3 -B scripts/wfp_daily_check.py --cache /private/wfp-probe-state.json --output /private/wfp-reference.json`.
+This is an opt-in executable, not an installed cron or deployment. One UTC-day
+attempt is recorded atomically before fetching metadata; failures may retry on
+the next UTC day, not in a loop. Use one writer, not concurrent invocations.
+Unchanged digest skips the CSV entirely, even when dataset metadata timestamps
+change. The initial digest/observation date above were independently verified.
+Only a changed well-formed hash triggers the existing validated CSV parser;
+a stale observation updates private probe state only, never output. A failed
+digest/schema/license/regression leaves the previous output and verified digest
+unchanged. A valid newer dated reference uses the existing atomic publication
+gate; stale age is recomputed when reporting, not rolled forward from fetch time.
+No retailer/planner/market-average integration or production scheduling.
+Do not publish the private probe cache. Run deterministic tests with
+`python3 -B -m unittest discover -s test -p 'test_wfp*.py' -v`.
+
+### Automated source vs. retained output health
+
+The daily command returns JSON with the latest verified source digest and its
+observation date/age, and a separate `publishedReference` object:
+`dated_reference`, `stale`, `missing_reference`, or `invalid_reference`.
+This is important if the retained file disappears, is damaged, or has older
+coverage than the current source. Source age alone never means a reference file
+is available. Invalid or missing output is not ranked, priced, or marked live.
+A failed source check exits 1 with a machine-readable `source_check_failed`
+status and the independently evaluated retained-reference health. No second
+network attempt that UTC day. If the already-known digest's output has been lost,
+restore the previously verified file or invoke the documented explicit
+`wfp_refresh.py` importer after reviewing the source; the daily probe does not
+automatically re-download an unchanged digest.
+
+Output must contain the exact supported national-average EGP retail
+commodity/unit rows, with unique keys, matching observation date, valid source
+provenance shape and a positive integer piaster value. Stored age is never
+trusted. Replacing a reference requires keeping every previously published
+commodity/unit pair, not merely equal row count. Source-level metadata can
+advance while the previous published reference remains unchanged on stale or
+failed checks. No other pricing sources, planner logic, cron or deployment
+settings are modified. Known official observations remain 2026-10-15
+(73 days old on 2026-12-27); no new live request was made in this integration.

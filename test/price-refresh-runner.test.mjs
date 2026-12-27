@@ -183,8 +183,9 @@ test('run: per-seller isolation — blocked seller stops, others still refresh',
   assert.equal(next.prices[1].priceEgp, 30, 'blocked seller row kept as recorded');
   const b = health.sellers.find((s) => s.seller === 'Seller B');
   assert.equal(b.status, 'blocked');
-  assert.equal(calls.filter((u) => u.includes('shop-b')).length, 2,
-    'robots + first page only: stop-on-block fetches no further pages');
+  assert.equal(next.prices[2].priceEgp, 20, 'pasta (URL order) refreshed before the block');
+  assert.equal(calls.filter((u) => u.includes('shop-b')).length, 3,
+    'robots + pasta + blocking rice only: stop-on-block fetches no further pages');
   assert.equal(health.degraded, true);
   assert.equal(computeExitCode(health), 0, 'partial failure degrades, does not crash');
   assert.match(healthSignature(health), /Seller A:ok/);
@@ -261,8 +262,8 @@ test('scheduler: Cloudflare cron is the one scheduler (no GitHub workflow)', asy
   // asserts that path instead of staying permanently red on a missing
   // .github/workflows/price-refresh.yml.
   const toml = await readFile(new URL('../worker/wrangler.toml', import.meta.url), 'utf8');
-  assert.match(toml, /\[triggers\]\s*\ncrons = \["17 4 \* \* 1,4"\]/,
-    'Mon+Thu 04:17 UTC Cloudflare cron');
+  assert.match(toml, /\[triggers\]\s*\ncrons = \["17 4,10,16,22 \* \* 1,4"\]/,
+    'Mon+Thu four budgeted slices/day, one Cloudflare trigger');
   assert.match(toml, /PRICE_REFRESH_ENABLED = "1"/, 'kill switch on');
   assert.doesNotMatch(toml, /ghp_|github_pat_|sk-[A-Za-z0-9]/, 'no secrets in repo');
   const worker = await readFile(new URL('../worker/index.mjs', import.meta.url), 'utf8');

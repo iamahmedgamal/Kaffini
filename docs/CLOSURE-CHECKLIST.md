@@ -1,13 +1,18 @@
 # Kaffini — exhaustive closure checklist (lane F audit)
 
-Integrator update 2026-12-27: lanes A/B/C/H/I/D/J integrated on
-d3d178e, tests 836/836, SW v9, seller hero, real dates, screenshot
-matrix 74/0-overflow/0-contrast, known-red workflow/KV tests closed
-(Cloudflare cron asserted). Remaining honest gaps: first cron run
-unobserved, Meta license + live vision probe (see HANDOFF deploy
-proof), Ahmed/device screenshots, icon + persistence-wording
-approval, catalog still 60 recipes / 291 rows toward Ahmed's
-500/1000+ target, billing-plan reading for $0 proof.
+
+Integrator + closure-audit update 2026-12-27: lanes A/B/C/H/I/D/J
+integrated on d3d178e; closure audit on ea32738 fixed doc drift +
+photo/AI/price-client defects, SW v10, demo 847,284 bytes in sync,
+tests 860/860 (TMPDIR outside repo), seller hero, real dates,
+screenshot matrix 74/0-overflow/0-contrast, known-red workflow/KV
+tests closed (Cloudflare cron asserted). Body below is the original
+b8e30d4 audit — items since closed are ticked; unticked = still owed.
+Remaining honest gaps: first cron run unobserved, Meta license +
+live vision probe, Ahmed/device screenshots + verdict, icon
+approval (icons still []), catalog 158 recipes / 291 rows toward
+Ahmed's 500/1000+ target, privacy/terms pages, hosting/domain.
+
 
 Audited at `main` **b8e30d4** ("Cloudflare AI endpoint + cron price
 refresh"), HANDOFF as of that commit. Method: plain-text read of
@@ -23,7 +28,7 @@ Legend: `[x]` done+proven per HANDOFF · `[~]` built, proof owed ·
 `[B]` blocked externally (evidence in HANDOFF).
 
 ## 0. Head / docs drift (fix first, cheap)
-- [ ] HANDOFF final section still says worker lane "DRAFT… NOT pushed,
+- [x] HANDOFF final section still says worker lane "DRAFT… NOT pushed,
   NOT deployed… `REPLACE_WITH_KV_NAMESPACE_ID` placeholder", but at
   b8e30d4 `worker/wrangler.toml` already carries a real KV id,
   `SELF_URL=https://kaffini-prices.ahmedgamalhq.workers.dev`, cron
@@ -31,25 +36,25 @@ Legend: `[x]` done+proven per HANDOFF · `[~]` built, proof owed ·
   exact URL, curl proof, first-cron result. (A later docs commit
   d3d178e exists on main past b8e30d4 — verify it closes this before
   re-doing.)
-- [ ] README top still says "`main` still holds only the initial
+- [x] README top still says "`main` still holds only the initial
   commit; nothing here is merged, deployed or launched" and "Current
   state (round 7…)" while citing 780/781 tests and demo 571,012 bytes
   (HANDOFF: demo 583,673). Sync README head/counts/demo size/branch.
-- [ ] README/HANDOFF round numbering: catalog "40 total" (round 8)
+- [x] README/HANDOFF round numbering: catalog "40 total" (round 8)
   vs round-7 text "36/40" in two places — one canonical count table.
 - [ ] Add this checklist to README layout + HANDOFF next-steps link.
 - [ ] `package.json` version 0.0.1, name `egypt-meal-budget-lab` —
   rename/version policy before any public surface. [A] name only.
 
 ## 1. Tests
-- [~] HANDOFF claim: **780/781**, the 1 failure = missing
+- [x] HANDOFF claim: **780/781**, the 1 failure = missing
   `.github/workflows/price-refresh.yml` (pre-existing since 761-round).
   Re-run `npm test` (TMPDIR outside repo; VM /tmp ENOSPC false-fails)
   on b8e30d4 and record exact failing test name+file, not just count.
-- [ ] Close the 1 failure one of two ways: land the workflow (see §7)
+- [x] Close the 1 failure one of two ways: land the workflow (see §7)
   or make the test accept the Cloudflare-cron-only decision — never
   leave a permanently-red suite as "known".
-- [~] `scripts/build-demo.mjs --check` drift gate + dom-snapshot
+- [x] `scripts/build-demo.mjs --check` drift gate + dom-snapshot
   CHECKS on b8e30d4 (text evidence, explicitly not screenshots).
 - [ ] Browser suites exist but unrun: `test/browser.mjs`,
   `test/catalog-browser.mjs`, `test/premium-browser.mjs` — run where
@@ -63,16 +68,16 @@ Legend: `[x]` done+proven per HANDOFF · `[~]` built, proof owed ·
 
 ## 2. UI wiring (built in src/, not reachable in web/)
 HANDOFF itself admits several; verify each in `web/app.mjs`:
-- [ ] Calories: `src/nutrition.mjs` + `data/nutrition-sources.json`
+- [x] Calories: `src/nutrition.mjs` + `data/nutrition-sources.json`
   (27 entries: sourced USDA, 1 estimate oil, pending_fetch bread +
   white cheese) — **not in web UI** ("Calories/photo are NOT in the
   web UI"). Wire per-meal kcal + daily total + search-an-item, ranges
   only, partial totals labelled, pending_fetch shows "unknown".
-- [ ] Photo calories: `src/photo-calories.mjs` contract only; no
+- [x] Photo calories: `src/photo-calories.mjs` contract only; no
   upload UI, no server endpoint, no provider. Wire consent screen →
   EXIF strip → `POST /api/photo-calories/analyze` → review/correct →
   manual fallback (docs/PHOTO-CALORIES.md integration checklist).
-- [ ] AI layer: `POST /api/ai` in worker; verify web client actually
+- [x] AI layer: `POST /api/ai` in worker; verify web client actually
   calls it (price-api-client/ai-layer) with fallback envelope honoured
   and Arabic quality spot-checked live. [~] unproven until curl.
 - [ ] Suggest/filter/swap: only week-plan «اقترحلي» button wired;
@@ -88,7 +93,7 @@ HANDOFF itself admits several; verify each in `web/app.mjs`:
   `src/core-flow.mjs`.
 - [ ] CSV download, share, print, tick-progress: wired; real-browser
   download/Excel + print preview proof owed (§8).
-- [ ] Planner persistence: session-only by design; opt-in persist +
+- [x] Planner persistence: session-only by design; opt-in persist +
   clear-data control + privacy wording. [A] wording/decision.
 - [ ] City/store: Giza/Alex/Other intentionally unsupported, no Cairo
   substitution — keep honest state until real per-city prices exist;
@@ -131,7 +136,7 @@ HANDOFF itself admits several; verify each in `web/app.mjs`:
   fictional only where no real extracted price, always labelled.
 
 ## 5. Deploy / automation
-- [~] Worker: KV id + SELF_URL in wrangler at b8e30d4 implies deploy
+- [x] Worker: KV id + SELF_URL in wrangler at b8e30d4 implies deploy
   happened; proof owed: `GET /api/health`, `/api/prices`, `POST
   /api/ai` curl transcripts + Arabic output sample in HANDOFF.
 - [ ] First Mon/Thu cron run: health JSON in KV checked, refreshed vs
@@ -155,7 +160,7 @@ HANDOFF itself admits several; verify each in `web/app.mjs`:
   impossible. Ahmed-approved 192+512 (+maskable) icons, identity
   olive/cream, no invented logo without approval. [A] approval.
 - [ ] No favicon/apple-touch-icon in `web/index.html`; add with icons.
-- [~] SW v7 precache/offline fallback: lifecycle unproven (no browser
+- [~] SW v10 precache/offline fallback: lifecycle unproven (no browser
   on VM) — install, update, offline reload, cache-poisoning guards
   verified on real Chrome Android + desktop.
 - [ ] Manifest name/description still "تجربة داخلية — أسعار خيالية":

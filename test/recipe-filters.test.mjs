@@ -16,7 +16,7 @@ const throwsCode = (fn, code) => assert.throws(fn,
 // --- Catalog ground truth the filters are tied to -----------------------
 
 test('catalog carries time and equipment, but no price or nutrition', () => {
-  assert.equal(recipes.length, 60);
+  assert.equal(recipes.length, 158);
   for (const recipe of recipes) {
     assert.ok(Number.isFinite(recipe.cookMinutesEstimate)
       && recipe.cookMinutesEstimate > 0, recipe.id);
@@ -26,8 +26,8 @@ test('catalog carries time and equipment, but no price or nutrition', () => {
   }
   const result = filterRecipes(recipes);
   assert.deepEqual(result.timeData,
-    {withTime: 60, withoutTime: 0, maxTimeFilterAvailable: true});
-  assert.equal(result.matchedCount, 60);
+    {withTime: 158, withoutTime: 0, maxTimeFilterAvailable: true});
+  assert.equal(result.matchedCount, 158);
   assert.deepEqual(result.excluded, []);
 });
 
@@ -68,9 +68,17 @@ test('equipment labels cover every catalog token in AR and EN', () => {
 
 test('maxMinutes filters on the catalog estimate, boundary inclusive', () => {
   const at15 = filterRecipes(recipes, {maxMinutes: 15});
-  assert.deepEqual(at15.ids, ['fava_lemon_plate', 'fava_tahini',
-    'boiled_eggs_salad', 'cheese_cucumber', 'chickpea_tahini_bread',
-    'tuna_lemon_salad_bread', 'white_bean_lemon_salad_bread']);
+  assert.deepEqual(at15.ids, [
+    'fava_lemon_plate', 'fava_tahini', 'boiled_eggs_salad',
+    'cheese_cucumber', 'chickpea_tahini_bread', 'tuna_lemon_salad_bread',
+    'white_bean_lemon_salad_bread', 'cottage_tomato_mint_bread',
+    'egg_spring_onion_pepper', 'oats_milk_dates_banana',
+    'cheese_olive_arugula_plate', 'sardine_lemon_onion_bread',
+    'tuna_corn_lettuce_bread', 'egg_corn_spring_onion',
+    'fava_cottage_herbs_bread', 'molasses_tahini_cottage_bread',
+    'dates_milk_cottage_bread', 'peanut_banana_molasses_bread',
+    'black_eyed_pea_arugula_salad', 'kidney_bean_corn_pepper_salad',
+    'lettuce_chickpea_tahini_radish', 'banana_molasses_oat_milk']);
   assert.equal(at15.activeFilters.maxMinutes, 15);
   const shakshuka = at15.excluded.find((entry) => entry.id === 'shakshuka_pan');
   assert.deepEqual(shakshuka.reasons, ['over_max_minutes']); // 20 > 15
@@ -103,28 +111,41 @@ test('a recipe without time data is excluded as unknown, never guessed in', () =
 // --- Equipment available -------------------------------------------------
 
 test('equipmentAvailable keeps only recipes whose needs are all available', () => {
-  assert.deepEqual(filterRecipes(recipes, {equipmentAvailable: []}).ids,
-    ['cheese_cucumber', 'chickpea_tahini_bread', 'tuna_lemon_salad_bread',
-      'white_bean_lemon_salad_bread']);
+  assert.deepEqual(filterRecipes(recipes, {equipmentAvailable: []}).ids, [
+    'cheese_cucumber', 'chickpea_tahini_bread', 'tuna_lemon_salad_bread',
+    'white_bean_lemon_salad_bread', 'cottage_tomato_mint_bread',
+    'cheese_olive_arugula_plate', 'sardine_lemon_onion_bread',
+    'tuna_corn_lettuce_bread', 'molasses_tahini_cottage_bread',
+    'dates_milk_cottage_bread', 'peanut_banana_molasses_bread',
+    'black_eyed_pea_arugula_salad', 'kidney_bean_corn_pepper_salad',
+    'lettuce_chickpea_tahini_radish']);
   assert.equal(filterRecipes(recipes, {equipmentAvailable: ['stove']})
-    .matchedCount, 45); // 41 stove-only + 4 needing nothing
+    .matchedCount, 120); // stove-only + needing nothing
   assert.equal(filterRecipes(recipes,
-    {equipmentAvailable: ['stove', 'food_thermometer']}).matchedCount, 51);
+    {equipmentAvailable: ['stove', 'food_thermometer']}).matchedCount, 138);
   assert.equal(filterRecipes(recipes,
     {equipmentAvailable: ['stove', 'oven', 'food_thermometer']})
-    .matchedCount, 59); // fridge draft excluded
+    .matchedCount, 155); // fridge drafts excluded
   const ovenOnly = filterRecipes(recipes, {equipmentAvailable: ['oven']});
-  assert.deepEqual(ovenOnly.ids,
-    ['cheese_cucumber', 'oven_potato_peppers', 'chickpea_tahini_bread',
-      'tuna_lemon_salad_bread', 'white_bean_lemon_salad_bread',
-      'oven_zucchini_eggplant_peppers', 'sweet_potato_milk_bake']);
+  assert.deepEqual(ovenOnly.ids, [
+    'cheese_cucumber', 'oven_potato_peppers', 'chickpea_tahini_bread',
+    'tuna_lemon_salad_bread', 'white_bean_lemon_salad_bread',
+    'oven_zucchini_eggplant_peppers', 'sweet_potato_milk_bake',
+    'cottage_tomato_mint_bread', 'cheese_olive_arugula_plate',
+    'sardine_lemon_onion_bread', 'tuna_corn_lettuce_bread',
+    'oven_potato_cottage_cheese', 'molasses_tahini_cottage_bread',
+    'dates_milk_cottage_bread', 'peanut_banana_molasses_bread',
+    'black_eyed_pea_arugula_salad', 'kidney_bean_corn_pepper_salad',
+    'lettuce_chickpea_tahini_radish', 'oven_sweet_potato_chickpea_paprika',
+    'oven_cauliflower_tahini_lemon', 'oven_pumpkin_potato_turnip',
+    'oven_eggplant_chickpea_tomato', 'orange_date_oat_bake']);
   const tray = ovenOnly.excluded
     .find((entry) => entry.id === 'chicken_potato_tray');
   assert.deepEqual(tray.reasons, ['equipment_unavailable']); // thermometer
 });
 
 test('omitted equipment is no constraint; empty list is a real constraint', () => {
-  assert.equal(filterRecipes(recipes, {}).matchedCount, 60);
+  assert.equal(filterRecipes(recipes, {}).matchedCount, 158);
   assert.equal(filterRecipes(recipes, {}).activeFilters.equipmentAvailable,
     null);
   assert.deepEqual(
@@ -135,7 +156,7 @@ test('omitted equipment is no constraint; empty list is a real constraint', () =
 test('equipment tokens normalize case and separators, unknown field excluded', () => {
   const result = filterRecipes(recipes,
     {equipmentAvailable: ['Stove', 'Food Thermometer']});
-  assert.equal(result.matchedCount, 51);
+  assert.equal(result.matchedCount, 138);
   const unknown = {...byId('cheese_cucumber')};
   delete unknown.equipment;
   const filtered = filterRecipes([unknown], {equipmentAvailable: ['stove']});
@@ -150,11 +171,21 @@ test('equipment tokens normalize case and separators, unknown field excluded', (
 test('quick chip is the catalog estimate at or under the stated cap', () => {
   assert.equal(QUICK_MAX_MINUTES, 20);
   const result = filterRecipes(recipes, {goals: ['quick']});
-  assert.deepEqual(result.ids, ['fava_lemon_plate', 'fava_tahini',
-    'shakshuka_pan', 'boiled_eggs_salad', 'cheese_cucumber',
-    'chickpea_tahini_bread', 'eggah_parsley_tomato',
+  assert.deepEqual(result.ids, [
+    'fava_lemon_plate', 'fava_tahini', 'shakshuka_pan', 'boiled_eggs_salad',
+    'cheese_cucumber', 'chickpea_tahini_bread', 'eggah_parsley_tomato',
     'tuna_lemon_salad_bread', 'white_bean_lemon_salad_bread',
-    'cheese_egg_tomato_skillet', 'fava_alexandrian']);
+    'cheese_egg_tomato_skillet', 'fava_alexandrian', 'fava_egg_spring_onion',
+    'cottage_tomato_mint_bread', 'egg_spring_onion_pepper',
+    'oats_milk_dates_banana', 'banana_oat_egg_pancakes',
+    'cheese_olive_arugula_plate', 'sardine_lemon_onion_bread',
+    'tuna_corn_lettuce_bread', 'egg_corn_spring_onion',
+    'fava_cottage_herbs_bread', 'chickpea_egg_tomato_pan',
+    'white_bean_egg_paprika', 'molasses_tahini_cottage_bread',
+    'dates_milk_cottage_bread', 'peanut_banana_molasses_bread',
+    'fava_ginger_tomato_cilantro', 'mushroom_egg_spring_onion',
+    'black_eyed_pea_arugula_salad', 'kidney_bean_corn_pepper_salad',
+    'lettuce_chickpea_tahini_radish', 'banana_molasses_oat_milk']);
   for (const recipe of result.recipes) {
     assert.ok(recipe.cookMinutesEstimate <= QUICK_MAX_MINUTES, recipe.id);
   }
@@ -162,7 +193,7 @@ test('quick chip is the catalog estimate at or under the stated cap', () => {
 
 test('no-oven chip excludes exactly the oven recipes', () => {
   const result = filterRecipes(recipes, {goals: ['no_oven']});
-  assert.equal(result.matchedCount, 52);
+  assert.equal(result.matchedCount, 141);
   assert.deepEqual(result.excluded, [
     {id: 'oven_potato_peppers', reasons: ['needs_oven']},
     {id: 'chicken_potato_tray', reasons: ['needs_oven']},
@@ -172,12 +203,21 @@ test('no-oven chip excludes exactly the oven recipes', () => {
     {id: 'kofta_potato_tomato_tray', reasons: ['needs_oven']},
     {id: 'hawawshi_home', reasons: ['needs_oven']},
     {id: 'macarona_bechamel_minced', reasons: ['needs_oven']},
+    {id: 'oven_potato_cottage_cheese', reasons: ['needs_oven']},
+    {id: 'oven_tilapia_potato_lemon', reasons: ['needs_oven']},
+    {id: 'oven_chicken_beetroot_potato', reasons: ['needs_oven']},
+    {id: 'kofta_tahini_potato_tray', reasons: ['needs_oven']},
+    {id: 'oven_sweet_potato_chickpea_paprika', reasons: ['needs_oven']},
+    {id: 'oven_cauliflower_tahini_lemon', reasons: ['needs_oven']},
+    {id: 'oven_pumpkin_potato_turnip', reasons: ['needs_oven']},
+    {id: 'oven_eggplant_chickpea_tomato', reasons: ['needs_oven']},
+    {id: 'orange_date_oat_bake', reasons: ['needs_oven']},
   ]);
 });
 
 test('filling chip is a planned-quantity heuristic over real fields', () => {
   const result = filterRecipes(recipes, {goals: ['filling']});
-  assert.equal(result.matchedCount, 40);
+  assert.equal(result.matchedCount, 104);
   // Dry staples count apart: lentil rice is filling by dry grams even
   // though its fresh-weight total per serving is small.
   assert.ok(result.ids.includes('lentil_rice_onions'));
@@ -194,9 +234,16 @@ test('filling chip is a planned-quantity heuristic over real fields', () => {
 
 test('light chip is catalog role or small planned quantity, never calories', () => {
   const result = filterRecipes(recipes, {goals: ['light']});
-  assert.deepEqual(result.ids, ['fava_tahini', 'shakshuka_pan',
-    'boiled_eggs_salad', 'cheese_cucumber', 'potato_eggs',
-    'milk_rice_pudding', 'eggah_parsley_tomato']);
+  assert.deepEqual(result.ids, [
+    'fava_tahini', 'shakshuka_pan', 'boiled_eggs_salad', 'cheese_cucumber',
+    'potato_eggs', 'milk_rice_pudding', 'eggah_parsley_tomato',
+    'egg_spring_onion_pepper', 'oats_milk_dates_banana',
+    'oats_yogurt_orange_raisins', 'sardine_lemon_onion_bread',
+    'egg_corn_spring_onion', 'cabbage_carrot_eggah',
+    'molasses_tahini_cottage_bread', 'peanut_banana_molasses_bread',
+    'mushroom_egg_spring_onion', 'corn_egg_ginger_soup',
+    'pumpkin_milk_cinnamon_molasses', 'orange_date_oat_bake',
+    'banana_molasses_oat_milk', 'beetroot_orange_mint_salad']);
   // Red lentil soup looks small by fresh weight but carries 65 g of dry
   // staples per serving, so the heuristic does not call it light.
   assert.ok(!result.ids.includes('red_lentil_soup'));
@@ -227,7 +274,7 @@ test('quantity per serving counts g/ml and dry staples, units unconverted', () =
 test('economical without fictional costs is unavailable and matches nothing', () => {
   const result = filterRecipes(recipes, {goals: ['economical']});
   assert.equal(result.matchedCount, 0);
-  assert.equal(result.excluded.length, 60);
+  assert.equal(result.excluded.length, 158);
   for (const entry of result.excluded) {
     assert.deepEqual(entry.reasons, ['fictional_price_unavailable']);
   }
@@ -282,7 +329,8 @@ test('goals combine with AND and reasons keep a fixed order', () => {
   const result = filterRecipes(recipes, {
     maxMinutes: 15, equipmentAvailable: [], goals: ['quick', 'light'],
   });
-  assert.deepEqual(result.ids, ['cheese_cucumber']);
+  assert.deepEqual(result.ids, ['cheese_cucumber', 'sardine_lemon_onion_bread',
+    'molasses_tahini_cottage_bread', 'peanut_banana_molasses_bread']);
   const tray = filterRecipes(recipes, {
     maxMinutes: 15, equipmentAvailable: ['stove'],
     goals: ['no_oven', 'quick'],
@@ -299,8 +347,8 @@ test('goals combine with AND and reasons keep a fixed order', () => {
 test('chip availability counts are standalone and honest about unknowns', () => {
   const chips = goalChipAvailability(recipes);
   assert.deepEqual(chips.map((chip) => [chip.id, chip.available, chip.count]),
-    [['economical', false, 0], ['quick', true, 11], ['no_oven', true, 52],
-      ['filling', true, 40], ['light', true, 7]]);
+    [['economical', false, 0], ['quick', true, 32], ['no_oven', true, 141],
+      ['filling', true, 104], ['light', true, 21]]);
   assert.deepEqual(goalChipAvailability([]).map((chip) => chip.count),
     [0, 0, 0, 0, 0]);
 });
@@ -366,7 +414,7 @@ test('seasonality in filter options is reported, recipes are not tagged', () => 
     seasonality: {date: '2027-03-01', window},
   });
   assert.equal(result.seasonality.visible, true);
-  assert.equal(result.matchedCount, 11); // same as quick alone
+  assert.equal(result.matchedCount, 32); // same as quick alone
   assert.equal(filterRecipes(recipes, {}).seasonality, null);
 });
 

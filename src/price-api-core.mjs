@@ -211,6 +211,7 @@ export function annotatePriceRow(row, asOf) {
     : freshness === 'unknown' ? ' · date unconfirmed — check with the store' : '';
   return {
     ...row,
+    canonicalIngredient: canonicalPriceIngredient(row.ingredient),
     freshness,
     ageDays,
     demoted,
@@ -221,10 +222,36 @@ export function annotatePriceRow(row, asOf) {
   };
 }
 
-// Ingredient ids are snake_case ('cooking_oil'); accept the spellings a
-// human or another lane might send ('Cooking Oil', 'cooking-oil').
-export const normalizeIngredientQuery = (v) => (typeof v === 'string'
-  ? v.trim().toLowerCase().replace(/[\s-]+/g, '_') : '');
+// Ingredient ids are snake_case in the recipe catalog ('fava', 'egg',
+// 'oil', 'minced_meat'), but extraction rows carry the label each seller
+// lane recorded ('fava beans', 'eggs', 'cooking_oil', 'minced meat').
+// Both sides of a query are canonicalised through this deliberately
+// small alias map (same map as src/price-catalog.mjs) so
+// ?ingredient=fava finds every fava row instead of none. Distinct
+// products are NEVER merged: sunflower_oil/corn_oil stay distinct from
+// generic oil, chicken_breast from chicken. The row's own recorded
+// `ingredient` label is still served verbatim; the canonical id rides
+// alongside as `canonicalIngredient`.
+export const PRICE_INGREDIENT_ALIASES = Object.freeze({
+  cooking_oil: 'oil',
+  vegetable_oil: 'oil',
+  eggs: 'egg',
+  fava_beans: 'fava',
+  fava_bean: 'fava',
+  ground_meat: 'minced_meat',
+});
+
+export function canonicalPriceIngredient(v) {
+  if (typeof v !== 'string') return '';
+  const token = v.trim().toLowerCase().replace(/[\s-]+/g, '_')
+    .replace(/[^a-z0-9_]/g, '').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
+  return Object.hasOwn(PRICE_INGREDIENT_ALIASES, token)
+    ? PRICE_INGREDIENT_ALIASES[token] : token;
+}
+
+// Backwards-compatible name: a query is canonicalised, not just
+// snake_cased, so 'Fava Beans', 'fava-beans' and 'fava' all agree.
+export const normalizeIngredientQuery = canonicalPriceIngredient;
 
 // Seller filter is a case-insensitive substring match, so 'carrefour'
 // matches 'Carrefour Egypt' and 'talabat' matches every Talabat variant
@@ -245,13 +272,16 @@ export function queryPrices(dataset, opts = {}) {
   const limit = Number.isSafeInteger(opts.limit) && opts.limit > 0
     ? Math.min(opts.limit, PRICE_API_MAX_LIMIT) : PRICE_API_DEFAULT_LIMIT;
   const matched = (dataset?.prices ?? [])
-    .filter((r) => (!ingredient || r.ingredient === ingredient) && sellerMatches(r.seller, seller))
+    .filter((r) => (!ingredient || canonicalPriceIngredient(r.ingredient) === ingredient)
+      && sellerMatches(r.seller, seller))
     .map((r) => annotatePriceRow(r, asOf))
     .filter((r) => includeStale || r.freshness === 'fresh');
   matched.sort((a, b) => {
     const tier = (r) => (r.freshness === 'fresh' ? 0 : 1);
     if (tier(a) !== tier(b)) return tier(a) - tier(b);
-    if (a.ingredient !== b.ingredient) return a.ingredient < b.ingredient ? -1 : 1;
+    if (a.canonicalIngredient !== b.canonicalIngredient) {
+      return a.canonicalIngredient < b.canonicalIngredient ? -1 : 1;
+    }
     if (a.priceEgp !== b.priceEgp) return a.priceEgp - b.priceEgp;
     if (a.seller !== b.seller) return a.seller < b.seller ? -1 : 1;
     if (a.observedAt !== b.observedAt) return a.observedAt > b.observedAt ? -1 : 1;
@@ -280,15 +310,24 @@ export function buildPriceManifest(dataset, opts = {}) {
     const {freshness} = priceRowFreshness(row, asOf);
     counts.total += 1;
     counts[freshness] += 1;
-    for (const [map, key] of [[bySeller, row.seller], [byIngredient, row.ingredient]]) {
+    // Ingredients group by canonical id (fava, not 'fava beans' +
+    // fava_beans as two phantom ingredients); the raw recorded labels
+    // stay visible on the entry so nothing is silently renamed.
+    for (const [map, key] of [[bySeller, row.seller],
+      [byIngredient, canonicalPriceIngredient(row.ingredient)]]) {
       const entry = map.get(key) ?? {
         name: key, rows: 0, fresh: 0, stale: 0, unknown: 0,
         latestObservedAt: row.observedAt, oldestObservedAt: row.observedAt,
+        ...(map === byIngredient ? {rawLabels: []} : {}),
       };
       entry.rows += 1;
       entry[freshness] += 1;
       if (row.observedAt > entry.latestObservedAt) entry.latestObservedAt = row.observedAt;
       if (row.observedAt < entry.oldestObservedAt) entry.oldestObservedAt = row.observedAt;
+      if (entry.rawLabels && !entry.rawLabels.includes(row.ingredient)) {
+        entry.rawLabels.push(row.ingredient);
+        entry.rawLabels.sort();
+      }
       map.set(key, entry);
     }
   }

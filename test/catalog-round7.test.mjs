@@ -13,14 +13,15 @@ const ALL_EQUIPMENT=['stove','oven','fridge','food_thermometer'];
 
 // Round 7 added 4 (32 -> 36); round 8 added 4 more (36 -> 40 recipes,
 // 35 -> 39 mains, light stays 1, ingredients stay 33, existing only).
-// Counts below are current; coordinator owns web/docs count strings.
-test('round7+8: 60 draft recipes (59 mains + 1 light) over 46 ingredients after lane C; mirror exact',()=>{
+// Recipe-expansion lane then added 98 original drafts (60 -> 158 recipes,
+// 59 -> 150 mains, 1 -> 8 light, 46 -> 82 ingredients). Counts current.
+test('round7+8+expansion: 158 draft recipes (150 mains + 8 light) over 82 ingredients; mirror exact',()=>{
  const source=JSON.parse(fs.readFileSync(new URL('../data/recipes.json',import.meta.url)));
  assert.deepEqual(CATALOG,source);
- assert.equal(CATALOG.ingredients.length,46);
- assert.equal(CATALOG.recipes.length,60);
- assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='main').length,59);
- assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='light').length,1);
+ assert.equal(CATALOG.ingredients.length,82);
+ assert.equal(CATALOG.recipes.length,158);
+ assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='main').length,150);
+ assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='light').length,8);
  assert.equal(validateCatalog(CATALOG),true);
  const ingredientIds=new Set(CATALOG.ingredients.map(i=>i.id));
  for(const id of NEW){
@@ -39,11 +40,11 @@ test('round7+8: 60 draft recipes (59 mains + 1 light) over 46 ingredients after 
 
 test('round7: new drafts close coverage gaps, not duplicates of existing plates',()=>{
  const mealCount=meal=>CATALOG.recipes.filter(r=>r.meals.includes(meal)).length;
- assert.equal(mealCount('breakfast'),19);
- assert.equal(mealCount('lunch'),41);
- assert.equal(mealCount('dinner'),60);
- // A fourth no-equipment main, and it needs no unknown-allergen oil.
- assert.equal(CATALOG.recipes.filter(r=>r.equipment.length===0).length,4);
+ assert.equal(mealCount('breakfast'),51);
+ assert.equal(mealCount('lunch'),107);
+ assert.equal(mealCount('dinner'),158);
+ // A no-equipment main that needs no unknown-allergen oil (14 such drafts now).
+ assert.equal(CATALOG.recipes.filter(r=>r.equipment.length===0).length,14);
  assert.deepEqual(byId('white_bean_lemon_salad_bread').equipment,[]);
  assert.deepEqual(byId('white_bean_lemon_salad_bread').unknownAllergenIngredientIds,[]);
  // Every ingredient has a second use (lane C gave sugar a second use in
@@ -52,8 +53,8 @@ test('round7: new drafts close coverage gaps, not duplicates of existing plates'
  for(const r of CATALOG.recipes)for(const item of r.items)uses.set(item.ingredient,uses.get(item.ingredient)+1);
  for(const [id,count] of uses)
   assert.ok(count>=2,`${id} used ${count} times`);
- assert.equal(uses.get('cheese'),3);assert.equal(uses.get('milk'),4);assert.equal(uses.get('white_beans'),2);
- assert.equal(uses.get('eggplant'),4);assert.equal(uses.get('okra'),3);
+ assert.equal(uses.get('cheese'),7);assert.equal(uses.get('milk'),11);assert.equal(uses.get('white_beans'),5);
+ assert.equal(uses.get('eggplant'),7);assert.equal(uses.get('okra'),4);
  // Derived allergen fields of the new drafts, exactly.
  assert.deepEqual(byId('white_bean_lemon_salad_bread').knownAllergens,['gluten','wheat']);
  assert.deepEqual(byId('cheese_egg_tomato_skillet').knownAllergens,['egg','gluten','milk','wheat']);

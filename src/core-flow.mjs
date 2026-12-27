@@ -140,6 +140,18 @@ export const INGREDIENT_CATEGORIES=Object.freeze(Object.fromEntries(Object.entri
  coriander_ground:['spices_seasoning'],black_pepper:['spices_seasoning'],
  turmeric:['spices_seasoning'],vinegar:['spices_seasoning'],
  tomato_paste:['vegetables'],minced_meat:['meat'],bulgur:['grains_bread'],
+ cabbage:['vegetables'],corn:['vegetables'],beetroot:['vegetables'],
+ lettuce:['vegetables','herbs'],arugula:['vegetables','herbs'],radish:['vegetables'],
+ spring_onion:['vegetables','herbs'],mushrooms:['vegetables'],hot_pepper:['vegetables'],
+ pumpkin:['vegetables'],taro:['vegetables'],broccoli:['vegetables'],turnip:['vegetables'],
+ banana:['fruit'],orange:['fruit'],dates:['fruit','sweets'],
+ dill:['herbs'],mint_fresh:['herbs'],
+ freekeh:['grains_bread'],couscous:['grains_bread'],oats:['grains_bread'],vermicelli:['grains_bread'],
+ black_eyed_peas:['legumes'],kidney_beans:['legumes'],
+ cottage_cheese:['dairy'],molasses:['sweets'],olives:['vegetables'],
+ paprika:['spices_seasoning'],cinnamon:['spices_seasoning'],ginger_ground:['spices_seasoning'],
+ curry_powder:['spices_seasoning'],sardines:['seafood'],tilapia:['seafood'],
+ peanuts:['nuts_seeds'],sesame_seeds:['nuts_seeds'],raisins:['fruit','sweets'],
 }).map(([id,cats])=>[id,Object.freeze(cats)])));
 export const PLANNED_PRICE_SOURCES=Object.freeze([
  {id:'amazon',ar:'أمازون',en:'Amazon'},

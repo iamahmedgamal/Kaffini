@@ -268,7 +268,7 @@ test('worker: scheduled with refresh disabled validates, bookkeeps to KV, warms 
     fetchImpl: async (url) => { warmed.push(url); return {ok: true}; },
   });
   const summary = await worker.scheduled(
-    {cron: '17 4 * * 1,4'},
+    {cron: '17 4,10,16,22 * * 1,4'},
     {PRICES_KV: kv, SELF_URL: 'https://kaffini-prices.test/', PRICE_REFRESH_ENABLED: '0'},
     {},
   );

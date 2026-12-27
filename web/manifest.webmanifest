@@ -1,6 +1,6 @@
 {
   "background_color": "#F9F2E3",
-  "description": "تجربة داخلية لتخطيط وجبات على قد الميزانية. كل الأسعار والمخزون خياليين، ومفيش شراء أو اتصال بمتاجر حقيقية. Internal lab with fictional prices and inventory; no real stores or purchases.",
+  "description": "تجربة داخلية لتخطيط وجبات على قد الميزانية. أسعار البائعين لقطات من صفحاتهم بتاريخها، وخطة التجربة بأسعار خيالية مكتوب عليها كده. Internal lab: seller prices are dated public-page snapshots; the trial plan uses labelled fictional prices.",
   "dir": "rtl",
   "display": "standalone",
   "icons": [],

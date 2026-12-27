@@ -55,7 +55,8 @@
 //   photoDeleted:true + fallback manual_search — never invented
 //   items; the client lands in manual search with the photo dropped.
 //
-// Cron (Mon+Thu 04:17 UTC, worker/wrangler.toml [triggers]) — the
+// Cron (Mon+Thu 04:17/10:17/16:17/22:17 UTC, one trigger in
+// worker/wrangler.toml [triggers]) — the
 // Cloudflare alternative to the GitHub price-refresh workflow, same
 // code: src/price-refresh-core.mjs (extracted from
 // scripts/price-refresh-runner.mjs; that script is now the Node shell
@@ -130,7 +131,14 @@ export const AI_MAX_BODY_BYTES = 32_768;
 // docs/AI-LAYER.md has the checking steps. Arabic quality of small
 // models must be spot-checked; invalid output falls back anyway.
 export const DEFAULT_AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
-export const PRICE_REFRESH_CRON = '17 4 * * 1,4'; // Mon+Thu 04:17 UTC
+export const PRICE_REFRESH_CRON = '17 4,10,16,22 * * 1,4'; // Mon+Thu, 4 slices/day UTC
+// Workers Free: 50 subrequests/invocation. One slice budgets 40 raw
+// fetches (robots+pages+redirects+retries), leaving headroom for the
+// SELF_URL cache warm; KV operations have their own internal limit.
+// Four slices/day x Mon+Thu = 8 budgeted slices/week, oldest rows
+// first, instead of one ~134-subrequest run that dies mid-way.
+export const PRICE_REFRESH_DEFAULT_MAX_SUBREQUESTS = 40;
+export const PRICE_REFRESH_DEFAULT_MAX_PAGES_PER_SELLER = 6;
 export {DEFAULT_PHOTO_VISION_MODEL};
 // Multipart overhead allowance over the 8 MiB photo cap for the
 // content-length precheck; the photo itself is capped exactly.
@@ -285,6 +293,7 @@ export function createPriceWorker(deps = {}) {
   // (default 20, 0 disables), AI_MAX_CONCURRENT (default 4).
   const aiWindows = new Map(); // ip -> {windowStartMs, count}
   let aiInFlight = 0;
+  let photoInFlight = 0;
   function aiRateLimited(request, env) {
     const perMinute = envBoundedInt(env?.AI_RATE_LIMIT_PER_MINUTE, 20, 0, 600);
     if (!perMinute) return false;
@@ -509,16 +518,21 @@ export function createPriceWorker(deps = {}) {
     const timeoutMs = envBoundedInt(env.AI_TIMEOUT_MS, 8000, 100, 20000);
     let output;
     let timer = null;
+    // The slot is released when the model call itself settles, not when
+    // the timeout race answers: a timed-out call still spends Neurons,
+    // so freeing the slot early would let floods exceed the cap.
+    const modelCall = Promise.resolve().then(() => env.AI.run(model, {
+      messages: [
+        {role: 'system', content: aiRequest.system},
+        {role: 'user', content: aiRequest.user},
+      ],
+      temperature: 0,
+      max_tokens: aiRequest.maxOutputTokens,
+    }));
+    modelCall.then(() => { aiInFlight -= 1; }, () => { aiInFlight -= 1; });
     try {
       output = await Promise.race([
-        Promise.resolve().then(() => env.AI.run(model, {
-          messages: [
-            {role: 'system', content: aiRequest.system},
-            {role: 'user', content: aiRequest.user},
-          ],
-          temperature: 0,
-          max_tokens: aiRequest.maxOutputTokens,
-        })),
+        modelCall,
         new Promise((_, reject) => {
           timer = setTimeout(() => {
             const e = new Error('ai_timeout'); e.code = 'ai_timeout'; reject(e);
@@ -530,7 +544,6 @@ export function createPriceWorker(deps = {}) {
       return fallback(err?.code === 'ai_timeout' ? 'ai_timeout' : 'ai_provider_error');
     } finally {
       if (timer) clearTimeout(timer);
-      aiInFlight -= 1;
     }
     const result = parseAiModelOutput(output);
     if (!result) return fallback('ai_invalid_json');
@@ -550,19 +563,19 @@ export function createPriceWorker(deps = {}) {
   // routes carries photoDeleted:true because nothing is ever stored:
   // the photo exists only in this request's memory and the buffers
   // are zeroed in the finally below, before any response is sent.
-  function photoJson(env, body, status = 200, extraHeaders = {}) {
+  function photoJson(env, body, status = 200, extraHeaders = {}, request = null) {
     return new Response(JSON.stringify(body), {
       status,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
-        ...corsHeaders(env),
+        ...corsHeaders(env, request),
         ...extraHeaders,
       },
     });
   }
 
-  function photoError(env, status, code, message, photoId, extraHeaders) {
+  function photoError(env, status, code, message, photoId, extraHeaders, request = null) {
     return photoJson(env, {
       ok: false,
       error: {code, message},
@@ -572,7 +585,7 @@ export function createPriceWorker(deps = {}) {
       // index, no photo, no provider. The client renders this path
       // for every failure; the server never invents items instead.
       fallback: {mode: 'manual_search', reason: 'vision_unavailable'},
-    }, status, extraHeaders);
+    }, status, extraHeaders, request);
   }
 
   function photoVisionModel(env) {
@@ -588,7 +601,7 @@ export function createPriceWorker(deps = {}) {
     let original = null;
     let clean = null;
     const fail = (status, code, message, extraHeaders) =>
-      photoError(env, status, code, message, photoId, extraHeaders);
+      photoError(env, status, code, message, photoId, extraHeaders, request);
     try {
       const contentType = (request.headers.get('content-type') ?? '')
         .toLowerCase();
@@ -631,16 +644,58 @@ export function createPriceWorker(deps = {}) {
           {'Retry-After': String(verdict.retryAfterSeconds)});
       }
 
+      // Read the body with a hard cap while streaming, exactly like
+      // /api/ai: request.formData() on the original request would
+      // buffer an unbounded chunked body (no content-length) before
+      // the photo size check ever ran.
+      const bodyCap = PHOTO_LIMITS.maxBytes + PHOTO_MULTIPART_OVERHEAD_BYTES;
       let form;
-      try { form = await request.formData(); } catch {
+      try {
+        let bytes;
+        if (request.body && typeof request.body.getReader === 'function') {
+          const reader = request.body.getReader();
+          const chunks = [];
+          let total = 0;
+          for (;;) {
+            const {done, value} = await reader.read();
+            if (done) break;
+            total += value.byteLength;
+            if (total > bodyCap) {
+              await reader.cancel().catch(() => {});
+              return fail(413, 'photo_too_large',
+                `Photo must be at most ${PHOTO_LIMITS.maxBytes} bytes.`);
+            }
+            chunks.push(value);
+          }
+          bytes = new Uint8Array(total);
+          let offset = 0;
+          for (const chunk of chunks) {
+            bytes.set(chunk, offset); offset += chunk.byteLength;
+          }
+        } else {
+          bytes = new Uint8Array(await request.arrayBuffer());
+          if (bytes.length > bodyCap) {
+            return fail(413, 'photo_too_large',
+              `Photo must be at most ${PHOTO_LIMITS.maxBytes} bytes.`);
+          }
+        }
+        form = await new Response(bytes, {
+          headers: {'content-type': contentType},
+        }).formData();
+      } catch {
         return fail(400, 'bad_request', 'Body must be multipart/form-data.');
       }
       const allowedFields = new Set(
         ['photo', 'locale', 'consentVersion', 'retention', 'task']);
+      const seenFields = new Set();
       for (const key of form.keys()) {
         if (!allowedFields.has(key)) {
           return fail(400, 'bad_request', `Unknown field: ${key}`);
         }
+        if (seenFields.has(key)) {
+          return fail(400, 'bad_request', `Duplicate field: ${key}`);
+        }
+        seenFields.add(key);
       }
       // Consent gate: exact current version, retention none,
       // identify-only task. Anything else means the privacy copy the
@@ -700,6 +755,15 @@ export function createPriceWorker(deps = {}) {
         return fail(503, 'vision_unavailable',
           'Photo analysis is unavailable; search manually.');
       }
+      // Concurrency cap like /api/ai: per-IP rate limits do not bound
+      // a many-IP flood against the shared free Neuron quota. Excess
+      // answers the manual-search fallback, never a model call.
+      const maxPhotoConcurrent = envBoundedInt(
+        env.PHOTO_MAX_CONCURRENT, 2, 1, 16);
+      if (photoInFlight >= maxPhotoConcurrent) {
+        return fail(503, 'vision_busy',
+          'Photo analysis is busy; search manually or retry later.');
+      }
 
       // Base64 in chunks: spreading a multi-MB array into
       // String.fromCharCode would blow the call stack.
@@ -712,17 +776,22 @@ export function createPriceWorker(deps = {}) {
         20000, 1000, 60000);
       let output;
       let timer = null;
+      photoInFlight += 1;
+      const visionCall = Promise.resolve().then(() => env.AI.run(model, {
+        messages: [
+          {role: 'system', content: prompt.system},
+          {role: 'user', content: prompt.user},
+        ],
+        image: `data:${stripped.mimeType};base64,${btoa(binary)}`,
+        temperature: 0,
+        max_tokens: PHOTO_VISION_MAX_TOKENS,
+      }));
+      // Slot released on model settle, not on timeout (see /api/ai).
+      visionCall.then(
+        () => { photoInFlight -= 1; }, () => { photoInFlight -= 1; });
       try {
         output = await Promise.race([
-          Promise.resolve().then(() => env.AI.run(model, {
-            messages: [
-              {role: 'system', content: prompt.system},
-              {role: 'user', content: prompt.user},
-            ],
-            image: `data:${stripped.mimeType};base64,${btoa(binary)}`,
-            temperature: 0,
-            max_tokens: PHOTO_VISION_MAX_TOKENS,
-          })),
+          visionCall,
           new Promise((_, reject) => {
             timer = setTimeout(() => {
               const e = new Error('vision_timeout');
@@ -775,7 +844,7 @@ export function createPriceWorker(deps = {}) {
         strippedSegments: stripped.stripped,
         latencyMs: now().getTime() - startedMs,
       }));
-      return photoJson(env, wire);
+      return photoJson(env, wire, 200, {}, request);
     } finally {
       // Zero retention: wipe both buffers before the response leaves.
       if (original) original.fill(0);
@@ -787,10 +856,10 @@ export function createPriceWorker(deps = {}) {
   // well-formed id confirms immediately; a malformed id is a 400,
   // never a silent success. Safe to retry (lane B deletion-pending
   // path) and safe to call after a cancel.
-  function handlePhotoDelete(env, photoId) {
+  function handlePhotoDelete(env, photoId, request = null) {
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(photoId)) {
       return photoError(env, 400, 'invalid_photo_id',
-        'photoId is malformed.', null);
+        'photoId is malformed.', null, {}, request);
     }
     return photoJson(env, {
       ok: true,
@@ -798,7 +867,7 @@ export function createPriceWorker(deps = {}) {
       photoDeleted: true,
       retention: 'none',
       stored: false,
-    });
+    }, 200, {}, request);
   }
 
   async function handleFetch(request, env = {}, ctx = {}) {
@@ -826,7 +895,12 @@ export function createPriceWorker(deps = {}) {
         return errorResponse(request, env, 405, 'method_not_allowed',
           'DELETE /api/photo-calories/analyze/:photoId.', 'DELETE, OPTIONS');
       }
-      return handlePhotoDelete(env, decodeURIComponent(photoDelete[1]));
+      let photoId;
+      try { photoId = decodeURIComponent(photoDelete[1]); } catch {
+        return errorResponse(request, env, 400, 'invalid_photo_id',
+          'photoId is malformed.');
+      }
+      return handlePhotoDelete(env, photoId, request);
     }
     if (!routes.includes(path)) {
       return errorResponse(request, env, 404, 'not_found',
@@ -890,6 +964,12 @@ export function createPriceWorker(deps = {}) {
           enabled: envEnabled(env?.PRICE_REFRESH_ENABLED),
           cron: PRICE_REFRESH_CRON,
           kvBound: Boolean(env?.PRICES_KV?.put),
+          maxSubrequestsPerRun: envBoundedInt(
+            env?.PRICE_REFRESH_MAX_SUBREQUESTS,
+            PRICE_REFRESH_DEFAULT_MAX_SUBREQUESTS, 1, 45),
+          maxPagesPerSeller: envBoundedInt(
+            env?.PRICE_REFRESH_MAX_PAGES_PER_SELLER,
+            PRICE_REFRESH_DEFAULT_MAX_PAGES_PER_SELLER, 1, 50),
         },
       }, baseHeaders(env, loaded, 'health', request));
       return response;
@@ -964,7 +1044,7 @@ export function createPriceWorker(deps = {}) {
     return served.response;
   }
 
-  // Cron entry (Mon+Thu 04:17 UTC). Refreshes structured prices from
+  // Cron entry (Mon+Thu, four slices/day). Refreshes structured prices from
   // the recorded sourceUrls via src/price-refresh-core.mjs — the same
   // code the GitHub-workflow runner executes — then persists to KV
   // when bound. See header for the full contract. Never invents a
@@ -1013,13 +1093,17 @@ export function createPriceWorker(deps = {}) {
           delayMs: envBoundedInt(env?.PRICE_REFRESH_DELAY_MS, 1500, 0, 10000),
           timeoutMs: envBoundedInt(env?.PRICE_REFRESH_TIMEOUT_MS, 15000, 1000, 60000),
           retries: envBoundedInt(env?.PRICE_REFRESH_RETRIES, 1, 0, 2),
+          maxSubrequests: envBoundedInt(
+            env?.PRICE_REFRESH_MAX_SUBREQUESTS,
+            PRICE_REFRESH_DEFAULT_MAX_SUBREQUESTS, 1, 45),
         });
         const result = await runPriceRefresh({
           doc: baseDoc,
           today: asOf,
           policy,
           maxPagesPerSeller: envBoundedInt(
-            env?.PRICE_REFRESH_MAX_PAGES_PER_SELLER, 10, 1, 50),
+            env?.PRICE_REFRESH_MAX_PAGES_PER_SELLER,
+            PRICE_REFRESH_DEFAULT_MAX_PAGES_PER_SELLER, 1, 50),
           log: (line) => logger.log?.(`kaffini-prices refresh ${line}`),
         });
         health = result.health;
@@ -1033,8 +1117,11 @@ export function createPriceWorker(deps = {}) {
             seller: entry.seller,
             status: entry.status,
             pagesFetched: entry.pagesFetched,
+            pagesCapped: entry.pagesCapped ?? 0,
             rowsRefreshed: entry.rowsRefreshed,
             rowsRejected: entry.rowsRejected,
+            rowsSkippedWindow: entry.rowsSkippedWindow ?? 0,
+            budgetExhausted: Boolean(entry.budgetExhausted),
           })),
         };
         // Only a merged doc that still validates with rows may replace

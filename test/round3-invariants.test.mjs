@@ -166,8 +166,10 @@ test('every data-i18n key in index.html has an AR/EN pair in app.mjs', () => {
   for (const key of new Set(keys))
     assert.ok(pairs.has(key), `data-i18n="${key}" has no AR/EN pair in app.mjs dict`);
   // The fictional-pricing label must exist in the page chrome, both languages.
-  assert.match(app, /أسعار ومخزون خياليين/);
-  assert.match(app, /fictional prices and inventory/i);
+  assert.match(app, /خطة التجربة خيالية ومكتوب عليها كده/);
+  assert.match(app, /أسعار البائعين لقطات بتاريخها/);
+  assert.match(app, /trial plan is fictional and labelled/i);
+  assert.match(app, /Seller prices are dated snapshots/i);
 });
 
 test('english share output contains no Arabic; arabic output contains Arabic', () => {

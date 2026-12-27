@@ -1,18 +1,20 @@
 # Kaffini — كفّيني · Egyptian meal-budget prototype
 
-> ## ⚠ FICTIONAL DATA — READ FIRST
-> **Every price, store, inventory level, pantry date and recipe fixture in
-> this repository is fictional.** Nothing here is a real market price, a
-> real store, a real product, or a shopping recommendation.
-> **كل الأسعار والمتاجر والمخزون والتواريخ والوصفات هنا خيالية للتجربة
-> الداخلية — مش أسعار سوق حقيقية.**
-> There is no retailer connection, scraping, ordering, account, payment,
-> deployment or launch. Recipes are original untested drafts: no nutrition,
-> allergy-safety, dietary or health claim is made anywhere in this project.
-> Any text the app shares or prints carries this warning with it.
+> ## ⚠ TWO PRICE WORLDS — READ FIRST
+> **Seller prices are dated public-page snapshots** (seller + source +
+> observed date on every row, stale rows demoted, never live shelf truth
+> and never a shopping recommendation). **The trial checkout beside them
+> is fictional** — its stores, stock and totals are labelled fictional in
+> the UI and in every shared/printed/CSV text.
+> **أسعار البائعين لقطات من صفحاتهم بتاريخها، وخطة التجربة اللي جنبها
+> خيالية ومكتوب عليها كده.**
+> No ordering, account or payment exists. Recipes are original untested
+> drafts; calorie numbers are sourced ranges, not medical advice, and no
+> allergy-safety claim is made anywhere.
 
-**Kaffini / كفّيني** is the approved product/repository name. This branch
-(`muse/working`) is an internal, deterministic, network-free lab prototype:
+**Kaffini / كفّيني** is the approved product/repository name. This is an
+internal lab prototype (planner fully offline-capable; seller prices/AI/
+photo call Kaffini's own Worker when reachable, saved-copy fallback):
 given a budget, household, requested meals, equipment, declared allergies,
 dislikes and confirmed pantry lots, it finds the cheapest complete plan
 over a bounded fictional fixture — or says honestly why it cannot
@@ -24,15 +26,17 @@ real public-page snapshots with seller + source + date, never live
 truth; the trial checkout beside them stays fictional and labelled.
 Current status and handoff notes live in [HANDOFF.md](HANDOFF.md).
 
-## Current state (integrator round, 2026-12-27)
+## Current state (integrator round + closure audit, 2026-12-27)
 
-- `npm test`: **836/836 pass** (deterministic Node unit/invariant suite,
+
+- `npm test`: **860/860 pass** (deterministic Node unit/invariant suite,
+
   no dependencies, no network; TMPDIR outside the repo).
 - Live API wired into the web UI (seller prices + AI explain, saved-copy
   fallback), calories search/photo screens, photo-vision endpoint in
-  the Worker, 60-recipe catalog, 291 extracted price rows, seller
+  the Worker, 158-recipe catalog, 291 extracted price rows, seller
   basket as the result hero over the fictional total, real today/
-  tomorrow plan dates, opt-in planner persistence, SW v9.
+  tomorrow plan dates, opt-in planner persistence, SW v10, demo 1,045,361 bytes.
 - Screenshot matrix proven 2026-12-27: 74 real headless-shell captures
   (6 states x AR/EN x light/dark x 320/390/1440 + print), 0 horizontal
   overflow, 0 contrast failures. Device/Ahmed screenshots still owed.
@@ -46,9 +50,10 @@ Current status and handoff notes live in [HANDOFF.md](HANDOFF.md).
   each module, lifts only its exports, verifies every import against the
   bundle list (target bundled earlier, imported names really exported),
   parse-checks before writing, and refuses a bundle that lost its
-  fictional-data labels. The tracked `meal-budget-demo.html` was
-  regenerated from source at round 7 (571,012 bytes, zero
-  `serviceWorker` references); `node scripts/build-demo.mjs --check`
+  fictional-data labels. The tracked `meal-budget-demo.html` is
+  regenerated from source every round (847,284 bytes at the closure
+  audit, zero `serviceWorker` references);
+  `node scripts/build-demo.mjs --check`
   is the drift gate and reports sizes/hashes/first differing line.
 - **CSV export is wired into the UI (round 6):** plan and shopping-list
   download buttons (fictional-labelled in AR and EN) download the
@@ -65,14 +70,12 @@ Current status and handoff notes live in [HANDOFF.md](HANDOFF.md).
   The vision endpoint is in `worker/` (lane J, Workers AI, zero
   retention by construction); analysis failure falls back to manual
   search (see HANDOFF).
-- **Not proven:** fresh screenshots / print preview of the
-  round-2/3/4/5/6/7 UI, real-browser CSV download / spreadsheet rendering,
-  and real service-worker install/offline lifecycle.
-  The authoring VM has no renderer (headless Chromium is policy-blocked,
-  no Playwright), so visual proof is still owed from a real browser/device
-  (see *Browser suites* below). `scripts/dom-snapshot.mjs` produces text
-  evidence only and labels itself **NOT A SCREENSHOT** — never present it
-  as visual proof.
+- **Not proven:** device/Ahmed screenshots and his verdict, real-browser
+  CSV download / spreadsheet rendering, real service-worker install/
+  offline lifecycle on a device, first Mon/Thu cron run in KV, and live
+  photo-vision (Meta license + probe). The 74-capture headless matrix
+  above is real but is not a device trial. `scripts/dom-snapshot.mjs`
+  produces text evidence only and labels itself **NOT A SCREENSHOT**.
 
 Round 4 (8 parallel lanes): budget scenarios panel (what-if ±%, tiers,
 per-day allowance, fictional-labelled), 8 more draft recipes (32 total),
@@ -100,14 +103,15 @@ with count, honest empty state, hidden-selected count, live meal counts,
 ingredient previews). 283/283 tests; demo regenerated (310,569 bytes).
 
 Round 7 (9 lanes): engine allergy-token fail-open closed + branch-and-bound
-split search; catalog 40 total (39 mains + 1 light) with closed-vocabulary
+split search; catalog 36 total (35 mains + 1 light) with closed-vocabulary
 preferences; share/CSV cap/arithmetic/sanitization hardening; CSS recipe
 grid/hover/progress/reduced-motion; SW v5 runtime-store poisoning guards +
 Accept-Language offline fallback; scenarios per-meal/coverage/break-even +
 integer-exact cost splits; planner stale-lot/ineligible-selected guards;
 build-demo import verification + snapshot CSV/drift gates; fixtures catalog
 identity sync (allergy exclusion now real in the priced demo). 369/369
-tests; demo regenerated (571,012 bytes).
+tests; demo regenerated (359,755 bytes). Round 8 then took the catalog to
+40 and the demo to 571,012 bytes (572/572); see HANDOFF.
 
 ## Features on this branch
 
@@ -133,16 +137,16 @@ tests; demo regenerated (571,012 bytes).
 - **Two data modes, never mixed:**
   - *Original fictional priced example:* 7 synthetic recipes, 2 fictional
     stores, fictional prices/stock/dates.
-  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 60 original bilingual recipe drafts (59 main-meal candidates + 1 light
-    dish explicitly unavailable as a full meal) over 46 ingredients.
-    By meal, the 59 mains split 18 breakfast / 41 lunch / 59 dinner
-    (a main may serve more than one meal; the light dish is listed for
-    breakfast/dinner but never counts as a full meal);
+  - *Expanded original catalog (unpriced):* `data/recipes.json` holds 158 original bilingual recipe drafts (150 main-meal candidates + 8 light
+    dishes explicitly unavailable as a full meal) over 82 ingredients.
+    By meal, the 150 mains split 43 breakfast / 107 lunch / 150 dinner
+    (a main may serve more than one meal; light dishes are listed for
+    breakfast/dinner but never count as a full meal);
     `src/catalog-data.mjs` is its generated, test-verified mirror for
     offline use. The user explicitly selects 1–12 eligible main recipes;
     nothing is silently sliced or auto-reduced, a selection that becomes
-    ineligible stays visible and must be removed by hand, and the light
-    dish is visibly disabled. This mode deliberately has **no stores and
+    ineligible stays visible and must be removed by hand, and light
+    dishes are visibly disabled. This mode deliberately has **no stores and
     no prices** — it never borrows the fictional example's prices. If
     shopping is required the result is not-computable; only a fully
     pantry-covered selection can legitimately cost zero. Catalog structure
@@ -393,7 +397,8 @@ fresh screenshot pass (see *Current state*).
 | `src/price-sources.mjs` / `scripts/extract-prices.mjs` | Seller registry, cadence/TTL, stop-on-block extraction framework |
 | `src/price-refresh.mjs` | Manifest-on-open cache TTL/SWR/offline last-known |
 | `src/price-api-core.mjs` / `src/price-api-client.mjs` / `worker/` | Price API core, app client (own API), Cloudflare Worker (prices + `POST /api/ai` Workers AI + Mon/Thu refresh cron) |
-| `src/price-refresh-core.mjs` | Server-only refresh logic shared by Worker cron + Node runner (structured EGP only, robots, stop-on-block; never in web bundle) |
+| `src/price-refresh-core.mjs` | Server-only refresh logic shared by Worker cron + Node runner (explicit-EGP structured only, pack-aware match, robots, stop-on-block, per-slice fetch budget; never in web bundle) |
+| `src/price-coverage.mjs` / `scripts/price-coverage.mjs` | Price-coverage audit: missing/thin catalog ingredients, tier-0/1 expansion staples, refresh-pass slice plan (no network, no invented prices; docs/PRICE-COVERAGE-AUDIT-2026-12-27.md) |
 | `src/ingredient-taxonomy.mjs` / `data/ingredient-taxonomy.json` | 178 canonical ingredients scaling taxonomy |
 | `src/ai-layer.mjs` | Provider-agnostic in-app AI abstraction, deterministic fallback, no client key |
 | `src/nutrition.mjs` / `data/nutrition-sources.json` | Sourced kcal/100g, meal/day totals, USDA/OFF automation design |
@@ -404,7 +409,7 @@ fresh screenshot pass (see *Current state*).
 | `scripts/price-refresh-runner.mjs` / `.github/workflows/price-refresh.yml` | Self-running scheduled extraction automation |
 | `data/extracted-prices.json` / `data/live-probe-c.json` / `data/live-probe-d.json` / `data/live-probe-e.json` | Extracted/live-probe seller prices with source+date |
 | `web/` | Wizard + result workspace (`index.html`, `app.mjs`, `style.css`, `manifest.webmanifest`, `sw.js`) |
-| `data/recipes.json` | 60 original unpriced recipe drafts, 46 ingredients |
+| `data/recipes.json` | 158 original unpriced recipe drafts, 82 ingredients |
 | `data/synthetic-fixtures.json` | 21 fictional synthetic fixture cases (lean: only the ingredients each recipe uses; `covers` tags name what each case exercises) used by tests and re-solved by the DOM snapshot |
 | `scripts/build-demo.mjs` | Regenerates the standalone offline demo (`--check` = drift gate with first-difference report, `--out` = copy elsewhere) |
 | `scripts/dom-snapshot.mjs` | Text evidence with exit-code checks (NOT a screenshot) |

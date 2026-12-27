@@ -11,13 +11,13 @@ const ALL_EQUIPMENT=['stove','oven','fridge','food_thermometer'];
 // Round 8 counts, for the coordinator's wiring (web/docs strings are not
 // edited in this lane): 36 -> 40 recipes, 35 -> 39 mains, light stays 1,
 // ingredients stay 33 (existing ingredients only, no new allergen source).
-test('round8: 60 draft recipes (59 mains + 1 light) over 46 ingredients after lane C; mirror exact',()=>{
+test('round8+expansion: 158 draft recipes (150 mains + 8 light) over 82 ingredients; mirror exact',()=>{
  const source=JSON.parse(fs.readFileSync(new URL('../data/recipes.json',import.meta.url)));
  assert.deepEqual(CATALOG,source);
- assert.equal(CATALOG.ingredients.length,46);
- assert.equal(CATALOG.recipes.length,60);
- assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='main').length,59);
- assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='light').length,1);
+ assert.equal(CATALOG.ingredients.length,82);
+ assert.equal(CATALOG.recipes.length,158);
+ assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='main').length,150);
+ assert.equal(CATALOG.recipes.filter(r=>r.recipeRole==='light').length,8);
  assert.equal(validateCatalog(CATALOG),true);
  const ingredientIds=new Set(CATALOG.ingredients.map(i=>i.id));
  for(const id of NEW){
@@ -41,31 +41,29 @@ test('round8: 60 draft recipes (59 mains + 1 light) over 46 ingredients after la
 
 test('round8: new drafts close coverage gaps, not duplicates of existing plates',()=>{
  const mealCount=meal=>CATALOG.recipes.filter(r=>r.meals.includes(meal)).length;
- assert.equal(mealCount('breakfast'),19);
- assert.equal(mealCount('lunch'),41);
- assert.equal(mealCount('dinner'),60);
- // Equipment vocabulary is now fully exercised: fridge had no recipe at
- // all, oven had only three, and no-heat mains were breakfast-only.
+ assert.equal(mealCount('breakfast'),51);
+ assert.equal(mealCount('lunch'),107);
+ assert.equal(mealCount('dinner'),158);
+ // Equipment vocabulary is fully exercised across the expanded catalog.
  const equipCount=x=>CATALOG.recipes.filter(r=>r.equipment.includes(x)).length;
- assert.equal(equipCount('stove'),47);
- assert.equal(equipCount('oven'),8);
- assert.equal(equipCount('fridge'),1);
- assert.equal(equipCount('food_thermometer'),11);
- assert.equal(CATALOG.recipes.filter(r=>r.equipment.length===0).length,4);
+ assert.equal(equipCount('stove'),125);
+ assert.equal(equipCount('oven'),17);
+ assert.equal(equipCount('fridge'),3);
+ assert.equal(equipCount('food_thermometer'),26);
+ assert.equal(CATALOG.recipes.filter(r=>r.equipment.length===0).length,14);
  assert.deepEqual(byId('chickpea_yogurt_cucumber_bread').equipment,['fridge']);
  assert.deepEqual(byId('oven_zucchini_eggplant_peppers').equipment,['oven']);
- // Milk leaves the light pudding: every ingredient now has a second use
- // (lane C gave sugar a second use in the sweet-potato bake).
+ // Every ingredient has at least a second use across the expanded catalog.
  const uses=new Map(CATALOG.ingredients.map(i=>[i.id,0]));
  for(const r of CATALOG.recipes)for(const item of r.items)uses.set(item.ingredient,uses.get(item.ingredient)+1);
  for(const [id,count] of uses)assert.ok(count>=2,`${id} used ${count} times`);
- assert.equal(uses.get('milk'),4);assert.equal(uses.get('sugar'),2);
- assert.equal(uses.get('tahini'),3);assert.equal(uses.get('lentils'),3);
- assert.equal(uses.get('zucchini'),3);assert.equal(uses.get('yogurt'),4);
+ assert.equal(uses.get('milk'),11);assert.equal(uses.get('sugar'),3);
+ assert.equal(uses.get('tahini'),8);assert.equal(uses.get('lentils'),7);
+ assert.equal(uses.get('zucchini'),5);assert.equal(uses.get('yogurt'),7);
  const sugarRecipes=CATALOG.recipes.filter(r=>r.items.some(i=>i.ingredient==='sugar'));
- assert.deepEqual(sugarRecipes.map(r=>r.id),['milk_rice_pudding','sweet_potato_milk_bake']);
- // Three of the four need no unknown-allergen oil; only the oven tray does.
- assert.equal(CATALOG.recipes.filter(r=>r.unknownAllergenIngredientIds.length===0).length,12);
+ assert.deepEqual(sugarRecipes.map(r=>r.id),['milk_rice_pudding','sweet_potato_milk_bake','peanut_pasta_cucumber_carrot']);
+ // Three of the round-8 four need no unknown-allergen oil; only the oven tray does.
+ assert.equal(CATALOG.recipes.filter(r=>r.unknownAllergenIngredientIds.length===0).length,30);
  assert.deepEqual(byId('pasta_milk_cheese_sauce').unknownAllergenIngredientIds,[]);
  assert.deepEqual(byId('chickpea_yogurt_cucumber_bread').unknownAllergenIngredientIds,[]);
  assert.deepEqual(byId('brown_lentil_tahini_rice').unknownAllergenIngredientIds,[]);
@@ -83,7 +81,7 @@ test('round8: eligibility follows the new equipment/allergen shape exactly',()=>
  for(const id of NEW)assert.equal(plain.find(c=>c.recipe.id===id).eligible,true,id);
  // Every main is eligible with a full kitchen and no allergies; this is
  // the count the catalog browser script's enabled-input assertion uses.
- assert.equal(plain.filter(c=>c.eligible).length,59);
+ assert.equal(plain.filter(c=>c.eligible).length,150);
  // The fridge draft is the only recipe a fridge-less kitchen loses among
  // the new four, and it stays eligible with no heat source at all.
  const noFridge=catalogCandidates(CATALOG,
@@ -163,6 +161,20 @@ const MENTION={
  turmeric:[/كركم/,/turmeric/i],vinegar:[/خل/,/vinegar/i],
  tomato_paste:[/صلصة الطماطم/,/tomato paste/i],
  minced_meat:[/لحمة مفرومة|اللحمة/,/minced beef/i],bulgur:[/برغل/,/bulgur/i],
+ cabbage:[/كرنب/,/cabbage/i],corn:[/ذرة/,/corn/i],beetroot:[/بنجر/,/beetroot/i],
+ lettuce:[/خس/,/lettuce/i],arugula:[/جرجير/,/arugula/i],radish:[/فجل/,/radish/i],
+ spring_onion:[/بصل أخضر|البصل الأخضر/,/spring onions/i],mushrooms:[/مشروم/,/mushrooms/i],
+ hot_pepper:[/فلفل حار|الفلفل الحار/,/hot pepper/i],pumpkin:[/قرع/,/pumpkin/i],taro:[/قلقاس/,/taro/i],
+ broccoli:[/بروكلي/,/broccoli/i],turnip:[/لفت/,/turnips/i],banana:[/موز/,/banana/i],
+ orange:[/برتقال/,/orange/i],dates:[/تمر/,/dates/i],dill:[/شبت/,/dill/i],
+ mint_fresh:[/نعناع/,/mint/i],freekeh:[/فريك/,/freekeh/i],couscous:[/كسكسي/,/couscous/i],
+ oats:[/شوفان/,/oats/i],vermicelli:[/شعرية/,/vermicelli/i],
+ black_eyed_peas:[/لوبيا/,/black-eyed peas/i],kidney_beans:[/فاصوليا حمراء|الفاصوليا الحمراء/,/kidney beans/i],
+ cottage_cheese:[/جبنة قريش|الجبنة القريش/,/cottage cheese/i],molasses:[/عسل أسود|العسل الأسود/,/molasses/i],
+ olives:[/زيتون/,/olives/i],paprika:[/بابريكا/,/paprika/i],cinnamon:[/قرفة/,/cinnamon/i],
+ ginger_ground:[/زنجبيل/,/ginger/i],curry_powder:[/كاري/,/curry/i],
+ sardines:[/سردين/,/sardines/i],tilapia:[/بلطي/,/tilapia/i],peanuts:[/فول سوداني|الفول السوداني/,/peanuts/i],
+ sesame_seeds:[/سمسم/,/sesame/i],raisins:[/زبيب/,/raisins/i],
 };
 test('round8: steps name every counted ingredient in Arabic and English',()=>{
  assert.deepEqual(Object.keys(MENTION).sort(),CATALOG.ingredients.map(i=>i.id).sort());

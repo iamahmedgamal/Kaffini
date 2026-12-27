@@ -266,7 +266,10 @@ test('cron: refreshes structured EGP only, stop-on-block, robots, writes dataset
   assert.equal(bySeller['Seller C:rice'].observedAt, '2026-11-01', 'robots-disallowed: untouched');
   assert.equal(bySeller['Seller D:rice'].priceEgp, 30, 'loose text is never a price');
   assert.equal(stored.prices.length, 5, 'no row invented or dropped');
-  assert.ok(!calls.includes('https://shop-b.example/pasta'), 'stop-on-block: host not touched again');
+  assert.equal(bySeller['Seller B:pasta'].priceEgp, 20, 'oldest-first/URL order: pasta refreshed before rice blocked');
+  assert.ok(calls.indexOf('https://shop-b.example/rice') > calls.indexOf('https://shop-b.example/pasta'));
+  assert.equal(calls.filter((u) => u.includes('shop-b')).length, 3,
+    'robots + pasta + blocking rice only: host not touched after the block');
   assert.ok(!calls.includes('https://shop-c.example/rice'), 'robots-disallowed page never fetched');
 
   const health = JSON.parse(kv.store[PRICE_HEALTH_KV_KEY]);
@@ -300,7 +303,9 @@ test('cron: no KV bound — refresh runs, nothing persists, bundled keeps servin
     new Request('https://kaffini-prices.test/api/health'), {})).json();
   assert.equal(health.dataSource, 'bundled');
   assert.equal(health.priceRefresh.kvBound, false);
-  assert.equal(health.priceRefresh.cron, '17 4 * * 1,4');
+  assert.equal(health.priceRefresh.cron, '17 4,10,16,22 * * 1,4');
+  assert.equal(health.priceRefresh.maxSubrequestsPerRun, 40);
+  assert.equal(health.priceRefresh.maxPagesPerSeller, 6);
   assert.equal(health.ai.binding, false);
   assert.equal(health.ai.model, DEFAULT_AI_MODEL);
 });
@@ -333,7 +338,7 @@ test('cron: kill switch fetches no seller page; KV read failure never clobbers d
   assert.ok(brokenKv.store[PRICE_HEALTH_KV_KEY]);
 });
 
-test('wrangler.toml: AI + KV bindings, Mon/Thu 04:17 cron, kill switches, no secret', () => {
+test('wrangler.toml: AI + KV bindings, Mon/Thu sliced cron, kill switches, no secret', () => {
   const toml = readFileSync(new URL('../worker/wrangler.toml', import.meta.url), 'utf8');
   assert.match(toml, /\[ai\]\s*\nbinding = "AI"/);
   assert.match(toml, /\[\[kv_namespaces\]\]\s*\nbinding = "PRICES_KV"/);
@@ -342,7 +347,7 @@ test('wrangler.toml: AI + KV bindings, Mon/Thu 04:17 cron, kill switches, no sec
   assert.match(toml, /\[\[kv_namespaces\]\]\s*\nbinding = "PRICES_KV"\s*\nid = "[0-9a-f]{32}"/,
     'real KV namespace id injected, no placeholder left');
   assert.doesNotMatch(toml, /REPLACE_WITH_KV_NAMESPACE_ID/);
-  assert.match(toml, /crons = \["17 4 \* \* 1,4"\]/);
+  assert.match(toml, /crons = \["17 4,10,16,22 \* \* 1,4"\]/);
   assert.match(toml, new RegExp(`AI_MODEL = "${DEFAULT_AI_MODEL.replace(/\//g, '\\/')}"`));
   assert.match(toml, /AI_ENABLED = "1"/);
   assert.match(toml, /PRICE_REFRESH_ENABLED = "1"/);

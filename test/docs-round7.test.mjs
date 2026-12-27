@@ -44,8 +44,8 @@ test('README matches current state: test count, CSV wired, demo size', () => {
   assert.match(readme, /CSV export is wired into the UI \(round 6\)/);
   assert.match(readme, /download-plan-CSV \(fictional prices\)/);
   assert.match(readme, /fictional `price_basis` disclaimer on every data row/);
-  assert.match(readme, /regenerated from source at round 7 \(571,012 bytes/);
-  assert.match(readme, /round-2\/3\/4\/5\/6\/7 UI/);
+  assert.match(readme, /regenerated from source every round \(847,284 bytes/);
+  assert.match(readme, /device\/Ahmed screenshots and his verdict/);
   assert.match(readme, /\*\*Round 5\*\* \(`d1b4f2f`\)/);
   assert.match(readme, /\*\*Round 6\*\* \(`279104d`\)/);
   // The round-5 demo size may only appear as checkpoint history, never as
@@ -60,7 +60,7 @@ test('README matches current state: test count, CSV wired, demo size', () => {
 test('build-demo --check passes on the real tree and reports drift precisely', () => {
   const ok = run(inTree(root, 'scripts/build-demo.mjs'), ['--check']);
   assert.equal(ok.status, 0, ok.stderr);
-  assert.match(ok.stdout, /in sync with web\/ \+ src\/: 845227 bytes/);
+  assert.match(ok.stdout, /in sync with web\/ \+ src\/: 1045361 bytes/);
 
   const dir = copyTree();
   mutate(dir, 'meal-budget-demo.html', text => text + '<!-- drift -->\n');
@@ -68,7 +68,7 @@ test('build-demo --check passes on the real tree and reports drift precisely', (
   assert.equal(drift.status, 1);
   assert.match(drift.stderr, /has drifted from web\/ \+ src\//);
   assert.match(drift.stderr, /tracked:\s+\d+ bytes, \d+ lines, sha256:[0-9a-f]{16}/);
-  assert.match(drift.stderr, /expected: 845227 bytes/);
+  assert.match(drift.stderr, /expected: 1045361 bytes/);
   assert.match(drift.stderr, /first difference at line \d+:/);
   assert.match(drift.stderr, /npm run build:demo/);
 });
@@ -176,7 +176,7 @@ test('dom-snapshot evidence covers CSV, phrase pairs, precache, demo drift', () 
   assert.match(out, /meal plan CSV \(en\): file=kaffini-meal-plan-fictional-/);
   assert.match(out, /bom=true crlfOnly=true/);
   assert.match(out, /standalone demo drift gate/);
-  assert.match(out, /meal-budget-demo\.html: 845227 bytes sha256:[0-9a-f]{16} inSync=true/);
+  assert.match(out, /meal-budget-demo\.html: 1045361 bytes sha256:[0-9a-f]{16} inSync=true/);
   assert.match(out, /CHECKS PASSED:.*share\/CSV disclaimers.*demo drift/);
 });
 

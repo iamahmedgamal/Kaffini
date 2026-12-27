@@ -105,14 +105,15 @@ let extractedRows=EXTRACTED_PRICE_ROWS.map(([ingredient,seller,priceEgp,pack,obs
 // http(s) source. Anything else is dropped, never repaired; an empty
 // or all-invalid answer keeps the snapshot (returns 0).
 function setLiveExtractedRows(rows){
- if(!Array.isArray(rows))return 0;
+ if(!Array.isArray(rows)||rows.length>1000)return 0;
+ const realDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(v??'')&&Number.isFinite(Date.parse(v))&&new Date(Date.parse(v)).toISOString().slice(0,10)===v;
  const clean=[];
  for(const r of rows){
-  if(!r||typeof r.ingredient!=='string'||!r.ingredient||typeof r.seller!=='string'||!r.seller.trim()
-   ||!Number.isFinite(r.priceEgp)||r.priceEgp<=0||typeof r.pack!=='string'||!r.pack.trim()
-   ||!/^\d{4}-\d{2}-\d{2}$/.test(r.observedAt??'')
-   ||!(r.validTo==null||/^\d{4}-\d{2}-\d{2}$/.test(r.validTo))
-   ||!/^https?:\/\/[^\s]+$/.test(r.sourceUrl??''))continue;
+  if(!r||typeof r.ingredient!=='string'||!r.ingredient||r.ingredient.length>60||typeof r.seller!=='string'||!r.seller.trim()||r.seller.length>120
+   ||!Number.isFinite(r.priceEgp)||r.priceEgp<=0||r.priceEgp>1000000||typeof r.pack!=='string'||!r.pack.trim()||r.pack.length>60
+   ||!realDay(r.observedAt)
+   ||!(r.validTo==null||realDay(r.validTo))
+   ||typeof r.sourceUrl!=='string'||r.sourceUrl.length>500||!/^https?:\/\/[^\s]+$/.test(r.sourceUrl))continue;
   clean.push({ingredient:r.ingredient,seller:r.seller.trim(),priceEgp:r.priceEgp,pack:r.pack.trim(),observedAt:r.observedAt,validTo:r.validTo??null,productName:typeof r.productName==='string'?r.productName:'',sourceUrl:r.sourceUrl});
  }
  if(!clean.length)return 0;
@@ -257,7 +258,7 @@ function applyTheme(){const value=theme==='system'?(systemDark.matches?'dark':'l
 $('appearance').onchange=()=>{theme=$('appearance').value;try{localStorage.setItem(themeStorage,theme)}catch{}applyTheme()};
 systemDark.addEventListener('change',()=>{if(theme==='system')applyTheme()});
 applyTheme();
-function labels(){document.title=phrase('كفّيني · تجربة داخلية','Kaffini · Internal lab');document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('lang').textContent=lang==='ar'?'English':'العربية';$('lang').lang=lang==='ar'?'en':'ar';$('lang').setAttribute('aria-label',phrase('التبديل إلى الإنجليزية','Switch to Arabic'));document.querySelector('meta[name="description"]').content=phrase('كفّيني: تجربة داخلية لتخطيط وجبات على قد الميزانية بأسعار ومخزون خياليين، من غير شراء أو متاجر حقيقية.','Kaffini: internal lab for planning meals within a budget, with fictional prices and inventory; no purchases or real stores.');document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));document.querySelectorAll('[data-ar]').forEach(e=>e.textContent=e.dataset[lang]);document.querySelectorAll('.slot-day>strong[data-date]').forEach(e=>e.textContent=formatDay(e.dataset.date));$('appearance').setAttribute('aria-label',t('appearance'));$('catalog-search').placeholder=phrase('مثال: عدس','Example: lentil');$('catalog-search').setAttribute('aria-label',t('catalogSearch'));$('catalog-meal-filter').setAttribute('aria-label',t('catalogMealFilter'));for(const o of $('catalog-meal-filter').options)o.textContent=t(o.dataset.i18n)+' ('+int(o.value==='all'?CATALOG.recipes.length:CATALOG.recipes.filter(r=>r.meals.includes(o.value)).length)+')';$('planner').setAttribute('aria-label',phrase('مخطط الوجبات','Meal planner'));$('result').setAttribute('aria-label',phrase('نتيجة الخطة','Plan result'));$('pantry-expiry').lang=locale();setError(errorKey);$('pantry-status').textContent='';renderLots();status();renderApiStatus();renderCalories();updateOfflineNote();renderPersistNote()}
+function labels(){document.title=phrase('كفّيني · تجربة داخلية','Kaffini · Internal lab');document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('lang').textContent=lang==='ar'?'English':'العربية';$('lang').lang=lang==='ar'?'en':'ar';$('lang').setAttribute('aria-label',phrase('التبديل إلى الإنجليزية','Switch to Arabic'));document.querySelector('meta[name="description"]').content=phrase('كفّيني: خطة أكل على قد ميزانيتك. أسعار البائعين لقطات بتاريخها، وخطة التجربة خيالية ومكتوب عليها كده.','Kaffini: a meal plan that fits your budget. Seller prices are dated snapshots; the trial plan is fictional and labelled.');document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));document.querySelectorAll('[data-ar]').forEach(e=>e.textContent=e.dataset[lang]);document.querySelectorAll('.slot-day>strong[data-date]').forEach(e=>e.textContent=formatDay(e.dataset.date));$('appearance').setAttribute('aria-label',t('appearance'));$('catalog-search').placeholder=phrase('مثال: عدس','Example: lentil');$('catalog-search').setAttribute('aria-label',t('catalogSearch'));$('catalog-meal-filter').setAttribute('aria-label',t('catalogMealFilter'));for(const o of $('catalog-meal-filter').options)o.textContent=t(o.dataset.i18n)+' ('+int(o.value==='all'?CATALOG.recipes.length:CATALOG.recipes.filter(r=>r.meals.includes(o.value)).length)+')';$('planner').setAttribute('aria-label',phrase('مخطط الوجبات','Meal planner'));$('result').setAttribute('aria-label',phrase('نتيجة الخطة','Plan result'));$('pantry-expiry').lang=locale();setError(errorKey);$('pantry-status').textContent='';renderLots();status();renderApiStatus();renderCalories();updateOfflineNote();renderPersistNote()}
 for(const [i,date] of inputDates.entries()){const group=el('div',null,'slot-day');const hd=el('strong',formatDay(date));hd.dataset.date=date;const row=el('div');for(const m of mealKeys){const l=check('slot_'+i+'_'+m,({breakfast:'فطار',lunch:'غدا',dinner:'عشا'})[m],({breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner'})[m],m!=='dinner');l.querySelector('input').setAttribute('aria-label',formatDay(date)+' '+meal(m));row.append(l)}append(group,hd,row);$('slot-options').append(group)}
 for(const [id,ar,en,on] of [['stove','بوتاجاز','Stovetop',true],['oven','فرن','Oven',false],['fridge','تلاجة','Fridge',true],['food_thermometer','ترمومتر','Thermometer',false]])$('equipment-options').append(check(id,ar,en,on));
 for(const id of allergyKeys)$('allergy-options').append(check('allergy_'+id,...allergyLabels[id],false));
@@ -391,7 +392,7 @@ function renderApiStatus(){
  const node=$('api-status');if(!node)return;
  const retry=$('api-retry');
  if(apiState.status==='live'){
-  node.textContent=phrase('أسعار البائعين محدّثة','Seller prices up to date')
+  node.textContent=phrase('أسعار البائعين من المصادر','Seller prices from sources')
    +(apiState.asOf?phrase(' · لحد ',' · as of ')+formatDay(apiState.asOf):'')
    +(apiState.count?' · '+counted(apiState.count,{zero:'سعر',one:'سعر',two:'سعرين',few:'أسعار',many:'سعر',other:'سعر'},{one:'price',other:'prices'}):'');
   node.dataset.state='live';if(retry)retry.hidden=true;

@@ -163,10 +163,19 @@ a regenerated dataset either of two ways:
 Rollback is the same moves in reverse: redeploy the previous commit,
 or delete/replace the KV key. There is no database to migrate.
 
-## Cron: Mon+Thu 04:17 UTC price refresh
+## Cron: Mon+Thu sliced price refresh (4 slices/day)
 
-`worker/wrangler.toml` registers one Cron Trigger (`17 4 * * 1,4`,
-free plan allows 5/account) — the Cloudflare alternative to the
+`worker/wrangler.toml` registers one Cron Trigger
+(`17 4,10,16,22 * * 1,4` — four slices each Mon/Thu, still 1 of the
+free plan's 5 triggers/account). Slicing is not optional: Workers
+Free caps **50 subrequests per invocation**, while one unbudgeted
+pass over the recorded dataset plans ~134 (114 capped pages +
+robots). Each slice therefore budgets 40 raw fetches
+(`PRICE_REFRESH_MAX_SUBREQUESTS`, bounded 1..45; robots, redirects
+and retries count), checks sellers/pages **oldest-observation
+first**, and records budget-deferred sellers as `skipped` in health
+instead of dying mid-run. See
+`docs/PRICE-COVERAGE-AUDIT-2026-12-27.md`. — the Cloudflare alternative to the
 GitHub price-refresh workflow, running the exact same
 `src/price-refresh-core.mjs` logic as `scripts/price-refresh-runner.mjs`
 (the runner is now the Node shell: filesystem, extractor modules,
@@ -174,15 +183,18 @@ CLI). The `scheduled` handler in `worker/index.mjs`:
 
 - re-checks the public `sourceUrl`s already recorded in the current
   dataset (KV first, else bundled), sequentially at an ordinary rate
-  (per-host delay, default 1.5 s; per-seller page cap, default 10),
+  (per-host delay, default 1.5 s; per-seller page cap, default 6/slice),
   `robots.txt` respected, honest `KaffiniPriceRefresh` User-Agent,
 - **stop-on-block per seller/host**: 401/403/429 or a captcha page
   stops that seller and host for the run — no retry, no workaround,
   no login/captcha/paywall bypass, social hosts never fetched,
-- merges **only validated structured EGP prices** (JSON-LD Product
-  offers / og:price meta / microdata) whose product name confidently
-  matches the recorded product; loose page text, wrong currency and
-  >5x price jumps are rejected. **No price is ever invented**; rows
+- merges **only validated structured prices with an explicit EGP
+  currency** (JSON-LD Product offers / og:price meta / microdata)
+  whose product name and stated pack size confidently match the
+  recorded product; loose page text, missing/wrong currency,
+  AggregateOffer lowPrice, unavailable offers, pack conflicts,
+  ambiguous ties and >5x price jumps are rejected. Expired
+  flyer-window rows are never refreshed from their old flyer page. **No price is ever invented**; rows
   nobody refreshed keep their recorded date and stale-demote,
 - writes the merged dataset (`extracted-prices.json`), health
   (`price-refresh-health.json`), `manifest.json` and `last-cron.json`
@@ -193,7 +205,7 @@ CLI). The `scheduled` handler in `worker/index.mjs`:
 
 Kill switch: `PRICE_REFRESH_ENABLED=0` in `[vars]` reduces the cron
 to validation/bookkeeping — no seller page is fetched. Rate knobs
-(`PRICE_REFRESH_MAX_PAGES_PER_SELLER`, `_DELAY_MS`, `_TIMEOUT_MS`,
+(`PRICE_REFRESH_MAX_PAGES_PER_SELLER`, `_MAX_SUBREQUESTS`, `_DELAY_MS`, `_TIMEOUT_MS`,
 `_RETRIES`) are bounded in code; see `worker/wrangler.toml`.
 
 Honest limits: flyer/aggregator-sourced rows whose pages carry no

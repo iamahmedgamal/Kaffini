@@ -53,7 +53,8 @@ export const LIGHT_MAX_DRY_STAPLE_GRAMS_PER_SERVING = 20;
 
 // Dry staples whose catalog grams are dry weight. Ingredient ids are the
 // catalog's own; anything else simply is not counted as a dry staple.
-const rfDryStaples = new Set(['rice', 'lentils', 'red_lentils', 'pasta', 'flour']);
+const rfDryStaples = new Set(['rice', 'lentils', 'red_lentils', 'pasta', 'flour',
+  'bulgur', 'freekeh', 'couscous', 'oats', 'vermicelli']);
 const rfMaxRecipes = 500; // matches MAX_CATALOG_RECIPES in catalog-adapter
 const rfMaxItems = 50; // matches MAX_RECIPE_ITEMS in catalog-adapter
 

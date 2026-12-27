@@ -13,6 +13,8 @@
 // v4: CSV download buttons wired into web/app.mjs (round 6 lane A).
 // v5: round 7 (9 lanes) precached-file changes + worker hardening.
 // v7: round 8 integrated (precache +6 modules, catalog 40, web changes).
+// v10: closure-audit web fixes (honest API wording, live-row bounds,
+// 48px alternatives target, manifest/index wording).
 // v9: integrator union (live API + calories/photo + lane I/D/H/J
 // precached-file changes; precache is the union below).
 // v8: live API wiring (precache + price-api-core/client + ai-layer;
@@ -49,9 +51,11 @@
 // served (network-first, precached shell offline) but its query string is
 // never stored. src/share-list.mjs / src/share-plan.mjs are shell *code*
 // modules the page imports, not shared content.
+// v10: browser-proof lane — api-status pill radius fix in web/style.css
+// (precached file changed, VERSION bumps per the rule above).
 // v8: audit lane H — allergy checkboxes completed in web/app.mjs and
 // actual-body size guard below; precached files changed, so VERSION bumps.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -103,7 +107,7 @@ const shellKey = pathname => self.location.origin + pathname;
 // body would otherwise poison the offline shell until the next version.
 // Every guard fails safe: skipping a store only loses a revalidation
 // refresh, it never breaks the response returned to the page.
-const MAX_RUNTIME_SHELL_BYTES = 4 * 1024 * 1024; // largest shell file ~72 KB
+const MAX_RUNTIME_SHELL_BYTES = 4 * 1024 * 1024; // largest shell file ~143 KB
 const SHELL_CONTENT_TYPES = [
   [/\.html$/, ['text/html']],
   [/\.css$/, ['text/css']],

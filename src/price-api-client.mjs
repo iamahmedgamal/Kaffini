@@ -44,6 +44,9 @@ export class PriceApiError extends Error {
 }
 
 const DEFAULT_TIMEOUT_MS = 5000;
+// Hard cap on an API answer body: 1000 price rows are ~0.5 MB; anything
+// far beyond that is a broken/hostile endpoint, not data to buffer.
+export const PRICE_API_MAX_BODY_BYTES = 2 * 1024 * 1024;
 const DEFAULT_CACHE_TTL_MS = 300_000; // 5 min, matches Worker max-age
 
 // Pure offline query over the bundled dataset — exported for the app's
@@ -113,6 +116,33 @@ function validateManifestPayload(payload) {
   return payload;
 }
 
+async function readJsonCapped(response) {
+  const declared = Number(response.headers?.get?.('content-length'));
+  if (Number.isFinite(declared) && declared > PRICE_API_MAX_BODY_BYTES) {
+    throw new PriceApiError('payload_too_large', 'Price API answer too large');
+  }
+  if (response.body && typeof response.body.getReader === 'function') {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > PRICE_API_MAX_BODY_BYTES) {
+        await reader.cancel().catch(() => {});
+        throw new PriceApiError('payload_too_large', 'Price API answer too large');
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  return response.json();
+}
+
 // createPriceApiClient({baseUrl, bundledData, fetchImpl, now,
 //                       timeoutMs, cacheTtlMs})
 // baseUrl: e.g. 'https://kaffini-prices.<subdomain>.workers.dev'
@@ -149,30 +179,39 @@ export function createPriceApiClient(opts = {}) {
         ...(controller ? {signal: controller.signal} : {}),
       });
     } catch (err) {
+      if (timer) clearTimeout(timer);
       throw new PriceApiError(
         err?.name === 'AbortError' ? 'timeout' : 'network_error',
         `Price API request failed: ${err?.message ?? err}`,
       );
+    }
+    // The timeout stays armed while the body is read: clearing it at
+    // headers would let a slow-drip body hang the caller forever.
+    try {
+      if (response.status === 304 && cached) {
+        cached.atMs = now().getTime();
+        return {body: cached.body, fromCache: true};
+      }
+      if (!response.ok) {
+        throw new PriceApiError(`http_${response.status}`,
+          `Price API answered HTTP ${response.status}`);
+      }
+      let body;
+      try {
+        body = await readJsonCapped(response);
+      } catch (err) {
+        if (err instanceof PriceApiError) throw err;
+        if (err?.name === 'AbortError') {
+          throw new PriceApiError('timeout', 'Price API body timed out');
+        }
+        throw new PriceApiError('invalid_json', 'Price API did not return JSON');
+      }
+      const etag = response.headers?.get?.('etag') ?? null;
+      cache.set(url, {atMs: now().getTime(), etag, body});
+      return {body, fromCache: false};
     } finally {
       if (timer) clearTimeout(timer);
     }
-    if (response.status === 304 && cached) {
-      cached.atMs = now().getTime();
-      return {body: cached.body, fromCache: true};
-    }
-    if (!response.ok) {
-      throw new PriceApiError(`http_${response.status}`,
-        `Price API answered HTTP ${response.status}`);
-    }
-    let body;
-    try {
-      body = await response.json();
-    } catch {
-      throw new PriceApiError('invalid_json', 'Price API did not return JSON');
-    }
-    const etag = response.headers?.get?.('etag') ?? null;
-    cache.set(url, {atMs: now().getTime(), etag, body});
-    return {body, fromCache: false};
   }
 
   function fallbackOrThrow(err, makeBundled) {

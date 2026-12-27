@@ -14,22 +14,23 @@ const recipes = readJson('recipes.json');
 const extracted = readJson('extracted-prices.json');
 const index = buildTaxonomyIndex(taxonomy);
 
-test('source counts: 60 recipes, 46 catalog ingredients, 291 extracted rows', () => {
+test('source counts: 158 recipes, 82 catalog ingredients, 291 extracted rows', () => {
   assert.deepEqual(CATALOG, recipes);
-  assert.equal(recipes.recipes.length, 60);
-  assert.equal(recipes.ingredients.length, 46);
+  assert.equal(recipes.recipes.length, 158);
+  assert.equal(recipes.ingredients.length, 82);
   assert.equal(extracted.prices.length, 291);
   assert.equal(taxonomy.generatedFrom.commit, 'b8e30d4');
-  assert.equal(taxonomy.generatedFrom.catalogRecipes, 60);
+  assert.equal(taxonomy.generatedFrom.catalogRecipes, 158);
+  assert.equal(taxonomy.generatedFrom.catalogIngredients, 82);
   assert.equal(taxonomy.generatedFrom.extractedRawLabels, 48);
   assert.equal(taxonomy.generatedFrom.extractedCanonicalIngredients, 45);
 });
 
-test('taxonomy scales: 178 canonical = 46 catalog + 1 extracted-only + 131 expansion', () => {
+test('taxonomy scales: 178 canonical = 82 catalog + 1 extracted-only + 95 expansion', () => {
   assert.equal(taxonomy.ingredients.length, 178);
   const byStatus = {};
   for (const ing of taxonomy.ingredients) byStatus[ing.status] = (byStatus[ing.status] ?? 0) + 1;
-  assert.deepEqual(byStatus, { catalog: 46, extracted_only: 1, expansion_candidate: 131 });
+  assert.deepEqual(byStatus, { catalog: 82, extracted_only: 1, expansion_candidate: 95 });
   assert.equal(taxonomy.categories.length, 12);
   assert.deepEqual(
     [...new Set(taxonomy.ingredients.map((i) => i.stapleTier))].sort(),
@@ -38,7 +39,7 @@ test('taxonomy scales: 178 canonical = 46 catalog + 1 extracted-only + 131 expan
   assert.equal(taxonomy.scaling.targetRecipes, 500);
   assert.equal(taxonomy.scaling.targetProducts, 1000);
   assert.ok(taxonomy.scaling.productsPerCanonicalNeededAtTaxonomySize < 6);
-  assert.equal(taxonomy.scaling.projectedSlotsAt500RecipesSameAverage, 3841.7);
+  assert.equal(taxonomy.scaling.projectedSlotsAt500RecipesSameAverage, 3959.0);
 });
 
 test('every canonical ingredient has AR/EN names, aliases, seller search, category, tier, unit family', () => {
@@ -77,7 +78,7 @@ test('raw extracted labels canonicalise: 48 labels -> 45 ingredients, 44 catalog
   assert.equal(report.extractedRawLabels, 48);
   assert.equal(report.extractedCanonicalIngredients, 45);
   assert.equal(report.coveredIngredientIds.length, 44);
-  assert.equal(report.missingIngredientIds.length, 2);
+  assert.equal(report.missingIngredientIds.length, 38);
   assert.deepEqual(report.extractedOnlyIds, ['tea']);
   assert.deepEqual(taxonomy.mapping.catalogCoveredByExtractedLabel, report.coveredIngredientIds);
   assert.deepEqual(
@@ -93,15 +94,20 @@ test('raw extracted labels canonicalise: 48 labels -> 45 ingredients, 44 catalog
   }
 });
 
-test('coverage after lane C: 457/461 ingredient slots, 56 recipes fully label-covered', () => {
+test('coverage after expansion: 1058/1251 ingredient slots, 63 recipes fully label-covered', () => {
   const report = coverageReport(taxonomy, recipes, extracted);
-  assert.equal(report.ingredientSlotsCovered, 457);
-  assert.equal(report.ingredientSlotsTotal, 461);
-  assert.equal(report.fullyCoveredRecipeIds.length, 56);
-  assert.deepEqual(report.missingByRecipeUse, [
-    { id: 'bulgur', recipeCount: 2 },
-    { id: 'turmeric', recipeCount: 2 },
-  ]);
+  assert.equal(report.ingredientSlotsCovered, 1058);
+  assert.equal(report.ingredientSlotsTotal, 1251);
+  assert.equal(report.fullyCoveredRecipeIds.length, 63);
+  // Stored snapshot matches the recomputed missing list exactly; the
+  // heaviest missing ingredient is paprika, bulgur/turmeric still missing.
+  assert.deepEqual(report.missingByRecipeUse,
+    taxonomy.mapping.catalogMissingByRecipeUse);
+  assert.deepEqual(report.missingByRecipeUse[0], { id: 'paprika', recipeCount: 20 });
+  assert.ok(report.missingByRecipeUse.some(
+    (entry) => entry.id === 'bulgur' && entry.recipeCount === 6));
+  assert.ok(report.missingByRecipeUse.some(
+    (entry) => entry.id === 'turmeric' && entry.recipeCount === 4));
 });
 
 test('ambiguous generic labels never resolve silently; specific aliases do', () => {
@@ -130,15 +136,17 @@ test('seller search terms are form-specific with exclusions for exact-form ingre
   assert.equal(searchTermsFor(index, 'missing-id'), null);
 });
 
-test('extraction queue: only bulgur and turmeric missing, tier-then-use order', () => {
+test('extraction queue: 38 missing after expansion, tier-then-use order', () => {
   const queue = extractionQueue(taxonomy, recipes, extracted);
-  assert.equal(queue.length, 2);
-  assert.equal(queue[0].id, 'bulgur');
-  assert.equal(queue[0].recipeCount, 2);
+  assert.equal(queue.length, 38);
+  assert.equal(queue[0].id, 'banana');
+  assert.equal(queue[0].recipeCount, 4);
   assert.ok(queue.every((entry) => entry.search?.ar.length && entry.search?.en.length));
   assert.ok(!queue.some((entry) => ['tea', 'minced_meat', 'rice', 'garlic', 'cumin', 'lemon'].includes(entry.id)));
-  assert.deepEqual(queue.map((entry) => entry.auditAction),
-    ['extract_next', 'extract_next']);
+  assert.deepEqual(
+    queue.filter((entry) => entry.auditAction === 'extract_next')
+      .map((entry) => entry.id).sort(),
+    ['bulgur', 'turmeric']);
   const tiers = queue.map((entry) => entry.stapleTier);
   assert.deepEqual(tiers, [...tiers].sort((a, b) => a - b));
 });

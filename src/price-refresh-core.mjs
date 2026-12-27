@@ -8,15 +8,28 @@
 // Cloudflare cron that the GitHub-workflow runner runs on Node — one
 // implementation, two schedulers, no drift.
 //
-// Policy (unchanged from the runner, Ahmed 2026-12-27): re-check only
-// the public sourceUrls already recorded in the dataset, sequentially
-// at an ordinary rate, robots.txt respected, honest User-Agent,
-// stop-on-block per seller/host (401/403/429/captcha: no retry, no
-// workaround), and refresh a row ONLY from structured price data
-// (JSON-LD Product offers / og:price meta / microdata) in EGP whose
-// product name confidently matches the recorded product. A price is
-// never invented, estimated, or scraped from loose text; rows nobody
+// Policy (Ahmed 2026-12-27): re-check only the public sourceUrls
+// already recorded in the dataset, sequentially at an ordinary rate,
+// robots.txt respected, honest User-Agent, stop-on-block per
+// seller/host (401/403/429/captcha — including on robots.txt itself:
+// no retry, no workaround), and refresh a row ONLY from structured
+// price data (JSON-LD Product offers / og:price meta / microdata)
+// with an explicit EGP currency whose product name AND stated pack
+// size confidently match the recorded product. A price is never
+// invented, estimated, or scraped from loose text; rows nobody
 // refreshed keep their recorded date and stale-demote in the app.
+// Expired/not-yet-started flyer-window rows are never refreshed from
+// their old flyer page (that would resurrect an expired offer as
+// fresh); they need a new flyer extraction with a new window.
+//
+// Fetch budget: Cloudflare Workers Free allows 50 subrequests per
+// invocation, and the recorded dataset plans ~134 (114 capped pages
+// + 20 robots.txt) — an unbudgeted cron dies mid-run and retries the
+// platform error as if it were transient. createFetchPolicy therefore
+// counts EVERY raw fetch (robots, pages, redirects, retries) against
+// maxSubrequests and stops cleanly with BudgetExhaustedError; pages
+// are ordered oldest-observation-first so each budgeted slice covers
+// the stalest rows instead of re-checking the same first pages.
 
 export const USER_AGENT =
   'KaffiniPriceRefresh/1.0 (+https://github.com/iamahmedgamal/Kaffini)';
@@ -51,6 +64,16 @@ export class BlockedError extends Error {
     this.name = 'BlockedError';
     this.status = status;
     this.host = host;
+  }
+}
+
+// The per-invocation fetch budget is spent. Not a seller failure and
+// never retried: the run stops fetching, records what it did, and the
+// next scheduled slice continues with the then-oldest rows.
+export class BudgetExhaustedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'BudgetExhaustedError';
   }
 }
 
@@ -173,14 +196,40 @@ function decodeEntities(s) {
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ');
 }
 
+// Strict money parse: a plain number, or a string that is exactly one
+// amount (optional thousands separators / EGP label). Ranges
+// ("45 - 60"), negatives and concatenated junk are rejected, never
+// mangled into a price the page did not state.
+export function parseStructuredPrice(raw) {
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw > 0 && raw <= MAX_PRICE_EGP ? raw : null;
+  }
+  if (typeof raw !== 'string') return null;
+  const m = /^\s*(?:EGP|LE|ج\.?م\.?)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*(?:EGP|LE|ج\.?م\.?)?\s*$/i
+    .exec(raw);
+  if (!m) return null;
+  const price = Number(m[1].replace(/,/g, ''));
+  return Number.isFinite(price) && price > 0 && price <= MAX_PRICE_EGP ? price : null;
+}
+
+const UNAVAILABLE = /outofstock|soldout|discontinued|preorder/i;
+
 function priceFromOffer(offer) {
   if (!offer || typeof offer !== 'object') return null;
+  // AggregateOffer lowPrice is the cheapest variant, not this
+  // product's price; only a concrete Offer price counts.
+  const type = offer['@type'];
+  const types = Array.isArray(type) ? type : [type];
+  if (types.includes('AggregateOffer')) return null;
+  if (typeof offer.availability === 'string' && UNAVAILABLE.test(offer.availability)) {
+    return null;
+  }
+  // Explicit EGP only. A missing currency is unknown money, not EGP
+  // by assumption (docs/PRICE-PIPELINE.md ground rule 2).
   const currency = offer.priceCurrency
     ?? offer.priceSpecification?.priceCurrency ?? null;
-  if (currency && String(currency).toUpperCase() !== 'EGP') return null;
-  const raw = offer.price ?? offer.lowPrice ?? offer.priceSpecification?.price;
-  const price = Number(String(raw ?? '').replace(/[^0-9.]/g, ''));
-  return Number.isFinite(price) && price > 0 && price <= MAX_PRICE_EGP ? price : null;
+  if (!currency || String(currency).trim().toUpperCase() !== 'EGP') return null;
+  return parseStructuredPrice(offer.price ?? offer.priceSpecification?.price);
 }
 
 function collectProducts(node, out) {
@@ -195,7 +244,8 @@ function collectProducts(node, out) {
       if (price !== null) out.push({ name: decodeEntities(node.name), priceEgp: price });
     }
   }
-  for (const key of ['@graph', 'itemListElement', 'item', 'mainEntity']) {
+  for (const key of ['@graph', 'itemListElement', 'item', 'mainEntity',
+    'hasVariant', 'isVariantOf', 'itemOffered']) {
     if (node[key]) collectProducts(node[key], out);
   }
 }
@@ -215,21 +265,19 @@ export function extractStructuredPrices(html) {
       `<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${prop}["']`, 'i');
     return decodeEntities((text.match(re) ?? text.match(re2))?.[1] ?? '');
   };
-  const metaPrice = Number(meta('product:price:amount') || meta('og:price:amount'));
+  const metaPrice = parseStructuredPrice(
+    meta('product:price:amount') || meta('og:price:amount'));
   const metaCurrency = meta('product:price:currency') || meta('og:price:currency');
   const ogTitle = meta('og:title');
-  if (Number.isFinite(metaPrice) && metaPrice > 0 && metaPrice <= MAX_PRICE_EGP
-    && (!metaCurrency || metaCurrency.toUpperCase() === 'EGP') && ogTitle) {
+  if (metaPrice !== null && metaCurrency.trim().toUpperCase() === 'EGP' && ogTitle) {
     out.push({ name: ogTitle, priceEgp: metaPrice });
   }
-  const micro = text.match(/itemprop=["']price["'][^>]*content=["']([0-9.]+)["']/i)
-    ?? text.match(/content=["']([0-9.]+)["'][^>]*itemprop=["']price["']/i);
+  const micro = text.match(/itemprop=["']price["'][^>]*content=["']([^"']+)["']/i)
+    ?? text.match(/content=["']([^"']+)["'][^>]*itemprop=["']price["']/i);
   const microCurrency = text.match(/itemprop=["']priceCurrency["'][^>]*content=["']([^"']+)["']/i)?.[1];
-  if (micro && ogTitle && (!microCurrency || microCurrency.toUpperCase() === 'EGP')) {
-    const price = Number(micro[1]);
-    if (Number.isFinite(price) && price > 0 && price <= MAX_PRICE_EGP) {
-      out.push({ name: ogTitle, priceEgp: price });
-    }
+  if (micro && ogTitle && microCurrency?.trim().toUpperCase() === 'EGP') {
+    const price = parseStructuredPrice(micro[1]);
+    if (price !== null) out.push({ name: ogTitle, priceEgp: price });
   }
   return out;
 }
@@ -242,22 +290,65 @@ export function nameTokens(name) {
     .filter((t) => t.length >= 3 && !STOP_TOKENS.has(t) && !/^\d+$/.test(t)));
 }
 
+// Stated pack sizes in a product name/pack string, normalised to
+// base units (g / ml / piece). "Rice 5 kg" vs recorded "Rice 1 kg"
+// must not match just because the words agree — the old token match
+// stripped digits and units, so a different pack's price could
+// overwrite the recorded row whenever it was within the 5x jump cap.
+const SIZE_UNITS = [
+  [/(\d+(?:\.\d+)?)\s*(?:kg|كيلوجرام|كيلو|كجم)(?![a-z\u0600-\u06FF])/gi, 'mass', 1000],
+  [/(\d+(?:\.\d+)?)\s*(?:g|gm|grams?|جرام|غرام|جم)(?![a-z\u0600-\u06FF])/gi, 'mass', 1],
+  [/(\d+(?:\.\d+)?)\s*(?:l|liters?|litres?|لتر|ليتر)(?![a-z\u0600-\u06FF])/gi, 'volume', 1000],
+  [/(\d+(?:\.\d+)?)\s*(?:ml|milliliters?|millilitres?|ملليلتر|مليلتر|مل)(?![a-z\u0600-\u06FF])/gi, 'volume', 1],
+  [/(\d+(?:\.\d+)?)\s*(?:pcs|pieces?|units?|قطعة|قطع|حبة|بيضات|بيضة)(?![a-z\u0600-\u06FF])/gi, 'count', 1],
+];
+export function statedPackSizes(text) {
+  const sizes = [];
+  const normalised = String(text ?? '')
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  for (const [re, dimension, factor] of SIZE_UNITS) {
+    for (const m of normalised.matchAll(re)) {
+      const base = Number(m[1]) * factor;
+      if (base > 0) sizes.push({ dimension, base });
+    }
+  }
+  return sizes;
+}
+
+function packSizesConflict(recordedText, candidateName) {
+  const recorded = statedPackSizes(recordedText);
+  const candidate = statedPackSizes(candidateName);
+  if (!recorded.length || !candidate.length) return false;
+  // Conflict only when both state the same dimension and no stated
+  // size agrees (within 2% for 999g/1kg-style labelling).
+  return recorded.some((r) => candidate.some((c) => c.dimension === r.dimension)
+    && !candidate.some((c) => c.dimension === r.dimension
+      && Math.abs(c.base - r.base) <= Math.max(1, r.base * 0.02)));
+}
+
 // Confident match only: most of the recorded product's significant tokens
 // must appear in the page product's name (and at least two, unless the
-// recorded name has just one). Ambiguous listings refresh nothing.
-export function matchStructuredPrice(candidates, productName) {
+// recorded name has just one), the stated pack size must not conflict,
+// and the winner must be unambiguous — two equally-good candidates at
+// different prices refresh nothing. `pack` is the recorded row's pack.
+export function matchStructuredPrice(candidates, productName, pack = '') {
   const wanted = nameTokens(productName);
   if (!wanted.size || !candidates?.length) return null;
-  let best = null;
+  const scored = [];
   for (const c of candidates) {
+    if (packSizesConflict(`${productName} ${pack ?? ''}`, c.name)) continue;
     const have = nameTokens(c.name);
     const hits = [...wanted].filter((t) => have.has(t)).length;
     const ratio = hits / wanted.size;
-    if (hits >= Math.min(2, wanted.size) && ratio >= 0.6
-      && (!best || ratio > best.ratio)) {
-      best = { ...c, ratio };
+    if (hits >= Math.min(2, wanted.size) && ratio >= 0.6) {
+      scored.push({ ...c, ratio });
     }
   }
+  if (!scored.length) return null;
+  scored.sort((a, b) => b.ratio - a.ratio);
+  const [best, runnerUp] = scored;
+  if (runnerUp && runnerUp.ratio === best.ratio
+    && runnerUp.priceEgp !== best.priceEgp) return null;
   return best;
 }
 
@@ -330,6 +421,11 @@ export function healthMarkdown(health) {
     `Sellers: ${t.ok} ok · ${t.blocked} blocked · ${t.error} error · ${t.skipped} skipped`
       + ` — rows refreshed ${t.rowsRefreshed}, rejected ${t.rowsRejected},`
       + ` prices changed ${t.pricesChanged}. Degraded: ${health.degraded ? 'yes' : 'no'}.`,
+    ...(t.pagesCapped || t.budgetExhausted || t.sellersNoMatch
+      ? [`Deferred: ${t.pagesCapped ?? 0} pages over cap`
+        + `${t.budgetExhausted ? ', fetch budget exhausted (next slice continues oldest-first)' : ''}`
+        + `${t.sellersNoMatch ? `, ${t.sellersNoMatch} seller(s) fetched but matched no structured price` : ''}.`]
+      : []),
     '',
     '| Seller | Status | Pages | Rows refreshed | Rejected |',
     '|---|---|---|---|---|',
@@ -357,13 +453,51 @@ export function createFetchPolicy({
   timeoutMs = 15000,
   retries = 2,
   backoffBaseMs = 1000,
+  // Hard cap on raw fetches this run (robots + pages + redirects +
+  // retries). Workers Free allows 50 subrequests/invocation; the
+  // Worker passes a bounded budget, Node defaults to unbounded.
+  maxSubrequests = Infinity,
 } = {}) {
   const robotsCache = new Map(); // origin -> groups | null (unavailable => disallow)
   const pageCache = new Map(); // url -> { status, body, finalUrl }
   const blockedHosts = new Set();
   const seenHosts = new Set();
+  let subrequestsUsed = 0;
+  let budgetExhausted = false;
+
+  // Read at most MAX_BODY_BYTES, streaming when possible so a huge
+  // page cannot balloon Worker memory before the slice.
+  async function readBodyCapped(res) {
+    const reader = res.body?.getReader?.();
+    if (!reader) {
+      return typeof res.text === 'function'
+        ? (await res.text()).slice(0, MAX_BODY_BYTES) : '';
+    }
+    const chunks = [];
+    let total = 0;
+    const decoder = new TextDecoder();
+    let text = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      chunks.push(value);
+      if (total >= MAX_BODY_BYTES) {
+        try { await reader.cancel(); } catch { /* already closed */ }
+        break;
+      }
+    }
+    for (const chunk of chunks) text += decoder.decode(chunk, { stream: true });
+    return (text + decoder.decode()).slice(0, MAX_BODY_BYTES);
+  }
 
   async function rawFetch(url) {
+    if (subrequestsUsed >= maxSubrequests) {
+      budgetExhausted = true;
+      throw new BudgetExhaustedError(
+        `fetch budget exhausted (${subrequestsUsed}/${maxSubrequests} subrequests)`);
+    }
+    subrequestsUsed += 1;
     const host = new URL(url).hostname.toLowerCase();
     if (seenHosts.has(host) && delayMs > 0) await sleep(delayMs);
     seenHosts.add(host);
@@ -379,8 +513,7 @@ export function createFetchPolicy({
           'accept-language': 'ar-EG,ar;q=0.9,en;q=0.8',
         },
       });
-      const body = typeof res.text === 'function'
-        ? (await res.text()).slice(0, MAX_BODY_BYTES) : '';
+      const body = await readBodyCapped(res);
       return { status: res.status, headers: res.headers, body };
     } finally {
       clearTimeout(timer);
@@ -389,13 +522,24 @@ export function createFetchPolicy({
 
   async function robotsFor(origin) {
     if (robotsCache.has(origin)) return robotsCache.get(origin);
+    const host = new URL(origin).hostname.toLowerCase();
     let groups = null;
     try {
       const res = await rawFetch(`${origin}/robots.txt`);
+      // Stop-on-block applies to robots.txt too: a 401/403/429 or a
+      // challenge page there is the host refusing us, not "no robots
+      // file, proceed to fetch the pages anyway".
+      if (BLOCK_STATUSES.has(res.status) || isCaptchaPage(res.body)) {
+        blockedHosts.add(host);
+        throw new BlockedError(
+          `blocked by ${host} on robots.txt (HTTP ${res.status})`,
+          { status: res.status, host });
+      }
       if (res.status === 200) groups = parseRobots(res.body);
       else if (res.status >= 400 && res.status < 500) groups = []; // no robots => allowed
       // 5xx / other: groups stays null => treat as disallow-all this run (RFC 9309)
-    } catch {
+    } catch (err) {
+      if (err instanceof BlockedError || err instanceof BudgetExhaustedError) throw err;
       groups = null;
     }
     robotsCache.set(origin, groups);
@@ -422,7 +566,12 @@ export function createFetchPolicy({
     let lastError = null;
     for (let attempt = 0; attempt <= retries; attempt += 1) {
       if (attempt > 0) {
-        const retryAfter = Number(lastError?.retryAfterSeconds);
+        const rawRetryAfter = lastError?.retryAfterSeconds;
+        let retryAfter = Number(rawRetryAfter);
+        if (!Number.isFinite(retryAfter) && rawRetryAfter) {
+          const at = Date.parse(rawRetryAfter); // HTTP-date form
+          if (Number.isFinite(at)) retryAfter = Math.max(0, (at - Date.now()) / 1000);
+        }
         const backoff = Number.isFinite(retryAfter) && retryAfter > 0
           ? Math.min(retryAfter, 60) * 1000
           : backoffBaseMs * 2 ** (attempt - 1) + Math.floor(random() * 250);
@@ -432,6 +581,13 @@ export function createFetchPolicy({
       try {
         res = await rawFetch(url);
       } catch (err) {
+        if (err instanceof BudgetExhaustedError) throw err;
+        // Platform subrequest cap (if our own budget was mis-set):
+        // retrying only burns the remaining budget. Stop cleanly.
+        if (/too many subrequests/i.test(String(err?.message ?? err))) {
+          budgetExhausted = true;
+          throw new BudgetExhaustedError(String(err.message ?? err));
+        }
         lastError = err; // network / timeout: transient
         continue;
       }
@@ -462,7 +618,15 @@ export function createFetchPolicy({
     throw lastError ?? new Error(`fetch failed: ${url}`);
   }
 
-  return { fetchPage, blockedHosts };
+  return {
+    fetchPage,
+    blockedHosts,
+    stats: () => ({
+      subrequestsUsed,
+      maxSubrequests: Number.isFinite(maxSubrequests) ? maxSubrequests : null,
+      budgetExhausted,
+    }),
+  };
 }
 
 
@@ -483,19 +647,46 @@ async function runBuiltinSeller(seller, rows, ctx) {
     if (!byUrl.has(row.sourceUrl)) byUrl.set(row.sourceUrl, []);
     byUrl.get(row.sourceUrl).push(row);
   }
-  const urls = [...byUrl.keys()];
+  // Oldest observation first (URL tie-break for determinism): with a
+  // per-seller cap and a per-run fetch budget, dataset order would
+  // re-check the same first pages every run and starve the tail
+  // (Carrefour has 33 recorded URLs vs a cap of 6-10). Oldest-first
+  // makes every slice cover the stalest rows; refreshed rows move to
+  // the back of the queue by their new observedAt.
+  const oldestAt = (url) => byUrl.get(url)
+    .reduce((min, r) => (r.observedAt < min ? r.observedAt : min), '9999-12-31');
+  const urls = [...byUrl.keys()]
+    .sort((a, b) => (oldestAt(a) < oldestAt(b) ? -1
+      : oldestAt(a) > oldestAt(b) ? 1 : (a < b ? -1 : a > b ? 1 : 0)));
   const capped = urls.slice(0, ctx.maxPagesPerSeller);
-  if (urls.length > capped.length) {
-    entry.errors.push({ kind: 'capped', message: `${urls.length - capped.length} pages over per-seller cap, not fetched` });
+  entry.pagesCapped = urls.length - capped.length;
+  if (entry.pagesCapped > 0) {
+    entry.errors.push({ kind: 'capped', message: `${entry.pagesCapped} pages over per-seller cap, deferred to a later slice (oldest first)` });
   }
   const refreshed = [];
   let fetchedAny = false;
   let skippedPages = 0;
   for (const url of capped) {
+    // A page whose rows are ALL outside their flyer window today is
+    // not fetched at all: refreshing from the old flyer would
+    // resurrect an expired offer as a fresh price.
+    const windowRows = byUrl.get(url).filter((row) =>
+      (row.validTo && row.validTo < ctx.today)
+      || (row.validFrom && row.validFrom > ctx.today));
+    if (windowRows.length === byUrl.get(url).length) {
+      entry.rowsSkippedWindow += windowRows.length;
+      skippedPages += 1;
+      continue;
+    }
     let page;
     try {
       page = await ctx.policy.fetchPage(url);
     } catch (err) {
+      if (err instanceof BudgetExhaustedError) {
+        entry.budgetExhausted = true;
+        entry.errors.push({ kind: 'budget', url, message: err.message });
+        break;
+      }
       if (err instanceof PolicySkipError) {
         skippedPages += 1;
         entry.errors.push({ kind: 'skipped-page', url, message: err.message });
@@ -521,7 +712,12 @@ async function runBuiltinSeller(seller, rows, ctx) {
     entry.pagesFetched += 1;
     const candidates = extractStructuredPrices(page.body);
     for (const row of byUrl.get(url)) {
-      const match = matchStructuredPrice(candidates, row.productName);
+      if ((row.validTo && row.validTo < ctx.today)
+        || (row.validFrom && row.validFrom > ctx.today)) {
+        entry.rowsSkippedWindow += 1;
+        continue;
+      }
+      const match = matchStructuredPrice(candidates, row.productName, row.pack);
       if (!match) { entry.rowsRejected += 1; continue; }
       const ratio = match.priceEgp / row.priceEgp;
       if (ratio > PRICE_JUMP_FACTOR || ratio < 1 / PRICE_JUMP_FACTOR) {
@@ -546,7 +742,8 @@ async function runBuiltinSeller(seller, rows, ctx) {
   }
   if (entry.status !== 'blocked') {
     entry.status = fetchedAny ? 'ok'
-      : (capped.length && skippedPages === capped.length ? 'skipped' : 'error');
+      : (entry.budgetExhausted
+        || (capped.length && skippedPages === capped.length) ? 'skipped' : 'error');
   }
   entry.rowsRefreshed = refreshed.length;
   return { entry, refreshed };
@@ -571,7 +768,9 @@ async function runModuleSeller(mod, ctx) {
       `extractor ${mod.seller}`,
     );
   } catch (err) {
-    entry.status = err instanceof BlockedError ? 'blocked' : 'error';
+    entry.status = err instanceof BlockedError ? 'blocked'
+      : err instanceof BudgetExhaustedError ? 'skipped' : 'error';
+    if (err instanceof BudgetExhaustedError) entry.budgetExhausted = true;
     entry.errors.push({ kind: entry.status, message: String(err?.message ?? err) });
     return { entry, refreshed: [] };
   }
@@ -606,8 +805,9 @@ export async function runPriceRefresh({
   const ctx = {
     today, policy, maxPagesPerSeller, sellerTimeoutMs, log,
     newEntry: (seller) => ({
-      seller, status: 'error', pagesFetched: 0, rowsRefreshed: 0,
-      rowsRejected: 0, durationMs: 0, errors: [],
+      seller, status: 'error', pagesFetched: 0, pagesCapped: 0,
+      rowsRefreshed: 0, rowsRejected: 0, rowsSkippedWindow: 0,
+      budgetExhausted: false, durationMs: 0, errors: [],
     }),
   };
   const jobs = [];
@@ -617,30 +817,55 @@ export async function runPriceRefresh({
       if (!bySeller.has(row.seller)) bySeller.set(row.seller, []);
       bySeller.get(row.seller).push(row);
     }
-    for (const [seller, rows] of bySeller) {
-      if (!wanted || wanted.has(seller)) jobs.push(() => runBuiltinSeller(seller, rows, ctx));
+    // Sellers with the oldest rows first, so a budgeted slice spends
+    // its subrequests where staleness is worst instead of always
+    // starting at the dataset's first seller (Amazon.eg, all stale,
+    // used to eat the head of every run).
+    const sellerOldest = ([, rows]) => rows
+      .reduce((min, r) => (r.observedAt < min ? r.observedAt : min), '9999-12-31');
+    const ordered = [...bySeller.entries()]
+      .filter(([seller]) => !wanted || wanted.has(seller))
+      .sort((a, b) => (sellerOldest(a) < sellerOldest(b) ? -1
+        : sellerOldest(a) > sellerOldest(b) ? 1
+          : (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)));
+    for (const [seller, rows] of ordered) {
+      jobs.push({ seller, run: () => runBuiltinSeller(seller, rows, ctx) });
     }
   }
   for (const mod of extractorModules) {
-    if (!wanted || wanted.has(mod.seller)) jobs.push(() => runModuleSeller(mod, ctx));
+    if (!wanted || wanted.has(mod.seller)) {
+      jobs.push({ seller: mod.seller, run: () => runModuleSeller(mod, ctx) });
+    }
   }
 
   const sellers = [];
   const allRefreshed = [];
+  let budgetSpent = false;
   for (const job of jobs) { // sequential: ordinary rate, per-seller isolation
     const started = Date.now();
     let result;
-    try {
-      result = await job();
+    if (budgetSpent) {
+      // Budget gone: record the seller as skipped without touching
+      // the network. The next slice re-orders by oldest row anyway.
+      result = {
+        entry: {
+          ...ctx.newEntry(job.seller), status: 'skipped', budgetExhausted: true,
+          errors: [{ kind: 'budget', message: 'fetch budget exhausted before this seller; deferred to next slice' }],
+        },
+        refreshed: [],
+      };
+    } else try {
+      result = await job.run();
     } catch (err) { // a job must never take the run down with it
       result = {
         entry: {
-          ...ctx.newEntry('unknown'), status: 'error',
+          ...ctx.newEntry(job.seller), status: 'error',
           errors: [{ kind: 'crash', message: String(err?.message ?? err) }],
         },
         refreshed: [],
       };
     }
+    if (result.entry.budgetExhausted) budgetSpent = true;
     result.entry.durationMs = Date.now() - started;
     result.entry.errors = result.entry.errors.slice(0, 5);
     sellers.push(result.entry);
@@ -650,22 +875,37 @@ export async function runPriceRefresh({
   }
 
   const merged = mergePrices(doc, allRefreshed, { today });
+  const fetchStats = typeof policy.stats === 'function'
+    ? policy.stats() : { subrequestsUsed: null, maxSubrequests: null, budgetExhausted: budgetSpent };
   const totals = {
     sellers: sellers.length,
     ok: sellers.filter((s) => s.status === 'ok').length,
     blocked: sellers.filter((s) => s.status === 'blocked').length,
     error: sellers.filter((s) => s.status === 'error').length,
     skipped: sellers.filter((s) => s.status === 'skipped').length,
+    // Fetched pages but matched nothing: the seller is rotting
+    // (layout change / aggregator page) even though status is 'ok'.
+    sellersNoMatch: sellers.filter((s) => s.pagesFetched > 0 && s.rowsRefreshed === 0).length,
     pagesFetched: sellers.reduce((n, s) => n + s.pagesFetched, 0),
+    pagesCapped: sellers.reduce((n, s) => n + (s.pagesCapped ?? 0), 0),
     rowsRefreshed: allRefreshed.length,
     rowsRejected: sellers.reduce((n, s) => n + s.rowsRejected, 0),
+    rowsSkippedWindow: sellers.reduce((n, s) => n + (s.rowsSkippedWindow ?? 0), 0),
+    subrequestsUsed: fetchStats.subrequestsUsed,
+    maxSubrequests: fetchStats.maxSubrequests,
+    budgetExhausted: Boolean(fetchStats.budgetExhausted || budgetSpent),
     pricesChanged: merged.changed ? merged.applied : 0,
   };
   const health = {
     generatedAt: new Date().toISOString(),
     today,
     dryRun,
-    degraded: totals.blocked > 0 || totals.error > 0 || totals.rowsRefreshed === 0,
+    // Degraded is honest, not alarmist: blocked/error/no-match
+    // sellers, a spent budget with sellers deferred, or zero rows
+    // refreshed all mean coverage is not self-sustaining yet.
+    degraded: totals.blocked > 0 || totals.error > 0
+      || totals.sellersNoMatch > 0 || totals.rowsRefreshed === 0
+      || (totals.budgetExhausted && totals.skipped > 0),
     dataChanged: merged.changed,
     totals,
     sellers,

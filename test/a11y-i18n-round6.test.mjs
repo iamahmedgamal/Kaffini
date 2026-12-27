@@ -45,8 +45,10 @@ test('meta description exists, is fictional-labelled and localises', () => {
   const meta = html.match(/<meta name="description" content="([^"]*)">/);
   assert.ok(meta, 'meta description missing');
   assert.match(meta[1], arabic);
-  assert.match(meta[1], /خياليين/, 'Arabic description must label prices fictional');
-  assert.match(app, /querySelector\('meta\[name="description"\]'\)\.content=phrase\('[^']*خياليين[^']*','[^']*fictional[^']*'\)/);
+  assert.match(meta[1], /خيالية/, 'Arabic description must label the trial plan fictional');
+  assert.match(meta[1], /لقطات بتاريخها/, 'seller prices are dated snapshots');
+  assert.match(app, /querySelector\('meta\[name="description"\]'\)\.content=phrase\('[^']*خيالية[^']*','[^']*fictional[^']*'\)/);
+  assert.doesNotMatch(app, /no purchases or real stores/);
 });
 
 test('pre-JS markup is Arabic-first, matching lang/dir', () => {

@@ -25,14 +25,14 @@ test('catalog and fixture counts in README match the data', () => {
   const scope = catalogScope(CATALOG, [],
     {equipment: ['stove', 'fridge', 'oven', 'food_thermometer'],
      allergies: [], dislikes: []}, base.slots);
-  assert.equal(CATALOG.recipes.length, 60);
-  assert.equal(scope.mainCount, 59);
-  assert.equal(scope.lightCount, 1);
-  assert.equal(CATALOG.ingredients.length, 46);
+  assert.equal(CATALOG.recipes.length, 158);
+  assert.equal(scope.mainCount, 150);
+  assert.equal(scope.lightCount, 8);
+  assert.equal(CATALOG.ingredients.length, 82);
   assert.equal(RECIPES.length, 7);
   assert.equal(base.stores.length, 2);
-  for (const phrase of ['60 original bilingual recipe drafts', '59 main-meal candidates + 1 light',
-                        '46 ingredients', '7 synthetic recipes, 2 fictional'])
+  for (const phrase of ['158 original bilingual recipe drafts', '150 main-meal candidates + 8 light',
+                        '82 ingredients', '7 synthetic recipes, 2 fictional'])
     assert.ok(readme.includes(phrase), `README missing count: ${phrase}`);
 });
 
@@ -48,11 +48,12 @@ test('default fictional arithmetic in README matches the solver', () => {
 });
 
 test('README keeps the fictional-data and no-health-claim disclaimers', () => {
-  assert.match(readme, /FICTIONAL DATA — READ FIRST/);
-  assert.match(readme, /كل الأسعار والمتاجر والمخزون والتواريخ والوصفات هنا خيالية/);
-  assert.match(readme, /no nutrition,\s*>?\s*allergy-safety, dietary or health claim/);
+  assert.match(readme, /TWO PRICE WORLDS — READ FIRST/);
+  assert.match(readme, /أسعار البائعين لقطات من صفحاتهم بتاريخها/);
+  assert.match(readme, /no\s*>?\s*allergy-safety claim/);
+  assert.match(readme, /not medical advice/);
   assert.match(readme, /NOT A SCREENSHOT/);
-  assert.match(readme, /visual proof is still owed/);
+  assert.match(readme, /device\/Ahmed screenshots/);
 });
 
 test('PWA icons gate is documented and the manifest invents no icon', () => {

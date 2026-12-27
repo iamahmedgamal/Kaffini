@@ -52,13 +52,18 @@ PHOTO_VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct"
 # Per-IP rate limit (protects the shared free Neuron quota):
 # PHOTO_RATE_LIMIT_PER_MINUTE = "4"   # 1..60
 # PHOTO_RATE_LIMIT_PER_HOUR = "20"    # 1..600
+# PHOTO_MAX_CONCURRENT = "2"          # parallel vision calls (1..16)
 
 # --- Price-refresh cron ----------------------------------------------
 # Kill switch: PRICE_REFRESH_ENABLED = "0" keeps the cron to
 # validation/bookkeeping only (no seller page is fetched).
 PRICE_REFRESH_ENABLED = "1"
 # Ordinary-rate knobs (bounded in code; defaults shown):
-# PRICE_REFRESH_MAX_PAGES_PER_SELLER = "10"  # 1..50
+# PRICE_REFRESH_MAX_PAGES_PER_SELLER = "6"   # 1..50, oldest pages first
+# PRICE_REFRESH_MAX_SUBREQUESTS = "40"       # 1..45 raw fetches/slice
+#   (Workers Free caps 50 subrequests/invocation; robots, redirects
+#   and retries all count, so the slice stops cleanly at the budget
+#   and the next slice continues with the then-oldest rows.)
 # PRICE_REFRESH_DELAY_MS = "1500"            # per-host delay, 0..10000
 # PRICE_REFRESH_TIMEOUT_MS = "15000"         # per page, 1000..60000
 # PRICE_REFRESH_RETRIES = "1"                # transient only, 0..2
@@ -68,14 +73,17 @@ PRICE_REFRESH_ENABLED = "1"
 [ai]
 binding = "AI"
 
-# Cron: Mon + Thu 04:17 UTC — the Cloudflare alternative to the
-# GitHub price-refresh workflow (docs/AUTOMATION.md), running the
-# same src/price-refresh-core.mjs logic: re-check recorded sourceUrls
+# Cron: ONE trigger, Mon + Thu at 04:17/10:17/16:17/22:17 UTC
+# (4 slices/day, 8/week; still 1 of the account's 5 free triggers) —
+# the Cloudflare alternative to the GitHub price-refresh workflow
+# (docs/AUTOMATION.md), running the same src/price-refresh-core.mjs
+# logic per slice: re-check recorded sourceUrls oldest-first,
 # sequentially, robots respected, stop-on-block per seller/host,
 # merge only validated structured EGP prices, never invent, write
-# dataset + health to KV. Cron Triggers are in the Workers free plan.
+# dataset + health to KV. Slicing exists because one unbudgeted run
+# plans ~134 subrequests against the free 50/invocation cap.
 [triggers]
-crons = ["17 4 * * 1,4"]
+crons = ["17 4,10,16,22 * * 1,4"]
 
 # Price dataset + refresh health store (kaffini-prices KV).
 [[kv_namespaces]]

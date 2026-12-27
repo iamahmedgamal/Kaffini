@@ -787,7 +787,7 @@ header,main,footer{
 .extracted-delta.cheaper{color:var(--green)}
 .extracted-delta.pricier{color:var(--warn)} /* warn/soft 7.0:1 light, 8.3:1 dark; accent/soft was 4.4:1 */
 .extracted-alternatives{border:0;padding:0;margin-block:6px 0}
-.extracted-alternatives summary{min-height:44px;padding-block:8px;font-size:.85rem;color:var(--green)}
+.extracted-alternatives summary{min-height:48px;padding-block:8px;font-size:.85rem;color:var(--green)}
 .extracted-ledger{padding:18px 0;border-block-start:1px solid var(--line);background:transparent}
 .extracted-ledger .metric-row bdi{color:var(--green)}
 @media print{
@@ -827,8 +827,8 @@ footer{font-size:.8rem;padding-block-end:18px}
 @media print{.share-menu,.suggest-box{display:none!important}}
 
 /* Live seller-price status: olive pill when current, tomato edge on the saved copy. */
-.api-status{display:inline-block;margin:8px 0 0;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--green);font-size:.82rem;font-weight:700}
-.api-status[data-state="fallback"]{border-inline-start:3px solid var(--accent);color:var(--ink)}
+.api-status{display:inline-block;margin:8px 0 0;padding:6px 12px;border-radius:14px;background:var(--soft);color:var(--green);font-size:.82rem;font-weight:700}
+.api-status[data-state="fallback"]{border-inline-start:3px solid var(--accent);border-start-start-radius:0;border-end-start-radius:0;color:var(--ink)}
 #api-retry{margin-inline-start:8px;min-height:48px}
 .extracted-price a{color:var(--green);font-weight:700;text-underline-offset:3px}
 .ai-explain{margin-top:10px}

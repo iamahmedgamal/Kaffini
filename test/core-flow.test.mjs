@@ -71,7 +71,7 @@ test('every shipped ingredient has a food category for category dislikes',()=>{
  for(const cats of Object.values(INGREDIENT_CATEGORIES))
   for(const cat of cats)assert.ok(categoryIds.has(cat));
  assert.deepEqual(expandCategoryDislikes(['legumes'],INGREDIENTS),['fava','lentils']);
- assert.deepEqual(expandCategoryDislikes(['Dairy'],CATALOG.ingredients),['cheese','milk','yogurt']);
+ assert.deepEqual(expandCategoryDislikes(['Dairy'],CATALOG.ingredients),['cheese','cottage_cheese','milk','yogurt']);
  throwsCode(()=>expandCategoryDislikes(['candy'],INGREDIENTS),'unknown_disliked_category');
 });
 

@@ -131,7 +131,7 @@ function pcNormalizeIngredientToken(raw) {
 
 // 'fava beans' -> 'fava', 'cooking_oil' -> 'oil', 'eggs' -> 'egg'.
 // Unknown ingredients keep their normalized id (the catalog is extensible
-// past today's 46 recipe ingredients); returns null when nothing usable
+// past today's 82 recipe ingredients); returns null when nothing usable
 // remains (e.g. a purely Arabic label with no alias supplied for it).
 export function canonicalIngredientId(raw, aliases) {
   if (typeof raw !== 'string' || !raw.trim()) return null;

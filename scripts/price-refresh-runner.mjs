@@ -2,7 +2,7 @@
 // Kaffini price-refresh runner — Node shell (GitHub workflow / local CLI).
 //
 // All refresh logic lives in src/price-refresh-core.mjs, extracted so the
-// Cloudflare Worker cron (worker/index.mjs, Mon+Thu 04:17 UTC) runs the
+// Cloudflare Worker cron (worker/index.mjs, Mon+Thu, four slices/day) runs the
 // exact same code as this runner: structured EGP prices only, robots
 // respected, stop-on-block per seller/host, never an invented price,
 // unrefreshed rows keep their date and stale-demote. This file keeps
@@ -18,7 +18,7 @@
 //   node scripts/price-refresh-runner.mjs [--dry-run] [--only "Seller A,Seller B"]
 //     [--data path] [--health-out path] [--health-data path]
 //     [--summary-md path] [--extractors-dir path] [--no-builtin]
-//     [--max-pages-per-seller N] [--delay-ms N] [--timeout-ms N]
+//     [--max-pages-per-seller N] [--max-subrequests N] [--delay-ms N] [--timeout-ms N]
 //     [--seller-timeout-ms N] [--retries N] [--today YYYY-MM-DD]
 
 import { readFile, writeFile, rename, readdir, mkdir } from 'node:fs/promises';
@@ -96,6 +96,9 @@ export async function main(argv = process.argv.slice(2)) {
     delayMs: Number(args.delayMs ?? 1500),
     timeoutMs: Number(args.timeoutMs ?? 15000),
     retries: Number(args.retries ?? 2),
+    // Node has no platform subrequest cap; opt in with
+    // --max-subrequests to rehearse a Worker slice locally.
+    maxSubrequests: args.maxSubrequests ? Number(args.maxSubrequests) : Infinity,
   });
   const { doc: nextDoc, changed, health } = await runPriceRefresh({
     doc,

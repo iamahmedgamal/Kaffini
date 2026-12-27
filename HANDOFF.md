@@ -13,9 +13,10 @@ nothing missing. Read the final section first for current heads/blockers.
 - Identity kept as approved: كفّيني / Kaffini, olive `#324B32`, warm cream
   `#F9F2E3`, tomato `#B94135` sparse accent, ink `#20251D`. No logo image or
   external font exists yet; none was invented.
-- Every price, store, inventory, pantry date and recipe fixture is fictional
-  and labelled as such in the UI and in any shared text. No real retailer
-  data, accounts, ordering, deployment or paid service. Zero cost.
+- HISTORICAL (superseded below): at that point every price/store was
+  fictional. Since 2026-12-27 seller prices are dated extracted snapshots
+  beside the still-labelled fictional trial checkout; the Worker is live;
+  zero cost throughout. Current state = final section.
 
 ## Done on this branch
 1. Shareable shopping receipt: copy-list, native share (only when the
@@ -236,7 +237,7 @@ nothing missing. Read the final section first for current heads/blockers.
     proven: real screenshots, print preview, real-browser CSV/SW
     lifecycle, suggest/filter/swap UI beyond week-plan button.
 
-## Remains / next steps (in order)
+## Remains / next steps (HISTORICAL — superseded by final section)
 1. Screenshot pass (AR/EN, 320/390/1440, light/dark, 130% type) of the new
    shopping actions + pending two-column layout; fix anything it shows.
 2. Persist planner choices locally (opt-in, clear-data control) — today only
@@ -247,7 +248,7 @@ nothing missing. Read the final section first for current heads/blockers.
    substitute fictional fixtures into real results.
 4. Android/mobile lane and any launch are Ahmed's decisions, not started.
 
-## Decisions only Ahmed can make
+## Decisions only Ahmed can make (HISTORICAL — merge/persistence since decided; icon/hosting still his)
 - Merge `muse/working` (or the premium branch) into `main`, and when.
 - Whether planner choices may persist on-device, and the privacy wording.
 - Any real store/data source, domain, or launch step.
@@ -483,3 +484,90 @@ nothing missing. Read the final section first for current heads/blockers.
   real-dates change. Device/Ahmed screenshots still owed.
 - Deploy/KV/live proof: appended below after the push (deploy runs
   from the pushed SHA, as before).
+
+
+## Prices/automation lane (2026-12-27, base main ea32738, NOT pushed/deployed)
+- Live evidence: health/manifest 200, KV, 291 rows (213 fresh/78 stale),
+  datasetVersion 7c515bb0c3f2ef93. Alias bug found live: ingredient=fava/egg
+  returned 0 (rows labelled 'fava beans'/'eggs'); fixed by canonicalising
+  both sides in price-api-core (manifest groups canonically + rawLabels,
+  rows gain canonicalIngredient, recorded label verbatim).
+- Cron blocker: deployed single run plans ~134 subrequests vs Workers Free
+  50/invocation. Fixed in code/config only: fetch budget (40/slice, robots/
+  redirects/retries counted, clean BudgetExhausted stop), one trigger
+  Mon+Thu 17 4,10,16,22 * * 1,4, max 6 pages/seller/slice, oldest-first
+  seller/page ordering. Deploy + first-slice KV health still owed; actual
+  structured-match rate (sellersNoMatch) unproven.
+- Extractor honesty: explicit EGP only, no AggregateOffer lowPrice /
+  unavailable offers, strict amounts, pack-aware + ambiguity-aware match,
+  robots.txt block stops host, expired flyer rows never refreshed,
+  future-validFrom unknown, streaming body cap.
+- Coverage: catalog 44/46 (bulgur, turmeric missing — fictional stands),
+  27 thin single-fresh-seller ingredients, tier-1 staples 0 rows.
+  New src/price-coverage.mjs + scripts/price-coverage.mjs (no network);
+  audit in docs/PRICE-COVERAGE-AUDIT-2026-12-27.md.
+## Closure audit (2026-12-27, lane closure; NOT pushed/deployed by this lane)
+- Base: this tree at `ea32738` (integrator A+B+C+H+I+D+F+J, SW v9,
+  tests 836/836). Audit copy worked standalone; coordinator integrates.
+- Counts reconciled against data files (test/closure-audit.test.mjs):
+  60 recipes (59 mains + 1 light) / 46 catalog ingredients; 291 extracted
+  rows, 23 seller labels, price-label coverage 44/46 (missing bulgur,
+  turmeric; tea is extra), 253 fresh / 38 stale as of 2026-12-27, every
+  row seller + observedAt + https source; 178 taxonomy; 27 nutrition
+  entries (24 sourced / 1 estimate / 2 pending_fetch); 21 fixtures;
+  136 embedded offline price tuples; SW v10, precache 25.
+- Demo drift: in sync before and after (`build-demo --check`); regenerated
+  847,284 bytes after the web fixes below, zero serviceWorker refs.
+- Doc drift fixed: README banner/current-state/round-7 conflation,
+  HANDOFF head + historical remains/decisions marked superseded, manifest
+  + index wording (seller snapshots vs fictional trial), CLOSURE header.
+  The integrator section's promised deploy/KV/live proof append is still
+  absent from this file — coordinator to append from the pushed SHA;
+  this lane did not invent it.
+- Defects fixed + regression tests (846/846, TMPDIR outside repo; VM
+  /tmp is 100% full and false-fails suites):
+  1. Photo routes dropped a specific ALLOWED_ORIGIN (CORS threaded).
+  2. Malformed %-encoded photoId threw URIError; now 400 invalid_photo_id.
+  3. Photo multipart buffered unbounded chunked bodies; now capped
+     streaming read like /api/ai; duplicate fields rejected.
+  4. AI/photo concurrency slots freed on timeout while the model call
+     still spent quota; slots now release on model settle. Photo gained
+     a concurrency cap (PHOTO_MAX_CONCURRENT, default 2, vision_busy).
+  5. Price client cleared its timeout at headers and buffered bodies
+     unbounded; timeout now covers the body, 2 MiB cap, fallback labelled.
+  6. Live-row intake bounds (count/price/lengths/real dates); honest
+     «أسعار البائعين من المصادر» wording (was «up to date» overclaim);
+     extracted-alternatives summary 44px -> 48px; pantry expiry static
+     default un-hardcoded. SW v9 -> v10 per its own version rule.
+- Humanized/premium/a11y: no filler found (بنفسك/بإيدك still 0), one hero,
+  identity unchanged; static a11y clean (86 ids, no dup/missing aria refs,
+  no positive tabindex, focus-visible/forced-colors/reduced-motion kept).
+  Real screen-reader + device passes still owed (not claimed).
+- Remains (honest): first cron run unobserved; Meta license + live vision
+  probe; device/Ahmed screenshots + verdict; icon approval (icons still
+  []); catalog 60/291 toward 500/1000+; pending_fetch bread/white cheese;
+  privacy/terms pages; web hosting/domain + noindex decision; GitHub
+  workflow still 403-blocked (Cloudflare cron is the scheduler);
+  package.json name/version policy. No push/deploy from this lane.
+
+
+## Expansion integration (2026-12-27, base main ea32738)
+- Integrated 4 lanes: recipes 60→158 original drafts (150 mains/8 light),
+  ingredients 46→82; prices/automation canonical aliases, explicit-EGP/
+  pack-aware extraction, fetch-budget cron slices Mon+Thu
+  `17 4,10,16,22 * * 1,4` (40 subrequests/slice, Workers Free safe);
+  browser proof CSV AR/EN plan+shopping 4/4 real downloads, SW lifecycle
+  install/activate/offline/update-prune proven, 37 screenshots 0 overflow/
+  0 contrast failures, pill-banner defect fixed; closure audit photo/AI/
+  price-client hardening + honest wording. SW v10, demo 1,045,361 bytes.
+- Tests: 860/860 pass (TMPDIR outside repo; VM /tmp full).
+- Live before deploy: health 291 rows 213 fresh/78 stale, KV, old cron.
+- Ahmed approved verbatim 2026-12-27 09:59 Africa/Cairo: push+publish
+  Kaffini and push TellMeToo, verify live, continue work. This commit is
+  the expansion batch on main base ea32738; Cloudflare deploy of the
+  sliced cron (17 4,10,16,22 * * 1,4 UTC) + health/prices/AI verification
+  follow from this pushed SHA. Successor: ls-remote main for the exact
+  head; first cron slice still unobserved until Mon 2026-12-28.
+- Remains honest: 342 recipes to 500, 38 catalog ingredients without
+  extracted rows, first cron slice unobserved, device/Ahmed screenshots,
+  Meta vision license/live probe, icon approval, kitchen validation.

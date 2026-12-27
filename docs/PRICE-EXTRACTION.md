@@ -43,7 +43,27 @@ unstated, tuna states net weight only, dry legumes and flavoured/Greek
 yogurt and peas-with-carrot mixes were excluded, and garlic powder was
 not counted as fresh garlic.
 
+Recipe-expansion lane (2026-12-27): catalog grew 60 -> 158 recipes and
+46 -> 82 ingredients (36 taxonomy expansion candidates promoted, no new
+extracted rows). Price-label coverage is therefore now 44/82 ingredients
+and 1058/1251 recipe ingredient slots; 38 catalog ingredients still have
+no extracted row (heaviest: paprika, spring onion, cabbage), so those
+recipes stay unpriced until extraction catches up — no price invented.
+
 Refresh path: re-run the same public extraction periodically, regenerate
 with `scripts/normalize-extract.py`, never invent a price, always display
 seller + observed date, normalise pack bases (per kg/L/piece) before
 comparing sellers.
+
+## Coverage audit 2026-12-27 (prices lane)
+
+Live API + coverage + cron-budget audit:
+`docs/PRICE-COVERAGE-AUDIT-2026-12-27.md`; local report:
+`node scripts/price-coverage.mjs`. Headlines: 291 rows, 213 fresh /
+78 stale; catalog 44/46 (bulgur + turmeric missing, fictional price
+stands); 27 catalog ingredients have exactly one fresh seller;
+tier-1 expansion staples (banana, orange, fino, chicken cuts,
+butter, ghee, sunflower/corn oil) have no rows yet. Ingredient
+labels canonicalise in the API (`fava beans`/`fava_beans` -> `fava`,
+`eggs` -> `egg`, `cooking_oil` -> `oil`) — before that fix
+`?ingredient=fava` and `?ingredient=egg` returned zero rows live.

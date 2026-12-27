@@ -474,7 +474,14 @@ export function parseStructuredPrices(html, ctx) {
       if (type !== 'Product' && !(Array.isArray(type) && type.includes('Product'))) continue;
       const offers = Array.isArray(node.offers) ? node.offers : [node.offers].filter(Boolean);
       for (const offer of offers) {
-        push(node.name, offer?.price ?? offer?.lowPrice, offer?.priceCurrency);
+        // AggregateOffer lowPrice is the cheapest variant, not this
+        // product's price; unavailable offers are not a price either.
+        const offerTypes = Array.isArray(offer?.['@type'])
+          ? offer['@type'] : [offer?.['@type']];
+        if (offerTypes.includes('AggregateOffer')) continue;
+        if (typeof offer?.availability === 'string'
+          && /outofstock|soldout|discontinued|preorder/i.test(offer.availability)) continue;
+        push(node.name, offer?.price, offer?.priceCurrency);
       }
     }
   }

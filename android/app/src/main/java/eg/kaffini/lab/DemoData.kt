@@ -25,5 +25,5 @@ internal class DemoData(private val context:Context) {
     val legacy=demo.array("recipes").associateBy{it.getString("id")}
     val recipes=catalog.array("recipes")
     val scenarios=demo.array("scenarios").associateBy{it.getString("id")}
-    init { require(demo.getString("base")=="c251b46c1323e9731a97bce8e7f4fb7b2abeee6d");require(demo.getString("dataMode")=="synthetic_only");require(scenarios.keys==setOf("base","gap","unknown"));require(recipes.size==158) }
+    init { require(demo.getString("base")=="c251b46c1323e9731a97bce8e7f4fb7b2abeee6d");require(demo.getString("dataMode")=="synthetic_only");require(scenarios.keys==setOf("base","gap","unknown"));require(recipes.size==176&&catalogIngredients.size==82) }
 }

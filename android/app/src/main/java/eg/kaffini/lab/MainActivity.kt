@@ -107,9 +107,9 @@ class MainActivity:ComponentActivity(){
                     val filtered=remember(query,data){data.recipes.filter{r->query.isBlank()||r.label(true).contains(query.trim(),ignoreCase=true)||r.label(false).contains(query.trim(),ignoreCase=true)}}
                     Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp)){
                         Title(t(ar,"دفتر الوصفات","Recipe notebook"))
-                        Text(t(ar,"158 وصفة تجريبية مش مراجعة في المطبخ. مفيش أسعار أو تغذية مؤكدة.","158 draft recipes, not kitchen-tested. No verified prices or nutrition."),fontSize=13.sp,lineHeight=19.sp)
+                        Text(t(ar,"${data.recipes.size} وصفة تجريبية مش مراجعة في المطبخ. مفيش أسعار أو تغذية مؤكدة.","${data.recipes.size} draft recipes, not kitchen-tested. No verified prices or nutrition."),fontSize=13.sp,lineHeight=19.sp)
                         OutlinedTextField(query,{query=it},modifier=Modifier.fillMaxWidth().padding(vertical=12.dp),label={Text(t(ar,"ابحث باسم الأكلة","Find a recipe"))},singleLine=true)
-                        Text(t(ar,"${filtered.size} من 158","${filtered.size} of 158"),fontSize=12.sp)
+                        Text(t(ar,"${filtered.size} من ${data.recipes.size}","${filtered.size} of ${data.recipes.size}"),fontSize=12.sp)
                         LazyColumn(Modifier.weight(1f)){
                             items(filtered,key={it.getString("id")}){r->Line(r.label(ar),t(ar,"${r.getInt("servings")} حصة","${r.getInt("servings")} servings"),if(r.optString("recipeRole")=="light")t(ar,"خفيفة، مش وجبة كاملة","Light; not a complete meal")else null){recipeId=r.getString("id");recipeFrom="recipes";route="recipe"}}
                         }
@@ -196,7 +196,7 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
     val canReduce=dayCount>1&&chosen.none{it.startsWith(PlannerInputRules.days[dayCount-1]+":")}
     val pantryLots=JSONArray(pantry)
     Title(t(ar,"ظبّط ميزانية أكلك","Set your food budget"))
-    Text(t(ar,"الحساب بيستخدم 7 وصفات مسعّرة بأرقام تجريبية. 158 وصفة في الدفتر مش كلها مسعّرة لسه.","Calculation uses 7 recipes with fictional offers. The 158-recipe notebook is not fully priced."),fontSize=14.sp,lineHeight=21.sp)
+    Text(t(ar,"الحساب بيستخدم 7 وصفات مسعّرة بأرقام تجريبية. ${data.recipes.size} وصفة في الدفتر مش كلها مسعّرة لسه.","Calculation uses 7 recipes with fictional offers. The ${data.recipes.size}-recipe notebook is not fully priced."),fontSize=14.sp,lineHeight=21.sp)
     Heading(t(ar,"1. معاك كام؟","1. Your budget"))
     OutlinedTextField(budget,{budget=it.take(16)},label={Text(t(ar,"الميزانية بالجنيه","Budget in EGP"))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.fillMaxWidth(),isError=budget.isNotBlank()&&piasters==null)
     if(budget.isNotBlank()&&piasters==null)Text(t(ar,"اكتب مبلغ من 0 لحد 1,000,000 برقمين بعد العلامة العشرية بالكتير.","Enter 0 to 1,000,000 with at most two decimal places."),color=MaterialTheme.colorScheme.error,fontSize=13.sp)

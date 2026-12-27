@@ -609,3 +609,32 @@ nothing missing. Read the final section first for current heads/blockers.
   after it, incl. lane-D screen fixes, was print-only) — closed;
   recipes screen hidden by the global [hidden] rule — showScreen
   now toggles hidden; desktop main grid specificity — fixed.
+
+## STOP + notes audit (2026-12-27 10:31 Africa/Cairo, Ahmed verbatim)
+Ahmed: do not continue feature work on Kaffini or TellMeToo now at all.
+This section is a notes-only audit; no feature/deploy change was made.
+Successor: do not resume feature work until Ahmed himself says so.
+
+- Exact heads verified by ls-remote at audit: Kaffini `main`
+  615d51575c9280afb6e85b9b9992ec66c215cfb3 (this notes commit follows it;
+  ls-remote again for the true head). `muse/working` is stale at
+  75b9dfcd8bcd7dccbdbe5dd4f02e415684c6b389 — main is the live tree, do not
+  base work on muse/working.
+- Live verified at audit: https://kaffini-prices.ahmedgamalhq.workers.dev
+  root 200 (15,492 bytes, app shell, not 404/demo); /api/health 200:
+  291 prices, 213 fresh / 78 stale, KV, sliced cron
+  `17 4,10,16,22 * * 1,4` UTC, AI + photo routes enabled. First cron
+  slice still unobserved until Mon 2026-12-28.
+- State: 158 recipes (342 to 500), 82 ingredients, 38 without extracted
+  price rows, tests 863/863, 24 Chromium screenshots 0 overflow.
+  Not 100%, not launch-complete.
+- Ahmed decisions owed: verdict + device screenshots on app shell;
+  Meta vision license/live probe; PWA icon approval (icons still []);
+  privacy/terms pages; custom domain; kitchen validation; planner
+  persistence privacy wording.
+- Next steps when Ahmed resumes, in order: (1) check first cron slice
+  health in KV after Mon 2026-12-28; (2) Ahmed verdict/device shots;
+  (3) recipes toward 500 + 38 ingredient prices; (4) icon/privacy/domain.
+- Local-only: many scratch lane dirs under ~/workspace/kaffini-* on
+  Muse's VM are working copies/screenshots only; everything that counts
+  is pushed on main above. Nothing feature-complete exists local-only.

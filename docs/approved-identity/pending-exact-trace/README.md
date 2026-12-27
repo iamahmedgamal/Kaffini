@@ -1,0 +1,2 @@
+# Candidate only — awaiting Ahmed approval
+Geometry extracted from the large top-left original approved logo board: crop (28,28)-(287,246); measured 99.94% foreground-mask IoU. Four olive shapes and one red spoon; no invented geometry. Flat approved palette #324B32, #F9F2E3, #B94135. Inverse variant uses cream on olive as on approved board icon. These assets are intentionally NOT wired into application, manifest, deployment or native until approval.

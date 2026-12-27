@@ -179,6 +179,7 @@ async function main() {
     'src/core-flow.mjs',
     'src/price-book.mjs',
     'src/receipt-price-import.mjs',
+    'src/source-average.mjs',
     'src/price-api-core.mjs',
     'src/price-api-client.mjs',
     'src/ai-layer.mjs',
@@ -200,7 +201,7 @@ async function main() {
     if(bytes.length!==item.bytes||createHash('sha256').update(bytes).digest('hex')!==item.sha256||bytes.subarray(8,12).toString()!=='WEBP')throw new Error('photo bytes or hash drifted: '+item.file);
     photoBytes+=bytes.length;photoData.set(item.file,'data:image/webp;base64,'+bytes.toString('base64'));
   }
-  if(photoData.size!==19||photoBytes>250000)throw new Error('photo asset coverage or size budget exceeded');
+  if(photoData.size!==41||photoBytes>450000)throw new Error('photo asset coverage or size budget exceeded');
   const parts = await Promise.all(modules.map(async rel => {
     const source = await read(rel);
     const {imports, spans} = parseImports(source, rel);

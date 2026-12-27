@@ -61,7 +61,7 @@
 // v13: approved exact logo asset files and manifest.
 // v14: 19 exact local photo thumbnails and module.
 // v16: studio equipment illustrations and compact guided settings shell.
-const VERSION = 'v18';
+const VERSION = 'v20';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 
@@ -97,6 +97,28 @@ const PRECACHE = [
   './photos/device-oven.webp',
   './photos/ingredient-bread.webp',
   './photos/ingredient-onion.webp',
+  './photos/ingredient-white-cabbage.webp',
+  './photos/ingredient-milk.webp',
+  './photos/ingredient-bell-pepper.webp',
+  './photos/ingredient-black-pepper.webp',
+  './photos/meal-hawawshi.webp',
+  './photos/ingredient-raw-chicken.webp',
+  './photos/meal-lentil-rice.webp',
+  './photos/meal-mesaqaa.webp',
+  './photos/meal-stuffed-pepper.webp',
+  './photos/ingredient-zucchini.webp',
+  './photos/meal-cabbage-mahshi.webp',
+  './photos/ingredient-pasta-dry.webp',
+  './photos/meal-tomato-pasta.webp',
+  './photos/ingredient-ground-cumin.webp',
+  './photos/ingredient-carrots.webp',
+  './photos/ingredient-cucumber.webp',
+  './photos/ingredient-lemon.webp',
+  './photos/meal-rice-pudding.webp',
+  './photos/meal-chicken-molokhia.webp',
+  './photos/ingredient-garlic.webp',
+  './photos/ingredient-parsley.webp',
+  './photos/ingredient-salt.webp',
   '../src/engine.mjs',
   '../src/fixtures.mjs',
   '../src/catalog-data.mjs',
@@ -112,6 +134,7 @@ const PRECACHE = [
   '../src/core-flow.mjs',
   '../src/price-book.mjs',
   '../src/receipt-price-import.mjs',
+  '../src/source-average.mjs',
   '../src/price-api-core.mjs',
   '../src/price-api-client.mjs',
   '../src/ai-layer.mjs',

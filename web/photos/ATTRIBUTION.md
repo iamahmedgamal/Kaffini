@@ -25,3 +25,29 @@ Kaffini thumbnails: all were downscaled and recompressed, never cropped or gener
 
 ### Studio appliance illustrations — revised
 Six device thumbnails now originate from the project-generated studio sheet at docs/brand/studio-appliance-sheet.png, not merchant photographs or named retail models. The previously licensed device photos remain historical provenance only, not current runtime assets. Food and ingredient source licenses remain unchanged. Exact crop coordinates and sheet SHA-256 are in manifest.json.
+
+### Expanded recipe and ingredient photo coverage — 2026-12-27
+
+The following are representative licensed photographs, not proof that the pictured serving was prepared using our exact draft recipe. Each derivative is individually licensed and has no crop or generated edits. The license is retained for each WebP.
+
+- **./photos/ingredient-pasta-dry.webp** — Mx. Granger; [File:Barilla penne 1.jpg](https://commons.wikimedia.org/wiki/File:Barilla_penne_1.jpg); [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/meal-tomato-pasta.webp** — Mx. Granger; [File:Barilla penne 3.jpg](https://commons.wikimedia.org/wiki/File:Barilla_penne_3.jpg); [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-ground-cumin.webp** — Nithyascorner; [File:Cuminpowder.JPG](https://commons.wikimedia.org/wiki/File:Cuminpowder.JPG); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-carrots.webp** — Yerson Retamel; [File:Fresh Carrots.jpg](https://commons.wikimedia.org/wiki/File:Fresh_Carrots.jpg); [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-cucumber.webp** — Beeyah15; [File:Fresh cucumber.jpg](https://commons.wikimedia.org/wiki/File:Fresh_cucumber.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-lemon.webp** — André Karwath aka  Aka; [File:Lemon.jpg](https://commons.wikimedia.org/wiki/File:Lemon.jpg); [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/meal-rice-pudding.webp** — نجاح العلم; [File:أرز باللبن.jpg](https://commons.wikimedia.org/wiki/File:%D8%A3%D8%B1%D8%B2_%D8%A8%D8%A7%D9%84%D9%84%D8%A8%D9%86.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/meal-chicken-molokhia.webp** — Emna Mizouni; [File:ملوخية بالدجاج.jpg](https://commons.wikimedia.org/wiki/File:%D9%85%D9%84%D9%88%D8%AE%D9%8A%D8%A9_%D8%A8%D8%A7%D9%84%D8%AF%D8%AC%D8%A7%D8%AC.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-garlic.webp** — Ivar Leidus; [File:Garlic bulbs and cloves.jpg](https://commons.wikimedia.org/wiki/File:Garlic_bulbs_and_cloves.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-parsley.webp** — Liat Portal (file description); HaJunkiyada (Commons author field); [File:Liat Portal for Foodie Disorder - Parsley.jpg](https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Parsley.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.
+
+- **./photos/ingredient-salt.webp** — IgorCalzone1; [File:Salz in Schale.jpg](https://commons.wikimedia.org/wiki/File:Salz_in_Schale.jpg); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); two-stage thumbnail resize/recompression; EXIF removed.

@@ -7,7 +7,10 @@
       "koshari_home": "meal-koshari",
       "macarona_bechamel_minced": "meal-macarona-bechamel",
       "molokhia_rice": "meal-molokhia",
-      "red_lentil_soup": "meal-lentil-soup"
+      "red_lentil_soup": "meal-lentil-soup",
+      "tomato_pasta": "meal-tomato-pasta",
+      "milk_rice_pudding": "meal-rice-pudding",
+      "chicken_molokhia_rice": "meal-chicken-molokhia"
     },
     "categories": {
       "ful_medames": "meal-ful",
@@ -22,7 +25,15 @@
       "rice": "ingredient-rice-dry",
       "red_lentils": "ingredient-red-lentils",
       "bread": "ingredient-bread",
-      "onion": "ingredient-onion"
+      "onion": "ingredient-onion",
+      "pasta": "ingredient-pasta-dry",
+      "cumin": "ingredient-ground-cumin",
+      "carrot": "ingredient-carrots",
+      "cucumber": "ingredient-cucumber",
+      "lemon": "ingredient-lemon",
+      "garlic": "ingredient-garlic",
+      "parsley": "ingredient-parsley",
+      "salt": "ingredient-salt"
     },
     "equipment": {
       "stove": "device-stove",
@@ -750,7 +761,381 @@
         "id": "onion"
       },
       "parentDerivativeSha256": "ab785839c69a6b1689b13d1b02e2ea4c000c85f7412985f88e87ee63177980b0"
+    },
+    {
+      "id": "ingredient-pasta-dry",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-pasta-dry.webp",
+      "altAr": "مكرونة جافة",
+      "altEn": "Dry wheat pasta",
+      "commonsTitle": "File:Barilla penne 1.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Barilla_penne_1.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Barilla_penne_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Barilla_penne_1.jpg/960px-Barilla_penne_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Mx. Granger",
+      "originalSize": [
+        3568,
+        3067
+      ],
+      "downloadSize": [
+        960,
+        825
+      ],
+      "webpSize": [
+        256,
+        220
+      ],
+      "bytes": 8940,
+      "sha256": "b0d3dc190a65b26b557d63d39fe2f24f83e96e6381c947e6b331d09d8be8a75b",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "pasta"
+      }
+    },
+    {
+      "id": "meal-tomato-pasta",
+      "kind": "meal",
+      "file": "./photos/meal-tomato-pasta.webp",
+      "altAr": "مكرونة بصلصة الطماطم",
+      "altEn": "Pasta with tomato sauce",
+      "commonsTitle": "File:Barilla penne 3.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Barilla_penne_3.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/94/Barilla_penne_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Barilla_penne_3.jpg/960px-Barilla_penne_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Mx. Granger",
+      "originalSize": [
+        2281,
+        2159
+      ],
+      "downloadSize": [
+        960,
+        909
+      ],
+      "webpSize": [
+        384,
+        363
+      ],
+      "bytes": 14240,
+      "sha256": "268ddce6d39eaca885ba8e444fee604a9932e9c8adbc362e49335aeee3e0c278",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "recipes",
+        "id": "tomato_pasta"
+      }
+    },
+    {
+      "id": "ingredient-ground-cumin",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-ground-cumin.webp",
+      "altAr": "كمون مطحون",
+      "altEn": "Ground cumin",
+      "commonsTitle": "File:Cuminpowder.JPG",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Cuminpowder.JPG",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/04/Cuminpowder.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Cuminpowder.JPG/960px-Cuminpowder.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Nithyascorner",
+      "originalSize": [
+        2848,
+        4272
+      ],
+      "downloadSize": [
+        960,
+        1440
+      ],
+      "webpSize": [
+        171,
+        256
+      ],
+      "bytes": 6046,
+      "sha256": "9ca56b724a416d4f85956fbd9f3fc7740454be0da7c91d90771a82e297e04fe2",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "cumin"
+      }
+    },
+    {
+      "id": "ingredient-carrots",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-carrots.webp",
+      "altAr": "جزر طازج",
+      "altEn": "Fresh carrots",
+      "commonsTitle": "File:Fresh Carrots.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Fresh_Carrots.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/79/Fresh_Carrots.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Fresh_Carrots.jpg/960px-Fresh_Carrots.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Yerson Retamel",
+      "originalSize": [
+        3872,
+        2592
+      ],
+      "downloadSize": [
+        960,
+        643
+      ],
+      "webpSize": [
+        256,
+        171
+      ],
+      "bytes": 9034,
+      "sha256": "7a5a4f7067280793301ffc46aed1ec01d995b7c7b89ae86b6096c92a87dd8ccc",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "carrot"
+      }
+    },
+    {
+      "id": "ingredient-cucumber",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-cucumber.webp",
+      "altAr": "خيار طازج",
+      "altEn": "Fresh cucumber",
+      "commonsTitle": "File:Fresh cucumber.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Fresh_cucumber.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Fresh_cucumber.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Fresh_cucumber.jpg/960px-Fresh_cucumber.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Beeyah15",
+      "originalSize": [
+        3024,
+        4032
+      ],
+      "downloadSize": [
+        960,
+        1280
+      ],
+      "webpSize": [
+        192,
+        256
+      ],
+      "bytes": 9050,
+      "sha256": "b75b7b197268314068c0414771fbd8d2882c5193d52d5ec97f6e04115d29a0ab",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "cucumber"
+      }
+    },
+    {
+      "id": "ingredient-lemon",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-lemon.webp",
+      "altAr": "ليمون كامل ومقطّع",
+      "altEn": "Whole and cut lemon",
+      "commonsTitle": "File:Lemon.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Lemon.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Lemon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Lemon.jpg/960px-Lemon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+      "author": "André Karwath aka  Aka",
+      "originalSize": [
+        1200,
+        848
+      ],
+      "downloadSize": [
+        960,
+        678
+      ],
+      "webpSize": [
+        256,
+        181
+      ],
+      "bytes": 4682,
+      "sha256": "9275f201fe1613abfd2d086daa75d688a556658611fa7aedecb8c3f18d783a84",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "lemon"
+      }
+    },
+    {
+      "id": "meal-rice-pudding",
+      "kind": "meal",
+      "file": "./photos/meal-rice-pudding.webp",
+      "altAr": "رز باللبن المصري",
+      "altEn": "Egyptian rice pudding",
+      "commonsTitle": "File:أرز باللبن.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:%D8%A3%D8%B1%D8%B2_%D8%A8%D8%A7%D9%84%D9%84%D8%A8%D9%86.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/%D8%A3%D8%B1%D8%B2_%D8%A8%D8%A7%D9%84%D9%84%D8%A8%D9%86.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/%D8%A3%D8%B1%D8%B2_%D8%A8%D8%A7%D9%84%D9%84%D8%A8%D9%86.jpg/960px-%D8%A3%D8%B1%D8%B2_%D8%A8%D8%A7%D9%84%D9%84%D8%A8%D9%86.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "نجاح العلم",
+      "originalSize": [
+        3072,
+        4096
+      ],
+      "downloadSize": [
+        960,
+        1280
+      ],
+      "webpSize": [
+        288,
+        384
+      ],
+      "bytes": 22264,
+      "sha256": "2c04b7d7005e0f0662573d1a4c3cbd883d0b91ddbf63914cde35ee1b65026eb4",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "recipes",
+        "id": "milk_rice_pudding"
+      }
+    },
+    {
+      "id": "meal-chicken-molokhia",
+      "kind": "meal",
+      "file": "./photos/meal-chicken-molokhia.webp",
+      "altAr": "ملوخية بالدجاج والأرز",
+      "altEn": "Molokhia with chicken and rice",
+      "commonsTitle": "File:ملوخية بالدجاج.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:%D9%85%D9%84%D9%88%D8%AE%D9%8A%D8%A9_%D8%A8%D8%A7%D9%84%D8%AF%D8%AC%D8%A7%D8%AC.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/%D9%85%D9%84%D9%88%D8%AE%D9%8A%D8%A9_%D8%A8%D8%A7%D9%84%D8%AF%D8%AC%D8%A7%D8%AC.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/%D9%85%D9%84%D9%88%D8%AE%D9%8A%D8%A9_%D8%A8%D8%A7%D9%84%D8%AF%D8%AC%D8%A7%D8%AC.jpg/960px-%D9%85%D9%84%D9%88%D8%AE%D9%8A%D8%A9_%D8%A8%D8%A7%D9%84%D8%AF%D8%AC%D8%A7%D8%AC.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Emna Mizouni",
+      "originalSize": [
+        1803,
+        1413
+      ],
+      "downloadSize": [
+        960,
+        752
+      ],
+      "webpSize": [
+        384,
+        301
+      ],
+      "bytes": 14256,
+      "sha256": "ba058c3e7c9d9c65215f59ea94117977979e53053c3d502c9d8b541d84e8b5e5",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "recipes",
+        "id": "chicken_molokhia_rice"
+      }
+    },
+    {
+      "id": "ingredient-garlic",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-garlic.webp",
+      "altAr": "ثوم وفصوص ثوم",
+      "altEn": "Garlic bulbs and cloves",
+      "commonsTitle": "File:Garlic bulbs and cloves.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Garlic_bulbs_and_cloves.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Garlic_bulbs_and_cloves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Garlic_bulbs_and_cloves.jpg/960px-Garlic_bulbs_and_cloves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Ivar Leidus",
+      "originalSize": [
+        8256,
+        5504
+      ],
+      "downloadSize": [
+        960,
+        640
+      ],
+      "webpSize": [
+        256,
+        171
+      ],
+      "bytes": 5416,
+      "sha256": "aba0d29ddffc5748c914796b30c069bf0bafc046031257b84c8504194762dd86",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "garlic"
+      }
+    },
+    {
+      "id": "ingredient-parsley",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-parsley.webp",
+      "altAr": "بقدونس طازج",
+      "altEn": "Fresh parsley bunch",
+      "commonsTitle": "File:Liat Portal for Foodie Disorder - Parsley.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Parsley.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Liat_Portal_for_Foodie_Disorder_-_Parsley.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Liat_Portal_for_Foodie_Disorder_-_Parsley.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Parsley.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Liat Portal (file description); HaJunkiyada (Commons author field)",
+      "originalSize": [
+        3024,
+        4032
+      ],
+      "downloadSize": [
+        960,
+        1280
+      ],
+      "webpSize": [
+        192,
+        256
+      ],
+      "bytes": 11530,
+      "sha256": "5f4604fa396868cbb926cd7f371a932f1888b65ba35e67cad04e89494ecafa65",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "parsley"
+      }
+    },
+    {
+      "id": "ingredient-salt",
+      "kind": "ingredient",
+      "file": "./photos/ingredient-salt.webp",
+      "altAr": "ملح طعام",
+      "altEn": "Table salt",
+      "commonsTitle": "File:Salz in Schale.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Salz_in_Schale.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Salz_in_Schale.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Salz_in_Schale.jpg/960px-Salz_in_Schale.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "IgorCalzone1",
+      "originalSize": [
+        4000,
+        2943
+      ],
+      "downloadSize": [
+        960,
+        706
+      ],
+      "webpSize": [
+        256,
+        188
+      ],
+      "bytes": 5732,
+      "sha256": "0bc98e231126173a3cba4034a54b8a9c8e6aebfcb0f3b24d047dd36cf252cf62",
+      "modifications": "Official Wikimedia thumbnail downscale, two-stage resizing and recompression to WebP, EXIF removed; no crop or synthetic edit.",
+      "representativeImage": true,
+      "catalogMapping": {
+        "kind": "ingredients",
+        "id": "salt"
+      }
     }
   ],
-  "thumbnailBytes": 171806
+  "thumbnailBytes": 282996
 }

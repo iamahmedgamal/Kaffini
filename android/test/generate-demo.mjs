@@ -24,7 +24,11 @@ fs.rmSync(target,{recursive:true,force:true});
 fs.mkdirSync(target,{recursive:true});
 if(fs.existsSync(photoManifest)){
  const p=JSON.parse(fs.readFileSync(photoManifest,'utf8'));assert.equal(p.schemaVersion,'kaffini-photography-1');assert.ok(Array.isArray(p.assets)&&p.assets.length<=100);
- const byId=new Map();for(const a of p.assets){assert.match(a.id,/^[a-z0-9-]+$/);assert.equal(a.file,'./photos/'+a.id+'.webp');assert.ok(!byId.has(a.id));assert.ok(a.author&&a.license&&a.licenseUrl&&a.sourcePage&&a.altAr&&a.altEn);
+ const byId=new Map();for(const a of p.assets){assert.match(a.id,/^[a-z0-9-]+$/);assert.equal(a.file,'./photos/'+a.id+'.webp');assert.ok(!byId.has(a.id));assert.ok(a.author&&a.license&&a.sourcePage&&a.altAr&&a.altEn);
+ if(a.sourceType==='project_generated_illustration'){
+   assert.equal(a.kind,'device');assert.equal(a.author,'Kaffini project');assert.equal(a.licenseUrl,null);assert.equal(a.generatedSource?.file,'docs/brand/studio-appliance-sheet.png');assert.equal(a.generatedSource?.generated,true);
+   assert.equal(createHash('sha256').update(fs.readFileSync(path.join(root,a.generatedSource.file))).digest('hex'),a.generatedSource.sha256);
+ }else assert.ok(a.licenseUrl);
  const bytes=fs.readFileSync(path.join(photoDir,a.id+'.webp'));assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);assert.equal(bytes.length,a.bytes);assert.ok(bytes.length>0&&bytes.length<=500000);assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');
  fs.writeFileSync(path.join(target,a.id+'.webp'),bytes);byId.set(a.id,a);}
  for(const [id,photo] of Object.entries(p.maps.recipes??{})){assert.ok(catalog.recipes.some(r=>r.id===id));assert.equal(byId.get(photo)?.catalogMapping?.kind,'recipes');assert.equal(byId.get(photo)?.catalogMapping?.id,id);assert.equal(byId.get(photo)?.representativeImage,true);}

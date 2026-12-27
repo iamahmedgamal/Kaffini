@@ -1,3 +1,5 @@
+Mobile coverage review (2026-12-27): SW v25, standalone 3,430,961 bytes; compact actionable disclosure preserves every uncovered requested slot. No price, selection, solver or deployment changes.
+
 Motion/food review (2026-12-27): SW v24, standalone 3,429,056 bytes; 43 local assets, 14/176 original draft recipes with representative photos. No prices, solver, or deployment changed.
 
 UX/pricing-integrity review (2026-12-27): SW v23, standalone 3,399,196 bytes. Solver total and budget gap stay on the fictional basis; unreviewed seller listings are shown only as dated exact product/pack references. Calendar selection contrast and readable type improved. Native date presentation source-only; device QA still pending. No deployment.

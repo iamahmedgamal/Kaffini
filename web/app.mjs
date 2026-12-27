@@ -246,7 +246,11 @@ function updateCatalog(){
  const r=currentScope();
  liveText($('catalog-count'),phrase('المختار: ','Selected: ')+int(r.count)+' / '+int(r.limit)+(r.invalid.length?' · '+phrase('مش مناسبة لشروطك: ','Not matching your restrictions: ')+int(r.invalid.length):''));
  for(const c of r.candidates){const cb=$('recipe_'+c.recipe.id),meta=$('recipe_meta_'+c.recipe.id),reason=$('recipe_reason_'+c.recipe.id);cb.disabled=c.recipe.recipeRole!=='main'||(!c.eligible&&!cb.checked);cb.setAttribute('aria-label',phrase(c.recipe.ar,c.recipe.en));meta.textContent=c.recipe.meals.map(meal).join(' · ')+' · '+plannedServings(c.recipe.servings);reason.hidden=c.eligible;reason.textContent=catalogReason(c);reason.className='recipe-reason'+(c.eligible?'':' recipe-ineligible')}
- const uncovered=$('catalog-uncovered');uncovered.hidden=!r.uncovered.length;liveText(uncovered,r.uncovered.length?phrase('وجبات مطلوبة من غير مرشح مناسب: ','Requested slots without an eligible candidate: ')+list(r.uncovered.map(x=>formatDay(x.date)+' '+meal(x.meal))):'');
+ const uncovered=$('catalog-uncovered'),detail=$('catalog-uncovered-details'),days=$('catalog-uncovered-days'),summary=$('catalog-uncovered-summary');uncovered.hidden=!r.uncovered.length;
+ const missingByDay=new Map();for(const slot of r.uncovered){const meals=missingByDay.get(slot.date)||[];meals.push(slot.meal);missingByDay.set(slot.date,meals)}
+ liveText($('catalog-uncovered-status'),r.uncovered.length?phrase('وجبات من غير وصفة مناسبة: ','Meals without an eligible recipe: ')+int(r.uncovered.length)+'. '+phrase('اختار وصفات تانية أو عدّل الوجبات المطلوبة.','Choose other recipes or edit requested meal slots.'):'');
+ liveText(summary,phrase('تفاصيل الأيام الناقصة','Uncovered days')+' · '+int(missingByDay.size));
+ const coverageKey=lang+JSON.stringify([...missingByDay]);if(days.dataset.coverageKey!==coverageKey){days.dataset.coverageKey=coverageKey;days.replaceChildren(...[...missingByDay].map(([d,ms])=>append(el('li'),el('strong',formatDay(d)),el('span',ms.map(meal).join(' · ')))))}if(!r.uncovered.length)detail.open=false;
  applyCatalogFilter();
 }
 let invalidIds=[];

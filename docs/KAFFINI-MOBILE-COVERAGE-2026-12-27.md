@@ -1,0 +1,5 @@
+# Compact uncovered meal details
+
+Exact base 0c9d576f33102313f313c791193d222d648dc74e. Actual 390px RTL recipe search previously exposed all 21 missing meal slots as one large wall of repeated dates (seven-day synthetic plan). Replaced that *presentation only* with a concise status announcing the exact number of unmatched requested meals, clear instruction to pick another recipe or edit requested slots, and a 48px disclosure header (seven affected days). Expanded details group the same exact ordered slots by day and retain every meal. No selection/eligibility/budget/solver/store/price behavior changes. Screen-reader passive status still uses liveText, unchanged details keep DOM and open state, and no data is auto-removed from requested meals.
+
+Actual Chromium: 390px AR collapse/expand shows seven day groups / 21 exact slots; collapsed notice height <180px (tested), 320px AR and EN dark no horizontal overflow. Same motion food suite confirms unchanged 491.00 EGP fictional 21-meal candidate, seven-day selector, reroll/selection and image error. 943/943 Node; standalone 3,430,961 bytes and SW v25. No app deployment or Android change.

@@ -1250,3 +1250,15 @@ header .header-actions #settings-toggle{width:48px;padding:0;justify-content:cen
 .action-icon{width:18px;height:18px;flex:none}
 
 @media print{.purchase-photo{display:none}.cart-row.picked{background:none}}
+
+/* A planning gap is actionable information, not a wall of repeated dates.
+   Keep the full list on demand, preserve every requested slot. */
+.catalog-coverage-notice p{margin:0;line-height:1.55}
+.catalog-coverage-notice details{margin:8px 0 0;padding:0;border:0;background:transparent}
+.catalog-coverage-notice summary{display:flex;align-items:center;min-height:48px;font-weight:700;cursor:pointer;color:inherit;gap:6px}
+.catalog-coverage-notice summary::after{content:'+';margin-inline-start:auto;font-size:1.15em}
+.catalog-coverage-notice details[open] summary::after{content:'−'}
+.catalog-coverage-notice ul{list-style:none;margin:0;padding:0}
+.catalog-coverage-notice li{display:grid;gap:4px;padding-block:8px;border-block-start:1px solid var(--line);overflow-wrap:anywhere}
+.catalog-coverage-notice li strong{font-size:.95rem}
+.catalog-coverage-notice li span{font-size:.9rem}

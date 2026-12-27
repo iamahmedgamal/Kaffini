@@ -33,9 +33,8 @@ test('liveText writes only on a real change (no status re-announce churn)', () =
 
 test('passive status regions go through liveText; action feedback does not', () => {
   for (const id of ['catalog-search-status', 'catalog-count', 'meal-count',
-                    'dislike-count', 'split-note', 'step-count'])
+                    'dislike-count', 'split-note', 'step-count', 'catalog-uncovered-status'])
     assert.match(app, new RegExp(`liveText\\(\\$\\('${id}'\\)`), id);
-  assert.match(app, /liveText\(uncovered,/);
   assert.match(app, /liveText\(pickedCount,/);
   // Copy/share/download must re-announce when the same action repeats.
   assert.match(app, /statusNode\.textContent=phrase\('اتنسخت\./);

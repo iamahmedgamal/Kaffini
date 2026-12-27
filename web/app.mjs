@@ -56,7 +56,7 @@ const dict={
  navHome:['الرئيسية','Home'],navPlan:['الخطة','Plan'],navShopping:['التسوق','Shop'],navCalories:['السعرات','Calories'],navRecipes:['وصفات','Recipes'],
  homeEyebrow:['أكل البيت على قد الميزانية','Home food that fits the budget'],homeTitle:['أكلك على قد ميزانيتك','Meals within your budget'],homeSub:['حدد الميزانية والوجبات. خطة التجربة بتكلفة خيالية، وأسعار البائعين مرصودة بتاريخها.','Set your budget and meals. Trial checkout is fictional; seller observations carry dates.'],
  homePlanCta:['اعمل خطتك','Build your plan'],homeRecipesCta:['شوف الوصفات','Browse recipes'],homeBudgetLabel:['ميزانيتك','Your budget'],homeRecipesNote:['وصفة مسودة أصلية','original recipe drafts'],homeCalValue:['صوّر طبقك','Snap a plate'],homeCalNote:['أو دوّر بالاسم، بمصدر مكتوب','or search by name, sources shown'],
- recipesScreenNote:['اختار نطاق الوصفات لو حابب تختار لحد 12 وصفة. فتح الشاشة مش بيغير خطتك. الوصفات مسودات مش مجرّبة في المطبخ، ومفيش ضمان حساسية.','Choose a recipe scope explicitly to select up to 12 recipes. Opening this screen does not change your plan. Drafts are not kitchen-tested or allergy guaranteed.'],
+ recipesScreenNote:['عاين الوصفات من غير ما تغيّر خطتك. اختار نطاق علشان تضيف لحد 12 وصفة. الوصفات مسودات من غير ضمان حساسية.','Preview without changing your plan. Choose a scope to select up to 12 recipes. Drafts have no allergy guarantee.'],
  shoppingEmptyNote:['لسه مفيش قائمة شراء. اعمل خطتك الأول، وقائمة التسوق هتظهر هنا.','No shopping list yet. Build your plan first and the list will appear here.'],
  footer:['الوصفات مسودات أصلية، ومش خطة غذائية أو نصيحة صحية.','Original recipe drafts; not a nutrition plan or health advice.']
 };
@@ -161,12 +161,12 @@ const liveText=(node,text)=>{if(node.textContent!==text)node.textContent=text};
 function check(id,ar,en,checked){const label=el('label',null,'check'),input=el('input');label.htmlFor=id;input.type='checkbox';input.id=id;input.checked=checked;const s=el('span');s.dataset.ar=ar;s.dataset.en=en;append(label,input,s);return label}
 
 function photoFor(kind,id,cls=''){const entry=PHOTO_ASSETS[PHOTO_MAPS[kind]?.[id]];if(!entry)return null;const img=el('img',null,'food-photo '+cls);img.src=entry.file;img.loading='lazy';img.decoding='async';img.dataset.photoAltAr=entry.altAr;img.dataset.photoAltEn=entry.altEn;img.alt=lang==='ar'?entry.altAr:entry.altEn;img.onerror=()=>{img.hidden=true};return img}
-function setPhotoLanguage(){document.querySelectorAll('img[data-photo-alt-ar]').forEach(e=>e.alt=lang==='ar'?e.dataset.photoAltAr:e.dataset.photoAltEn)}
+function setPhotoLanguage(){document.querySelectorAll('img[data-photo-alt-ar]').forEach(e=>e.alt=lang==='ar'?e.dataset.photoAltAr:e.dataset.photoAltEn);document.querySelectorAll('input[data-equipment-ar]').forEach(e=>e.setAttribute('aria-label',lang==='ar'?e.dataset.equipmentAr:e.dataset.equipmentEn))}
 function recipePhotoNote(){const n=el('small',null,'photo-caption');n.dataset.ar='صورة توضيحية للأكلة';n.dataset.en='Representative dish photograph';n.textContent=phrase(n.dataset.ar,n.dataset.en);return n}
 function initVisualShelf(){const shelf=$('visual-recipe-shelf');const h=el('h3');h.dataset.ar='أفكار من أكل البيت';h.dataset.en='From the Egyptian kitchen';const note=el('p',null,'muted');note.dataset.ar='صور حقيقية توضيحية، مش نتيجة طبخ الوصفة دي. افتح المكونات من غير ما تغيّر خطتك.';note.dataset.en='Real illustrative photos, not kitchen-tested results. Preview ingredients without changing your plan.';append(shelf,h,note);
  for(const id of Object.keys(PHOTO_MAPS.recipes)){const recipe=CATALOG.recipes.find(x=>x.id===id),img=photoFor('recipes',id,'shelf-photo');if(!recipe||!img)continue;const detail=el('details',null,'visual-recipe'),summary=el('summary');const title=el('strong');title.dataset.ar=recipe.ar;title.dataset.en=recipe.en;append(summary,img,append(el('div'),title,recipePhotoNote()));detail.append(summary);const body=el('div',null,'visual-recipe-ingredients');for(const item of recipe.items??[]){const i=expandedNames[item.ingredient]||names[item.ingredient];if(!i)continue;const li=el('p');li.dataset.ar=i.ar+' · '+item.amount+' '+item.unit;li.dataset.en=i.en+' · '+item.amount+' '+item.unit;body.append(li)}detail.append(body);shelf.append(detail)}
  const category=el('div',null,'photo-category-strip');for(const id of ['ful_medames','taameya']){const img=photoFor('categories',id,'category-photo');if(!img)continue;const e=PHOTO_ASSETS[PHOTO_MAPS.categories[id]],tag=el('small');tag.dataset.ar='صورة عامة: '+e.altAr;tag.dataset.en='General photo: '+e.altEn;category.append(append(el('div'),img,tag))}shelf.append(category);
- const credit=$('photo-credit-list');for(const e of Object.values(PHOTO_ASSETS)){const p=el('p');const title=el('strong');title.dataset.ar=e.altAr;title.dataset.en=e.altEn;const src=el('a',e.author+' · '+e.license);src.href=e.sourcePage;src.target='_blank';src.rel='noopener noreferrer';const license=el('a',phrase('الرخصة','License'));license.dataset.ar='الرخصة';license.dataset.en='License';license.href=e.licenseUrl;license.target='_blank';license.rel='noopener noreferrer';append(p,title,src,license);credit.append(p)}
+ const credit=$('photo-credit-list');for(const e of Object.values(PHOTO_ASSETS)){const p=el('p');const title=el('strong');title.dataset.ar=e.altAr;title.dataset.en=e.altEn;const src=el('a',e.author+' · '+e.license);src.href=e.sourcePage;src.target='_blank';src.rel='noopener noreferrer';append(p,title,src);if(e.licenseUrl){const license=el('a',phrase('الرخصة','License'));license.dataset.ar='الرخصة';license.dataset.en='License';license.href=e.licenseUrl;license.target='_blank';license.rel='noopener noreferrer';p.append(license)}else{const note=el('small');note.dataset.ar='صورة توضيحية مولّدة، مش منتج حقيقي.';note.dataset.en='Generated illustration, not a real product.';p.append(note)}credit.append(p)}
 }
 // Real dates: the plan starts today (duration = the two day columns;
 // slots the user ticks), never a fixed demo weekend in the past.
@@ -249,18 +249,22 @@ function updateCatalog(){
  applyCatalogFilter();
 }
 let invalidIds=[];
+const preferenceOrder=['meals','equipment','restrictions'];let preferencePane='meals';
+function showPreferencePane(name,focus=false){if(!preferenceOrder.includes(name))return;preferencePane=name;for(const el of document.querySelectorAll('[data-preference-pane]'))el.hidden=el.dataset.preferencePane!==name;for(const b of document.querySelectorAll('[data-preference-tab]'))b.setAttribute('aria-pressed',String(b.dataset.preferenceTab===name));const next=$('next2'),back=$('back1');if(next)next.setAttribute('aria-controls',name==='restrictions'?'wizard-step-2':'pref-'+preferenceOrder[preferenceOrder.indexOf(name)+1]);if(back)back.setAttribute('aria-controls',name==='meals'?'wizard-step-0':'pref-'+preferenceOrder[preferenceOrder.indexOf(name)-1]);if(focus)document.querySelector('#pref-'+name+' h2')?.focus()}
+function revealPreferenceField(field){const pane=field?.closest('[data-preference-pane]');if(pane)showPreferencePane(pane.dataset.preferencePane,false);else if(field?.closest('#recipes-host')){showPreferencePane('restrictions',false);return $('edit-recipe-scope')}return field}
+
 function clearInvalidMarks(){for(const n of document.querySelectorAll('[aria-invalid="true"],[aria-describedby~="form-error"]')){n.removeAttribute('aria-invalid');const ids=(n.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!=='form-error');if(ids.length)n.setAttribute('aria-describedby',ids.join(' '));else n.removeAttribute('aria-describedby')}}
 function applyInvalidMarks(list){for(const n of list){n.setAttribute('aria-invalid','true');const ids=new Set((n.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));ids.add('form-error');n.setAttribute('aria-describedby',[...ids].join(' '))}}
 function setError(key=''){const same=key===errorKey;errorKey=key;clearInvalidMarks();if(!same)invalidIds=[];const e=$('form-error');e.hidden=!key;e.textContent=key?phrase(...messages[key]):'';if(key&&invalidIds.length)applyInvalidMarks(invalidIds.map(id=>$(id)).filter(Boolean))}
-function markInvalid(key,fields){setError(key);clearInvalidMarks();const list=fields.filter(Boolean);invalidIds=list.map(n=>n.id).filter(Boolean);applyInvalidMarks(list);list[0]?.focus();return false}
-function focusInvalidStep(i){if(step!==i){step=i;furthest=Math.max(furthest,step);status()}invalidIds.map(id=>$(id)).find(Boolean)?.focus()}
+function markInvalid(key,fields){setError(key);clearInvalidMarks();const list=fields.filter(Boolean);invalidIds=list.map(n=>n.id).filter(Boolean);applyInvalidMarks(list);revealPreferenceField(list[0])?.focus();return false}
+function focusInvalidStep(i){if(step!==i){step=i;furthest=Math.max(furthest,step);status()}revealPreferenceField(invalidIds.map(id=>$(id)).find(Boolean))?.focus()}
 function optionLabels(){$('dataset').setAttribute('aria-label',t('catalogMode'));$('pantry-ingredient').setAttribute('aria-label',t('ingredient'));$('city').setAttribute('aria-label',t('city'));$('store').setAttribute('aria-label',t('store'));for(const o of $('pantry-ingredient').options)o.text=name(o.value);const selected=names[$('pantry-ingredient').value];$('pantry-amount-label').textContent=t('amount')+' ('+unit(selected.unit)+')'}
 function status(){const slots=selectedSlots().length;for(const [i,date] of inputDates.entries())for(const m of mealKeys)$('slot_'+i+'_'+m).setAttribute('aria-label',formatDay(date)+' '+meal(m));liveText($('meal-count'),mealCount(slots)+(slots?'':phrase(' — اختار وجبة واحدة على الأقل.',' — pick at least one meal.')));liveText($('dislike-count'),phrase('مكونات مستبعدة: ','Excluded ingredients: ')+int(selectedDislikes().length));
  $('split').disabled=$('store').value!=='any';liveText($('split-note'),expanded()?phrase('المقارنة مش متاحة مع الوصفات دي.','Comparison is not available for these recipes.'):$('split').disabled?phrase('متجر واحد بس، فمفيش مقارنة.','One store only, so no comparison.'):'');
  liveText($('step-count'),phrase('خطوة ','Step ')+int(step+1)+phrase(' من ',' of ')+int(3));
  $('wizard-progress').setAttribute('aria-label',phrase('خطوات التخطيط','Planner steps'));
  for(const btn of $('wizard-progress').querySelectorAll('button')){const i=Number(btn.dataset.step);btn.disabled=i>furthest;btn.classList.toggle('active',i===step);if(i===step)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current')}
- for(const view of document.querySelectorAll('[data-view]'))view.hidden=Number(view.dataset.view)!==step;
+ for(const view of document.querySelectorAll('[data-view]'))view.hidden=Number(view.dataset.view)!==step;showPreferencePane(preferencePane,false);
  optionLabels();updateCatalog();review();updateClearLot();savePlanner();
 }
 function renderLots(){const box=$('pantry-lots');box.replaceChildren();if(!pantryLots.length)box.append(el('p',phrase('مفيش موجود مضاف.','No pantry lots added.'),'muted'));
@@ -275,7 +279,7 @@ systemDark.addEventListener('change',()=>{if(theme==='system')applyTheme()});
 applyTheme();
 function labels(){document.title=phrase('كفّيني · تجربة داخلية','Kaffini · Internal lab');document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('lang').textContent=lang==='ar'?'English':'العربية';$('lang').lang=lang==='ar'?'en':'ar';$('lang').setAttribute('aria-label',phrase('التبديل إلى الإنجليزية','Switch to Arabic'));document.querySelector('meta[name="description"]').content=phrase('كفّيني: خطة أكل على قد ميزانيتك. أسعار البائعين لقطات بتاريخها، وخطة التجربة خيالية ومكتوب عليها كده.','Kaffini: a meal plan that fits your budget. Seller prices are dated snapshots; the trial plan is fictional and labelled.');document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));document.querySelectorAll('[data-ar]').forEach(e=>e.textContent=e.dataset[lang]);setPhotoLanguage();document.querySelectorAll('.slot-day>strong[data-date]').forEach(e=>e.textContent=formatDay(e.dataset.date));$('appearance').setAttribute('aria-label',t('appearance'));$('catalog-search').placeholder=phrase('مثال: عدس','Example: lentil');$('catalog-search').setAttribute('aria-label',t('catalogSearch'));$('catalog-meal-filter').setAttribute('aria-label',t('catalogMealFilter'));for(const o of $('catalog-meal-filter').options)o.textContent=t(o.dataset.i18n)+' ('+int(o.value==='all'?CATALOG.recipes.length:CATALOG.recipes.filter(r=>r.meals.includes(o.value)).length)+')';$('planner').setAttribute('aria-label',phrase('مخطط الوجبات','Meal planner'));$('result').setAttribute('aria-label',phrase('نتيجة الخطة','Plan result'));$('pantry-expiry').lang=locale();setError(errorKey);$('pantry-status').textContent='';renderLots();status();renderApiStatus();renderCalories();updateOfflineNote();renderPersistNote()}
 for(const [i,date] of inputDates.entries()){const group=el('div',null,'slot-day');const hd=el('strong',formatDay(date));hd.dataset.date=date;const row=el('div');for(const m of mealKeys){const l=check('slot_'+i+'_'+m,({breakfast:'فطار',lunch:'غدا',dinner:'عشا'})[m],({breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner'})[m],m!=='dinner');l.querySelector('input').setAttribute('aria-label',formatDay(date)+' '+meal(m));row.append(l)}append(group,hd,row);$('slot-options').append(group)}
-for(const [id,ar,en,on] of [['stove','بوتاجاز','Stovetop',true],['oven','فرن','Oven',false],['fridge','تلاجة','Fridge',true],['food_thermometer','ترمومتر','Thermometer',false]]){const l=check(id,ar,en,on),img=photoFor('equipment',id,'equipment-photo');if(img){img.setAttribute('aria-hidden','true');l.prepend(img);l.classList.add('photo-equipment')} $('equipment-options').append(l)}
+for(const [id,ar,en,on] of [['stove','بوتاجاز','Stovetop',true],['oven','فرن','Oven',false],['fridge','تلاجة','Fridge',true],['food_thermometer','ترمومتر','Thermometer',false]]){const l=check(id,ar,en,on),img=photoFor('equipment',id,'equipment-photo');if(img){img.setAttribute('aria-hidden','true');const input=l.querySelector('input'),title=l.lastChild;input.setAttribute('aria-label',phrase(ar,en));input.dataset.equipmentAr=ar;input.dataset.equipmentEn=en;const circle=el('span',null,'equipment-selection');circle.setAttribute('aria-hidden','true');const caption=append(el('div',null,'equipment-caption'),title,circle);l.replaceChildren(input,img,caption);l.classList.add('photo-equipment')} $('equipment-options').append(l)}
 for(const id of allergyKeys)$('allergy-options').append(check('allergy_'+id,...allergyLabels[id],false));
 for(const i of allIngredients){const l=check('dislike_'+i.id,i.ar,i.en,false),img=photoFor('ingredients',i.id,'ingredient-photo');if(img){img.setAttribute('aria-hidden','true');l.insertBefore(img,l.lastChild)}$('dislike-options').append(l);const opt=el('option');opt.value=i.id;$('pantry-ingredient').append(opt)}
 pantryDraftBase={ingredient:$('pantry-ingredient').value,expiry:$('pantry-expiry').value};
@@ -334,8 +338,10 @@ function invalidate(){calcFailed=false;last=null;lastSelection=null;changed=true
 function validate(i){if(i===0){const people=parsePlannerNumber($('people').value,true);if(people==null||people<1||people>12)return markInvalid('invalidPeople',[$('people')]);const budget=parsePlannerNumber($('budget').value);if(budget==null||budget>1000000)return markInvalid('invalidBudget',[$('budget')]);try{egpToPiasters(budget)}catch{return markInvalid('invalidBudget',[$('budget')])}}if(i===1&&!selectedSlots().length)return markInvalid('noMeal',[$('slot_0_breakfast')]);
  if(i===1&&expanded()){const r=currentScope(),hadCatalogFilter=catalogFilterActive();if((!r.count||r.count>r.limit||r.invalid.length)&&catalogFilterActive())clearCatalogFilter();if(hadCatalogFilter&&!catalogFilterActive())$('catalog-search-status').textContent+=phrase(' اتمسح البحث والفلاتر علشان تشوف الكتالوج كله وتصلح الاختيار.',' Search and filters were cleared so you can see the whole catalog and fix the selection.');if(!r.count)return markInvalid('catalogEmpty',[$('catalog-rows').querySelector('input:not(:disabled)')||$('dataset')]);if(r.count>r.limit)return markInvalid('catalogLimit',[...$('catalog-rows').querySelectorAll('input:checked')].slice(0,1));if(r.invalid.length)return markInvalid('catalogInvalid',r.invalid.map(x=>$('recipe_'+x.id)));if(r.uncovered.length)return markInvalid('catalogCoverage',r.uncovered.map(x=>$('slot_'+inputDates.indexOf(x.date)+'_'+x.meal)))}
  if(i===2){const stale=staleLotIndexes();if(stale.length)return markInvalid('staleLot',stale.map(i=>$('lot-remove-'+i)))}return true}
-function move(index){if(!editing){renderPending()}if(index>step){for(let i=step;i<index;i++)if(!validate(i)){focusInvalidStep(i);return false}}setError();step=index;furthest=Math.max(furthest,step);status();document.querySelector('[data-view="'+step+'"] h2')?.focus();return true}
-$('next1').onclick=()=>move(1);$('next2').onclick=()=>move(2);$('back1').onclick=()=>move(0);$('back2').onclick=()=>move(1);
+function move(index){if(!editing){renderPending()}if(index>step){for(let i=step;i<index;i++)if(!validate(i)){focusInvalidStep(i);return false}}setError();const previous=step;step=index;if(index===1&&previous!==1)preferencePane=previous===2?'restrictions':'meals';furthest=Math.max(furthest,step);status();if(step===1)showPreferencePane(preferencePane,true);else document.querySelector('[data-view="'+step+'"] h2')?.focus();return true}
+$('next1').onclick=()=>move(1);$('next2').onclick=()=>{if(preferencePane==='meals'&&!selectedSlots().length){markInvalid('noMeal',[$('slot_0_breakfast')]);return}const i=preferenceOrder.indexOf(preferencePane);if(i===preferenceOrder.length-1)move(2);else showPreferencePane(preferenceOrder[i+1],true)};$('back1').onclick=()=>{const i=preferenceOrder.indexOf(preferencePane);if(i===0)move(0);else showPreferencePane(preferenceOrder[i-1],true)};$('back2').onclick=()=>move(1);
+for(const b of document.querySelectorAll('[data-preference-tab]'))b.onclick=()=>showPreferencePane(b.dataset.preferenceTab,true);
+$('edit-recipe-scope').onclick=()=>{showScreen('recipes');$('dataset').focus()};
 for(const b of $('wizard-progress').querySelectorAll('button'))b.onclick=()=>move(Number(b.dataset.step));
 $('pantry-ingredient').onchange=optionLabels;
 $('add-lot').onclick=()=>{const amt=parsePlannerNumber($('pantry-amount').value,true),ingredient=$('pantry-ingredient').value,expiresOn=$('pantry-expiry').value;if(amt==null||amt<1||amt>1000000){markInvalid('invalidLotAmount',[$('pantry-amount')]);return}const expiryMs=/^\d{4}-\d{2}-\d{2}$/.test(expiresOn)?Date.parse(expiresOn+'T00:00:00Z'):NaN;if(!Number.isFinite(expiryMs)||new Date(expiryMs).toISOString().slice(0,10)!==expiresOn){markInvalid('invalidLotExpiry',[$('pantry-expiry')]);return}const firstSlot=selectedSlots().map(x=>x.date).sort()[0];if(firstSlot&&expiresOn<firstSlot){markInvalid('expiredLot',[$('pantry-expiry')]);return}const existingLot=pantryLots.find(lot=>lot.ingredient===ingredient&&lot.expiresOn===expiresOn);if(existingLot&&existingLot.amount+amt>1000000){markInvalid('invalidLotAmount',[$('pantry-amount')]);return}if(!existingLot&&pantryLots.length>=60){setError('tooManyLots');$('add-lot').setAttribute('aria-describedby','pantry-status form-error');$('add-lot').focus();return}if(existingLot)existingLot.amount+=amt;else pantryLots.push({ingredient,amount:amt,unit:names[ingredient].unit,expiresOn});$('pantry-amount').value='';pantryDraftBase={ingredient,expiry:expiresOn};invalidate();renderLots();review();$('pantry-status').textContent=phrase(existingLot?'اتجمعت مع نفس الكمية الموجودة: ':'اتضافت للموجود: ',existingLot?'Merged with the existing lot: ':'Added to pantry: ')+name(ingredient)+' '+quantity(existingLot?existingLot.amount:amt,names[ingredient].unit)+phrase(existingLot?' بنفس تاريخ الصلاحية. تقدر تضيف كمية تانية أو تحسب الخطة.':'. تقدر تضيف كمية تانية أو تحسب الخطة.',existingLot?' with the same usable-through date. Add another lot or calculate the plan.':'. Add another lot or calculate the plan.');$('pantry-ingredient').focus()};
@@ -369,7 +375,7 @@ $('suggest-week').onclick=()=>runSuggest(false);
 $('suggest-again').onclick=()=>runSuggest(true);
 
 const plannerInput=e=>{if(e.target.id==='persist-optin')return;if(e.target.id.startsWith('recipe_')){const rid=e.target.id.slice(7);if(!e.target.checked&&catalogSelectedOnly)catalogDeselectGrace.add(rid);else catalogDeselectGrace.delete(rid)}if(e.target.id==='dataset')catalogDeselectGrace.clear();if(['pantry-ingredient','pantry-amount','pantry-expiry','catalog-search','catalog-meal-filter'].includes(e.target.id)){if(!['catalog-search','catalog-meal-filter'].includes(e.target.id)){setError();updateClearLot()}return}
- if(e.target.id.startsWith('recipe_')&&chosenRecipes().length>MAX_CANDIDATES){e.target.checked=false;invalidate();markInvalid('catalogLimit',[e.target]);return}invalidate();if(e.target.id==='dataset'){renderLots();for(const i of allIngredients){const src=expanded()?(expandedNames[i.id]||i):i,span=$('dislike_'+i.id).nextElementSibling;span.dataset.ar=src.ar;span.dataset.en=src.en;span.textContent=src[lang]}}};$('planner').addEventListener('input',plannerInput);$('recipes-host')?.addEventListener('input',plannerInput);
+ if(e.target.id.startsWith('recipe_')&&chosenRecipes().length>MAX_CANDIDATES){e.target.checked=false;invalidate();markInvalid('catalogLimit',[e.target]);return}invalidate();if(e.target.id==='dataset'){renderLots();for(const i of allIngredients){const src=expanded()?(expandedNames[i.id]||i):i,span=$('dislike_'+i.id).closest('label').querySelector('span[data-ar]');span.dataset.ar=src.ar;span.dataset.en=src.en;span.textContent=src[lang]}}};$('planner').addEventListener('input',plannerInput);$('recipes-host')?.addEventListener('input',plannerInput);
 function row(label,value){return append(el('div',null,'metric-row'),el('span',label),el('bdi',value))}
 function panel(title){return append(el('section',null,'panel'),el('h2',title))}
 function formatDay(date){return new Intl.DateTimeFormat(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'))}
@@ -400,7 +406,7 @@ function downloadCsv(filename,csv,statusNode){
  }
 }
 function editAt(index){move(index);document.querySelector('[data-view="'+step+'"] h2')?.focus()}
-function editAtFocus(index,id){move(index);if(id==='city'||id==='store')document.querySelector('.purchase-details')?.setAttribute('open','');$(id)?.focus()}
+function editAtFocus(index,id){move(index);if(id==='dataset'){showScreen('recipes');$(id)?.focus();return}if(id==='city'||id==='store')document.querySelector('.purchase-details')?.setAttribute('open','');$(id)?.focus()}
 // Live API status, in plain words: loading, current seller prices with
 // their as-of date, or the saved copy with a retry. No jargon, no
 // spinner theatre; the planner works the same in every state.
@@ -669,7 +675,7 @@ refreshLiveApi();
 // the catalog section is moved into the recipes screen (its input
 // events still reach plannerInput via #recipes-host), shopping is the
 // result's shopping tab, calories is the existing calories section.
-let appScreen='home';
+let appScreen='home',settingsReturnScreen='home';
 function homeStats(){
  const budget=$('budget')?.value?.trim(),people=$('people')?.value?.trim();
  $('home-budget-value').textContent=budget?phrase(budget+' جنيه',budget+' EGP'):phrase('حدّدها','Set it');
@@ -681,9 +687,12 @@ function homeStats(){
  $('app-nav').setAttribute('aria-label',phrase('أقسام كفّيني','Kaffini sections'));
 }
 function showScreen(name,focus=true){
+ if(name==='settings'&&appScreen!=='settings')settingsReturnScreen=appScreen;
  appScreen=name;document.body.dataset.screen=name;
  $('screen-home').hidden=name!=='home';
  $('screen-recipes').hidden=name!=='recipes';
+ $('screen-settings').hidden=name!=='settings';
+ $('settings-toggle').setAttribute('aria-expanded',String(name==='settings'));
  if(name!=='shopping')$('screen-shopping-empty').hidden=true;
  document.querySelectorAll('[data-screen-btn]').forEach(b=>{
   const active=b.dataset.screenBtn===name;
@@ -702,12 +711,14 @@ function showScreen(name,focus=true){
  if(name==='home')homeStats();
  scrollTo(0,0);
  if(focus){
-  const heading={home:'home-title',recipes:'recipes-screen-title',
+  const heading={home:'home-title',recipes:'recipes-screen-title',settings:'settings-title',
    shopping:$('result-tab-shopping')?null:'shopping-empty-title'}[name];
   if(heading)$(heading)?.focus();
  }
 }
 {
+ $('settings-toggle').addEventListener('click',()=>showScreen(appScreen==='settings'?settingsReturnScreen:'settings'));
+ $('settings-back').addEventListener('click',()=>showScreen(settingsReturnScreen));
  const catalogSection=document.querySelector('.catalog-mode');
  if(catalogSection)$('recipes-host').append(catalogSection);
  document.querySelectorAll('[data-screen-btn]').forEach(b=>

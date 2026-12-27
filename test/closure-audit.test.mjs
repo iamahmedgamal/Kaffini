@@ -57,7 +57,7 @@ test('counts: catalog, prices, taxonomy, nutrition, fixtures reconcile', () => {
 test('docs: current claims match SW version and demo size, no stale banner', () => {
   const sw = read('web/sw.js');
   const version = sw.match(/const VERSION = '(v\d+)'/)[1];
-  assert.equal(version, 'v14');
+  assert.equal(version, 'v15');
   assert.equal((sw.match(/'(\.\/|\.\.\/src\/)[^']+'/g) ?? []).length >= 25, true);
   const demoBytes = statSync(
     new URL('../meal-budget-demo.html', import.meta.url)).size;

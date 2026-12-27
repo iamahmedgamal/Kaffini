@@ -1,7 +1,7 @@
 {
   "schemaVersion": "kaffini-photography-1",
-  "noteAr": "صور حقيقية توضيحية؛ ليست صوراً لضمان نتيجة الوصفة أو إثبات مكونات طبق. تُحفظ الحقوق لكل صورة على حدة.",
-  "noteEn": "Real representative photos, not a photograph of the exact prepared recipe or evidence of its ingredients. Preserve each image license and credit. No external runtime fetch.",
+  "noteAr": "صور الأكل والمكونات حقيقية ومرخصة؛ صور الأجهزة توضيحية مولّدة مش موديلات تجارية.",
+  "noteEn": "Food and ingredient photos are licensed real images; appliance illustrations are project-generated, not commercial models.",
   "maps": {
     "recipes": {
       "koshari_home": "meal-koshari",
@@ -421,211 +421,265 @@
       "id": "device-air-fryer",
       "kind": "device",
       "file": "./photos/device-air-fryer.webp",
-      "altAr": "قلاية هوائية",
-      "altEn": "Air fryer",
-      "commonsTitle": "File:Air Fryer 5458.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Air_Fryer_5458.jpg",
-      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Air_Fryer_5458.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Air_Fryer_5458.jpg/960px-Air_Fryer_5458.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-      "author": "Ashley Pomeroy",
-      "originalSize": [
-        2833,
-        3000
-      ],
-      "downloadSize": [
-        960,
-        1017
-      ],
+      "altAr": "صورة عامة توضيحية لقلاية هوائية",
+      "altEn": "Generic studio air fryer illustration",
+      "sourcePage": "https://github.com/iamahmedgamal/Kaffini/blob/main/docs/brand/studio-appliance-sheet.png",
+      "license": "Project-generated generic illustration; not a retail image",
+      "licenseUrl": null,
+      "author": "Kaffini project",
       "webpSize": [
-        226,
+        320,
         240
       ],
-      "bytes": 2882,
-      "sha256": "cb1dcefaad00c7461573318bad39335085160745124651d4c2ae11e5cceb50fe",
-      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "bytes": 2806,
+      "sha256": "c2bbe2d8ff9bf71313bdfd9dac5ce70331442a7dfb2f716b509fdeda25eaa8de",
+      "modifications": "Cropped from the project-generated 3x2 studio contact sheet; whole object retained via proportional resize and edge padding. Generic illustration, not real brand/model.",
       "representativeImage": true,
       "catalogMapping": {
         "kind": "categories",
         "id": "air_fryer"
       },
-      "parentDerivativeSha256": "46c69df0c8ea603b6393c86cda6ced555b97d5d020de834f5a02e0bf1e9c9483"
+      "sourceType": "project_generated_illustration",
+      "generatedSource": {
+        "file": "docs/brand/studio-appliance-sheet.png",
+        "sha256": "4c3ea17c9bb807cd342d19e924dff76425e2c2a132672217494d7ae6666c3312",
+        "crop": [
+          520,
+          519,
+          1015,
+          1011
+        ],
+        "generated": true
+      },
+      "replacesHistoricalSource": {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Air_Fryer_5458.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "author": "Ashley Pomeroy",
+        "sha256": "cb1dcefaad00c7461573318bad39335085160745124651d4c2ae11e5cceb50fe",
+        "altAr": "قلاية هوائية",
+        "altEn": "Air fryer"
+      }
     },
     {
       "id": "device-pan",
       "kind": "device",
       "file": "./photos/device-pan.webp",
-      "altAr": "طاسة طبخ",
-      "altEn": "Frying pan",
-      "commonsTitle": "File:Cooking frying pan.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Cooking_frying_pan.jpg",
-      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Cooking_frying_pan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Cooking_frying_pan.jpg/960px-Cooking_frying_pan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "author": "Hans Herrington",
-      "originalSize": [
-        4032,
-        3024
-      ],
-      "downloadSize": [
-        960,
-        720
-      ],
+      "altAr": "صورة عامة توضيحية لطاسة",
+      "altEn": "Generic studio frying pan illustration",
+      "sourcePage": "https://github.com/iamahmedgamal/Kaffini/blob/main/docs/brand/studio-appliance-sheet.png",
+      "license": "Project-generated generic illustration; not a retail image",
+      "licenseUrl": null,
+      "author": "Kaffini project",
       "webpSize": [
-        240,
-        180
+        320,
+        240
       ],
-      "bytes": 2244,
-      "sha256": "196b421f7dabeac54be6eea40fb2e40e07b8f23cd5aee53fa59515e4583b2103",
-      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "bytes": 2562,
+      "sha256": "391f6789168d8e69bb4c5a53fff4ea69d2a5c1ee67da327bdf86b8f26fd93cf9",
+      "modifications": "Cropped from the project-generated 3x2 studio contact sheet; whole object retained via proportional resize and edge padding. Generic illustration, not real brand/model.",
       "representativeImage": true,
       "catalogMapping": {
         "kind": "categories",
         "id": "frying_pan"
       },
-      "parentDerivativeSha256": "30c1bd54d617d6cc5f366e2dca197f15f2b443363fad6c370f64aea6f2828ab4"
+      "sourceType": "project_generated_illustration",
+      "generatedSource": {
+        "file": "docs/brand/studio-appliance-sheet.png",
+        "sha256": "4c3ea17c9bb807cd342d19e924dff76425e2c2a132672217494d7ae6666c3312",
+        "crop": [
+          1028,
+          519,
+          1523,
+          1011
+        ],
+        "generated": true
+      },
+      "replacesHistoricalSource": {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Cooking_frying_pan.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "author": "Hans Herrington",
+        "sha256": "196b421f7dabeac54be6eea40fb2e40e07b8f23cd5aee53fa59515e4583b2103",
+        "altAr": "طاسة طبخ",
+        "altEn": "Frying pan"
+      }
     },
     {
       "id": "device-stove",
       "kind": "device",
       "file": "./photos/device-stove.webp",
-      "altAr": "شعلات بوتاجاز غاز",
-      "altEn": "Gas stovetop burners",
-      "commonsTitle": "File:Gas Stove Burners.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Gas_Stove_Burners.jpg",
-      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Gas_Stove_Burners.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Gas_Stove_Burners.jpg/960px-Gas_Stove_Burners.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-      "author": "Tony Webster",
-      "originalSize": [
-        3456,
-        2304
-      ],
-      "downloadSize": [
-        960,
-        640
-      ],
+      "altAr": "صورة توضيحية لبوتاجاز",
+      "altEn": "Illustrative studio stovetop",
+      "sourcePage": "https://github.com/iamahmedgamal/Kaffini/blob/main/docs/brand/studio-appliance-sheet.png",
+      "license": "Project-generated generic illustration; not a retail image",
+      "licenseUrl": null,
+      "author": "Kaffini project",
       "webpSize": [
-        240,
-        160
+        320,
+        240
       ],
-      "bytes": 4932,
-      "sha256": "11f8a51f1e7caf03bfb62bc7225f3e3acfed575747024bc4aa93c5dbdc3e637d",
-      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "bytes": 5152,
+      "sha256": "54a84541b2c7147f455d0cd465d406faa30f39bd05e4032ca6750c8044a81422",
+      "modifications": "Cropped from the project-generated 3x2 studio contact sheet; whole object retained via proportional resize and edge padding. Generic illustration, not real brand/model.",
       "representativeImage": true,
       "catalogMapping": {
         "kind": "equipment",
         "id": "stove"
       },
-      "parentDerivativeSha256": "542175937714611f785c29208914b59e8010ce59e78fa61f6e137e03c0258888"
+      "sourceType": "project_generated_illustration",
+      "generatedSource": {
+        "file": "docs/brand/studio-appliance-sheet.png",
+        "sha256": "4c3ea17c9bb807cd342d19e924dff76425e2c2a132672217494d7ae6666c3312",
+        "crop": [
+          13,
+          13,
+          507,
+          506
+        ],
+        "generated": true
+      },
+      "replacesHistoricalSource": {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Gas_Stove_Burners.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "author": "Tony Webster",
+        "sha256": "11f8a51f1e7caf03bfb62bc7225f3e3acfed575747024bc4aa93c5dbdc3e637d",
+        "altAr": "شعلات بوتاجاز غاز",
+        "altEn": "Gas stovetop burners"
+      }
     },
     {
       "id": "device-fridge",
       "kind": "device",
       "file": "./photos/device-fridge.webp",
-      "altAr": "ثلاجة منزلية مفتوحة",
-      "altEn": "Open household refrigerator",
-      "commonsTitle": "File:Empty refrigerator.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Empty_refrigerator.jpg",
-      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Empty_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Empty_refrigerator.jpg/960px-Empty_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC BY-SA 3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "author": "User:Aude",
-      "originalSize": [
-        1200,
-        1600
-      ],
-      "downloadSize": [
-        960,
-        1280
-      ],
+      "altAr": "صورة توضيحية لتلاجة",
+      "altEn": "Illustrative studio fridge",
+      "sourcePage": "https://github.com/iamahmedgamal/Kaffini/blob/main/docs/brand/studio-appliance-sheet.png",
+      "license": "Project-generated generic illustration; not a retail image",
+      "licenseUrl": null,
+      "author": "Kaffini project",
       "webpSize": [
-        180,
+        320,
         240
       ],
-      "bytes": 5386,
-      "sha256": "716b7e058c33502ead0cfa152d36d4d6c6799498c3a1e9f47b447f6dcc15d065",
-      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "bytes": 1420,
+      "sha256": "4e5ab2fcc5ad3dfc1368d9e72de8295ec926864efe4207133d7da19720c5cf43",
+      "modifications": "Cropped from the project-generated 3x2 studio contact sheet; whole object retained via proportional resize and edge padding. Generic illustration, not real brand/model.",
       "representativeImage": true,
       "catalogMapping": {
         "kind": "equipment",
         "id": "fridge"
       },
-      "parentDerivativeSha256": "2ad54c12d0b226bab654f1c0f701f989aea33b11f4a0cbc82539e49274f5d130"
+      "sourceType": "project_generated_illustration",
+      "generatedSource": {
+        "file": "docs/brand/studio-appliance-sheet.png",
+        "sha256": "4c3ea17c9bb807cd342d19e924dff76425e2c2a132672217494d7ae6666c3312",
+        "crop": [
+          1028,
+          13,
+          1523,
+          506
+        ],
+        "generated": true
+      },
+      "replacesHistoricalSource": {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Empty_refrigerator.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "author": "User:Aude",
+        "sha256": "716b7e058c33502ead0cfa152d36d4d6c6799498c3a1e9f47b447f6dcc15d065",
+        "altAr": "ثلاجة منزلية مفتوحة",
+        "altEn": "Open household refrigerator"
+      }
     },
     {
       "id": "device-food-thermometer",
       "kind": "device",
       "file": "./photos/device-food-thermometer.webp",
-      "altAr": "ترمومتر طهي رقمي",
-      "altEn": "Digital food thermometer",
-      "commonsTitle": "File:Proper Food Safety Behaviors-Appliences and Thermometers (20120106-OC-AMW-0080).jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Proper_Food_Safety_Behaviors-Appliences_and_Thermometers_(20120106-OC-AMW-0080).jpg",
-      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Proper_Food_Safety_Behaviors-Appliences_and_Thermometers_%2820120106-OC-AMW-0080%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Proper_Food_Safety_Behaviors-Appliences_and_Thermometers_%2820120106-OC-AMW-0080%29.jpg/960px-Proper_Food_Safety_Behaviors-Appliences_and_Thermometers_%2820120106-OC-AMW-0080%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "author": "USDAgov",
-      "originalSize": [
-        2798,
-        2100
-      ],
-      "downloadSize": [
-        960,
-        721
-      ],
+      "altAr": "صورة توضيحية لترمومتر أكل",
+      "altEn": "Illustrative studio food thermometer",
+      "sourcePage": "https://github.com/iamahmedgamal/Kaffini/blob/main/docs/brand/studio-appliance-sheet.png",
+      "license": "Project-generated generic illustration; not a retail image",
+      "licenseUrl": null,
+      "author": "Kaffini project",
       "webpSize": [
-        240,
-        180
+        320,
+        240
       ],
-      "bytes": 8986,
-      "sha256": "3e29c898540b469b40a13bdf5f70b3818a2e7a8fb1d447c8f9d98a750245f108",
-      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "bytes": 2466,
+      "sha256": "37f234be533c2d69df2e469b249710f60fb277827d14b9355b76fadf23095001",
+      "modifications": "Cropped from the project-generated 3x2 studio contact sheet; whole object retained via proportional resize and edge padding. Generic illustration, not real brand/model.",
       "representativeImage": true,
       "catalogMapping": {
         "kind": "equipment",
         "id": "food_thermometer"
       },
-      "parentDerivativeSha256": "c5fed02d50adeb9d226ff98643eb59ba390d7ff63a25d475dcfc4f5de08d79b0"
+      "sourceType": "project_generated_illustration",
+      "generatedSource": {
+        "file": "docs/brand/studio-appliance-sheet.png",
+        "sha256": "4c3ea17c9bb807cd342d19e924dff76425e2c2a132672217494d7ae6666c3312",
+        "crop": [
+          13,
+          519,
+          507,
+          1011
+        ],
+        "generated": true
+      },
+      "replacesHistoricalSource": {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Proper_Food_Safety_Behaviors-Appliences_and_Thermometers_(20120106-OC-AMW-0080).jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "author": "USDAgov",
+        "sha256": "3e29c898540b469b40a13bdf5f70b3818a2e7a8fb1d447c8f9d98a750245f108",
+        "altAr": "ترمومتر طهي رقمي",
+        "altEn": "Digital food thermometer"
+      }
     },
     {
       "id": "device-oven",
       "kind": "device",
       "file": "./photos/device-oven.webp",
-      "altAr": "فرن منزلي مع بيتزا",
-      "altEn": "Kitchen oven with pizza",
-      "commonsTitle": "File:Modern-oven.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Modern-oven.jpg",
-      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Modern-oven.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "downloadedUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Modern-oven.jpg/960px-Modern-oven.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      "author": "Unknown authorUnknown author",
-      "originalSize": [
-        2700,
-        1800
-      ],
-      "downloadSize": [
-        960,
-        640
-      ],
+      "altAr": "صورة توضيحية لفرن",
+      "altEn": "Illustrative studio oven",
+      "sourcePage": "https://github.com/iamahmedgamal/Kaffini/blob/main/docs/brand/studio-appliance-sheet.png",
+      "license": "Project-generated generic illustration; not a retail image",
+      "licenseUrl": null,
+      "author": "Kaffini project",
       "webpSize": [
-        240,
-        160
+        320,
+        240
       ],
-      "bytes": 7156,
-      "sha256": "1e2d1b082b72899ff1f5bc06c35832586e5168d7bbe665d62df7841a37171684",
-      "modifications": "Resized and recompressed to WebP, EXIF removed. No generative edits. Kaffini thumbnail downscale/recompress; no crop or synthetic edit.",
+      "bytes": 3776,
+      "sha256": "50b74dad77074635566e14bdc9ea0d89cca5046cb73f84bffac26a61baa4fd61",
+      "modifications": "Cropped from the project-generated 3x2 studio contact sheet; whole object retained via proportional resize and edge padding. Generic illustration, not real brand/model.",
       "representativeImage": true,
       "catalogMapping": {
         "kind": "equipment",
         "id": "oven"
       },
-      "parentDerivativeSha256": "f4128458608f775cb85f2140bfd3c09b82373bebb96ce3b3f186b75bbc3e8b19"
+      "sourceType": "project_generated_illustration",
+      "generatedSource": {
+        "file": "docs/brand/studio-appliance-sheet.png",
+        "sha256": "4c3ea17c9bb807cd342d19e924dff76425e2c2a132672217494d7ae6666c3312",
+        "crop": [
+          520,
+          13,
+          1015,
+          506
+        ],
+        "generated": true
+      },
+      "replacesHistoricalSource": {
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Modern-oven.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "author": "Unknown authorUnknown author",
+        "sha256": "1e2d1b082b72899ff1f5bc06c35832586e5168d7bbe665d62df7841a37171684",
+        "altAr": "فرن منزلي مع بيتزا",
+        "altEn": "Kitchen oven with pizza"
+      }
     },
     {
       "id": "ingredient-bread",
@@ -698,5 +752,5 @@
       "parentDerivativeSha256": "ab785839c69a6b1689b13d1b02e2ea4c000c85f7412985f88e87ee63177980b0"
     }
   ],
-  "thumbnailBytes": 185210
+  "thumbnailBytes": 171806
 }

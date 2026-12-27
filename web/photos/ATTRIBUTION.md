@@ -22,3 +22,6 @@ Each file is a separately licensed image. Resized/recompressed to WebP; EXIF rem
 - **assets/ingredient-onion.webp** — Yinan Chen; [File:Gfp-onions.jpg](https://commons.wikimedia.org/wiki/File:Gfp-onions.jpg); [Public Domain](https://web.archive.org/web/20230926203737/https://creativecommons.org/licenses/publicdomain/); resized/recompressed, no generative edits.
 
 Kaffini thumbnails: all were downscaled and recompressed, never cropped or generatively edited. See manifest.json for exact derivative SHA-256 and per-file license/source.
+
+### Studio appliance illustrations — revised
+Six device thumbnails now originate from the project-generated studio sheet at docs/brand/studio-appliance-sheet.png, not merchant photographs or named retail models. The previously licensed device photos remain historical provenance only, not current runtime assets. Food and ingredient source licenses remain unchanged. Exact crop coordinates and sheet SHA-256 are in manifest.json.

@@ -36,7 +36,7 @@ Current status and handoff notes live in [HANDOFF.md](HANDOFF.md). Read the firs
   fallback), calories search/photo screens, photo-vision endpoint in
   the Worker, 158-recipe catalog, 291 extracted price rows, seller
   basket as the result hero over the fictional total, real today/
-  tomorrow plan dates, opt-in planner persistence, SW v14, demo 1,338,016 bytes.
+  tomorrow plan dates, opt-in planner persistence, SW v15, demo 1,334,396 bytes.
 - App shell (2026-12-27): bottom navigation screens
   الرئيسية/الخطة/التسوق/السعرات/وصفات (Home/Plan/Shopping/Calories/
   Recipes), side rail on desktop, served at the live Worker root
@@ -523,4 +523,7 @@ included; no unapproved package/domain rename.
   unproven.
 
 ### Local photo asset layer
-- `src/photo-assets.mjs`: exact keyed runtime map; actual local WebP files and bilingual attribution/license metadata are under [web/photos](web/photos). 19 photographs, 185,210 thumbnail bytes; no external image requests. 4 representative recipe images, 7 matched ingredients, 4 actual equipment types, and 4 explicitly generic category illustrations. Unpictured recipes remain text, no false photo match or unsupported equipment selector.
+- `src/photo-assets.mjs`: exact keyed runtime map; actual local WebP files and bilingual attribution/license metadata are under [web/photos](web/photos). 19 thumbnails, 13 licensed food/ingredient photographs and 6 generated generic appliance illustrations, 171,806 bytes; no external image requests. 4 representative recipe images, 7 matched ingredients, 4 actual equipment types, and 4 explicitly generic category illustrations. Unpictured recipes remain text, no false photo match or unsupported equipment selector.
+
+### Studio mobile polish
+One Settings destination for language/theme, guided meals → kitchen → filters, whole-card keyboard-accessible 4:3 appliance selections with visible round state and fixed mobile task actions above navigation. Six consistent generated generic illustrations, no named brands/retail models, original sheet and provenance in docs/brand. Existing exact food photographs preserved. Recipe preview remains read-only and does not change plan scope or cost.

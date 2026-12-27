@@ -726,7 +726,7 @@ button:not(:disabled):active{box-shadow:inset 0 0 0 2px currentColor}
    the user has not asked for reduced motion (the round-5 guard also
    kills it under prefers-reduced-motion). */
 @media(prefers-reduced-motion:no-preference){
-  button:not(:is(header button,.home-cta button,.api-strip button)),.recipe-choice,label.check,label.pickup,#equipment-options .photo-equipment,.visual-recipe summary{
+  button:not(:is(header button,.home-cta button,.api-strip button,#screen-settings button)),.recipe-choice,label.check,label.pickup,#equipment-options .photo-equipment,.visual-recipe summary{
     transition:background-color .12s ease,border-color .12s ease}
 }
 
@@ -1094,3 +1094,81 @@ body[data-screen=home] .home-eyebrow{display:none}
 .premium-meal.has-photo>div:first-of-type{flex:1;min-width:0}
 @media(max-width:350px){.shelf-photo{width:78px;height:62px}.recipe-photo{width:60px;height:52px}#equipment-options .photo-equipment{padding:6px;min-height:102px}.equipment-photo{height:62px}}
 
+
+/* Studio refinement: one settings destination and consistent appliance selection. */
+header .header-actions{max-width:none;flex:0 0 auto}
+header .header-actions #settings-toggle{display:flex;align-items:center;gap:7px;min-height:48px;padding:8px 12px;border:1px solid currentColor;background:transparent;color:var(--action-ink);border-radius:8px}
+#settings-toggle svg,#settings-back svg{width:22px;height:22px;flex:none}
+[dir=rtl] #settings-back svg{transform:rotate(180deg)}
+#screen-settings{display:none}
+body[data-screen=settings] #screen-settings{display:block}
+body[data-screen=settings] aside,body[data-screen=settings] #result,body[data-screen=settings] #calories,body[data-screen=settings] .api-strip{display:none!important}
+.settings-page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:10px 20px}
+.settings-page-heading h2{font-size:1.6rem;margin:0;font-weight:750}
+.settings-page-heading button{display:flex;align-items:center;gap:6px;color:var(--green)}
+.studio-settings{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.studio-settings h3{font-size:1rem;margin:0 0 6px;color:var(--muted)}
+.studio-setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0;border-block-end:1px solid var(--line)}
+.studio-setting-row strong{font-size:1.02rem;display:block}
+.studio-setting-row small{font-size:.85rem}
+.studio-setting-row label{margin:0;font:inherit}
+.studio-setting-row select,.studio-setting-row button{flex:0 0 auto;width:auto;min-width:110px;min-height:48px}
+.studio-settings>p{padding-top:16px;margin:0}
+#equipment-options{gap:12px}
+#equipment-options .photo-equipment{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:0;padding:0!important;border:1px solid var(--line);border-radius:12px;background:var(--paper);min-height:auto;overflow:hidden;cursor:pointer}
+#equipment-options .photo-equipment input{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;white-space:nowrap}
+#equipment-options .equipment-photo{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:0;background:var(--soft)}
+#equipment-options .equipment-caption{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:11px 10px;min-height:52px}
+#equipment-options .equipment-caption>span:first-child{font-weight:700;font-size:.94rem;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+#equipment-options .equipment-selection{display:grid;place-items:center;inline-size:24px;block-size:24px;flex:none;border:2px solid var(--control-line);border-radius:50%;background:var(--paper);color:var(--action-ink)}
+#equipment-options .photo-equipment:has(input:checked){border:1px solid var(--green);box-shadow:inset 0 0 0 1px var(--green);background:var(--soft);padding:0!important}
+#equipment-options .photo-equipment:has(input:checked) .equipment-selection{background:var(--green);border-color:var(--green);color:var(--cream)}
+#equipment-options .photo-equipment:has(input:checked) .equipment-selection::after{content:'';inline-size:10px;block-size:6px;border-bottom:2px solid currentColor;border-left:2px solid currentColor;transform:rotate(-45deg);margin-top:-2px}
+#equipment-options .photo-equipment:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+@media(max-width:350px){header .header-actions{flex:0 0 auto}header .header-actions #settings-toggle{padding:8px 9px}header .header-actions #settings-toggle span{font-size:.82rem}#equipment-options{gap:8px}#equipment-options .equipment-caption{padding:9px 7px}}
+
+/* A guided mobile screen rather than a scrolling wall of unrelated options. */
+.preference-nav{display:flex;gap:5px;padding:3px;background:var(--soft);border-radius:10px;margin-block:4px 16px}
+.preference-nav button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--muted);border-radius:7px;min-height:48px;padding:7px 5px;font-size:.87rem}
+.preference-nav button[aria-pressed=true]{background:var(--action-bg);color:var(--action-ink)}
+[data-preference-pane][hidden]{display:none!important}
+#pref-equipment,#pref-restrictions,#pref-meals{border-bottom:0;padding-block:0 4px}
+#pref-equipment>h2,#pref-restrictions>h2,#pref-meals>h2{font-size:1.35rem;line-height:1.25;margin-bottom:9px}
+.equipment-intro{margin-bottom:16px;color:var(--muted)}
+#pref-equipment>.photo-caption{display:block;margin-top:14px;line-height:1.5}
+#edit-recipe-scope{margin-top:14px;width:100%}
+body[data-screen=plan] main[data-state=pending] #result .panel{background:transparent;border:0;padding:8px 0;margin:0}
+body[data-screen=plan] aside form{border:0;background:transparent;padding:0}
+body[data-screen=plan] .wizard-step{padding:10px 0}
+body[data-screen=plan] .wizard-actions{margin-block:18px 8px}
+body[data-screen=plan] .wizard-actions button{border-radius:9px;min-height:52px}
+body[data-screen=plan] .wizard-progress{margin-bottom:18px}
+body[data-screen=plan] .wizard-progress button{font-size:.9rem}
+@media(max-width:350px){.preference-nav{gap:3px}.preference-nav button{font-size:.79rem}}
+
+/* A focused, genuinely pictured recipe entry; no stock images for other dishes. */
+.visual-recipe:first-of-type summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:0 0 12px}
+.visual-recipe:first-of-type .shelf-photo{width:100%;height:auto;aspect-ratio:4/3;grid-column:1/-1;border-radius:12px 12px 0 0;object-fit:cover}
+.visual-recipe:first-of-type summary>div{padding-inline:4px}
+.visual-recipe:first-of-type summary strong{font-size:1.12rem}
+.visual-recipe:first-of-type{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-block:12px}
+.visual-recipe:first-of-type summary::after{padding-inline-end:14px}
+.visual-recipe:first-of-type .visual-recipe-ingredients{margin:0}
+@media(min-width:720px){.visual-recipe:first-of-type summary{display:flex;padding:0 12px 0 0}.visual-recipe:first-of-type .shelf-photo{width:220px;aspect-ratio:4/3;border-radius:12px 0 0 12px}}
+
+body[data-screen=settings] main{padding-bottom:24px}
+
+body[data-screen=plan] main[data-state=pending] .api-strip{display:none}
+.preference-nav button{white-space:nowrap;overflow-wrap:normal;text-wrap:normal}
+/* Fixed mobile task actions clear the bottom app navigation and leave room to scroll the entire pane. */
+@media(max-width:680px){
+ body[data-screen=plan] .wizard-progress{margin-bottom:8px}
+ body[data-screen=plan] .wizard-step{padding-block:4px}
+ .preference-nav{margin-block:4px 10px}
+ #pref-equipment .equipment-intro{margin-bottom:10px}
+ #equipment-options .equipment-caption{min-height:46px;padding-block:8px}
+ body[data-screen=plan] main[data-state=pending] aside form{padding-bottom:92px}
+ body[data-screen=plan] main[data-state=pending] .wizard-actions{position:fixed;inset-inline:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:35;margin:0;padding:10px 16px;background:var(--cream);border-top:1px solid var(--line)}
+}
+
+body[data-screen=recipes] .api-strip{display:none}

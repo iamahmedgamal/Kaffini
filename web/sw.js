@@ -60,7 +60,8 @@
 // v12: approved identity restoration; index/app/style precache changed.
 // v13: approved exact logo asset files and manifest.
 // v14: 19 exact local photo thumbnails and module.
-const VERSION = 'v14';
+// v15: studio equipment illustrations and compact guided settings shell.
+const VERSION = 'v15';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 

@@ -88,7 +88,7 @@ test('switching dataset refreshes pantry and dislike names to that dataset', () 
   // until a language switch, mismatching recipe ingredient previews.
   const listener = app.slice(app.indexOf("const plannerInput=e=>"));
   assert.match(listener, /if\(e\.target\.id==='dataset'\)\{renderLots\(\);/);
-  assert.match(listener, /const src=expanded\(\)\?\(expandedNames\[i\.id\]\|\|i\):i,span=\$\('dislike_'\+i\.id\)\.nextElementSibling/);
+  assert.match(listener, /const src=expanded\(\)\?\(expandedNames\[i\.id\]\|\|i\):i,span=\$\('dislike_'\+i\.id\)\.closest\('label'\)\.querySelector\('span\[data-ar\]'\)/);
   assert.match(listener, /span\.dataset\.ar=src\.ar;span\.dataset\.en=src\.en;span\.textContent=src\[lang\]/);
 });
 

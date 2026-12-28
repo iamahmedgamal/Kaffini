@@ -1,0 +1,14 @@
+# Kaffini native price-source clarity (2026-12-28)
+
+Tested code: `de1977b9e697caf0cae2a31b97041736243befea`, review branch `dot/kaffini-native-price-transparency-20261228`, parent `e06e80ad0578d1f77b2cc1b460252ba2bd49b75b`. Includes earlier shopping checklist and quantity-only sharing.
+
+Native still uses synthetic fixture prices. It does **not** possess verified fresh or stale merchant observations and cannot infer price age from the fixture date. Plan and Shopping now show a prominent identical bilingual source panel before monetary figures. It explicitly separates a positive fictional basket from a known no-purchases (entered pantry suffices in the calculation) zero and an unknown/not-computable result. It says the last verified real retailer prices are unavailable. Fixture dates are described as fixture dates, not a market update. Individual shopping line prices and one/two-store comparisons carry a demo marker. A missing or inconsistent amount remains unavailable rather than zero. Real merchant quote, price ingestion, solver cost/selection, and ordering are unchanged. No third-party price observations or automated source added.
+
+## Build proof
+Exact Git checkout on isolated Windows path with core.autocrlf=false. JDK17, Gradle 8.11.1, SDK36, Build Tools35.0.0. Run `gradle --offline --no-daemon --max-workers=1 testDebugUnitTest assembleDebug`: **BUILD SUCCESSFUL 34s**, 43 tasks executed. Asset gate: 3 current JS goldens, 176 exact original catalog drafts, 43 canonical photos/14 mappings. The current native pricing fixture remains bounded and synthetic.
+
+22/22 JUnit methods: NativePriceEvidenceTest 4, PlannerDateLabelsTest 1, PlannerInputRulesTest 4, PlannerParityTest 1 (65 exact full-result JS goldens), RulesTest 4, ShoppingChecklistTest 4, ShoppingShareTextTest 4. Zero failures/errors/skips. New evidence checks positive fictional basket, exact empty-basket zero only, missing/inconsistent amount unavailable, fixture ISO-shaped date handling.
+
+APK `Kaffini-Native-Price-Transparency-de1977b9-INTERNAL-DEBUG.apk`: 9,755,939 bytes SHA256 `ee0031acb07d6861934f156def06206836937f2129e6b1718e18e3b0e44f703f`. Package `eg.kaffini.lab`, versionCode 1, 0.1-lab, min23/target35/compile36; solely receiver permission `eg.kaffini.lab.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, no INTERNET. Apksigner verified v1/v2; debug signer SHA256 `055504ab44a70a70c2dc486ff0af173fe90ad6b531701d92bf5e10af788b8adc`. Same previous checklist/share debug certificate; do not replace or uninstall unrelated signed installs. APK delivered privately outside Git and never production-signed.
+
+No physical-device installation, visual screen-reader or touch QA performed; still test both themes/locale, 320dp and large fonts, pantry-only/missing/fictional branches through actual device UI. Existing FPMA historical references remain research-only. No merchant pricing claim, production, network, billing, deployment, scheduler or main changes.

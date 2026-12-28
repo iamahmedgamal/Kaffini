@@ -564,3 +564,5 @@ One Settings destination for language/theme, guided meals → kitchen → filter
 
 
 Integrated review: `src/cookwala-browse-data.mjs` generated from 384 separately licensed source recipes, read-only, never eligible for planning or pricing. `src/price-match-review.mjs` source-only safety boundary; [WFP reference refresh](docs/WFP-REFERENCE-REFRESH.md) dated reference only. No live activation or deployment.
+
+- `src/spinneys-reference.mjs` / `scripts/spinneys_research_check.mjs`: bounded review-only public Spinneys JSON-LD observation probe; area unselected, no live checkout/solver/automation; see `docs/SPINNEYS-CAIRO-REFERENCE-2026-12-28.md`.

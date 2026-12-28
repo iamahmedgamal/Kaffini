@@ -1,0 +1,601 @@
+From 549ed7b86ac4ec6ac194e9fa01450035ba1b4d28 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 28 Dec 2026 13:40:52 +0200
+Subject: [PATCH] Separate recent, old-only and unavailable grocery references
+
+---
+ HANDOFF.md                                    |  2 +
+ README.md                                     |  2 +
+ ...INI-PRICE-REFERENCE-COVERAGE-2026-12-28.md | 10 ++++
+ meal-budget-demo.html                         | 39 +++++++++----
+ test/closure-audit.test.mjs                   |  2 +-
+ test/docs-round7.test.mjs                     |  6 +-
+ test/exact-brand-browser.mjs                  |  4 +-
+ test/live-api-ui.test.mjs                     |  9 ++-
+ test/local-photo-assets.test.mjs              |  2 +-
+ test/photo-review-browser.mjs                 |  2 +-
+ test/price-reference-coverage-browser.mjs     | 55 +++++++++++++++++++
+ test/price-ui.test.mjs                        | 24 ++++++--
+ test/product-lane-i.test.mjs                  |  2 +-
+ test/pwa-build-round8.test.mjs                |  8 +--
+ test/pwa.test.mjs                             |  8 +--
+ test/studio-ui-browser.mjs                    |  2 +-
+ web/app.mjs                                   | 39 +++++++++----
+ web/sw.js                                     |  2 +-
+ 18 files changed, 174 insertions(+), 44 deletions(-)
+ create mode 100644 docs/KAFFINI-PRICE-REFERENCE-COVERAGE-2026-12-28.md
+ create mode 100644 test/price-reference-coverage-browser.mjs
+
+diff --git a/HANDOFF.md b/HANDOFF.md
+index a04cebe..e6b6288 100644
+--- a/HANDOFF.md
++++ b/HANDOFF.md
+@@ -1,3 +1,5 @@
++Price reference coverage review (2026-12-28): SW v26, standalone 3,432,799 bytes; distinguish recent observed references, old-only and unavailable by view date, retain last received API snapshot date. No solver, data or deployment change.
++
+ Mobile coverage review (2026-12-27): SW v25, standalone 3,430,961 bytes; compact actionable disclosure preserves every uncovered requested slot. No price, selection, solver or deployment changes.
+ 
+ Motion/food review (2026-12-27): SW v24, standalone 3,429,056 bytes; 43 local assets, 14/176 original draft recipes with representative photos. No prices, solver, or deployment changed.
+diff --git a/README.md b/README.md
+index feb6fc3..ab55ac9 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,5 @@
++Price reference coverage review (2026-12-28): SW v26, standalone 3,432,799 bytes; distinguish recent observed references, old-only and unavailable by view date, retain last received API snapshot date. No solver, data or deployment change.
++
+ Mobile coverage review (2026-12-27): SW v25, standalone 3,430,961 bytes; compact actionable disclosure preserves every uncovered requested slot. No price, selection, solver or deployment changes.
+ 
+ Motion/food review (2026-12-27): SW v24, standalone 3,429,056 bytes; 43 local assets, 14/176 original draft recipes with representative photos. No prices, solver, or deployment changed.
+diff --git a/docs/KAFFINI-PRICE-REFERENCE-COVERAGE-2026-12-28.md b/docs/KAFFINI-PRICE-REFERENCE-COVERAGE-2026-12-28.md
+new file mode 100644
+index 0000000..8a2f05a
+--- /dev/null
++++ b/docs/KAFFINI-PRICE-REFERENCE-COVERAGE-2026-12-28.md
+@@ -0,0 +1,10 @@
++# Price reference coverage / freshness
++
++Base `2ab468078ea9269a1f454fac480af298a32312a9`. The shopping reference ledger previously counted any retained old observation exactly like a recent observation and used the original meal-plan calculation date when rendering it. This could make outdated reference coverage look better than it was.
++
++- Categorize each checkout line **once** as having a recent observation (30-day window and valid flyer dates), old references only, or no available dated reference; unknown/future records remain excluded. These are related-product observations, never checkout quotations or exact matches. Product/stock/area remain unverified.
++- Show the reference assessment calendar date at each result rendering, and an old-only disclosure before expanding stale rows. The first four ordered observations are displayed, with the actual count if more exist.
++- When a refresh fails after successful API retrieval, keep the previous rows and their date and explicitly call them the last received copy. The default bundled snapshot fallback remains labelled. No new network request, data source or price inserted.
++- Fictional plan costs, selected meals, checkout engine, source observations, offline behavior and Android are unchanged. Standalone regenerated, SW cache v26.
++
++Validation: 946/946 Node tests pass. Includes new per-line bucket cases: recent+missing, all old+missing, future excluded, empty; existing price/quantity non-equivalence and dated-source tests unchanged. Generated demo passes drift checks. Browser test `test/price-reference-coverage-browser.mjs` is prepared for 390px RTL/320px EN and clock-advance; cannot run in this cloud environment because Chromium's configured executable is missing (`/usr/lib/chromium/chromium` not found). No claim of fresh visual proof or live prices. No deployment or main update.
+diff --git a/meal-budget-demo.html b/meal-budget-demo.html
+index 08816e4..7955bee 100644
+--- a/meal-budget-demo.html
++++ b/meal-budget-demo.html
+@@ -11736,7 +11736,7 @@ return {PHOTO_ASSETS,PHOTO_MAPS};
+ const KAFFINI_API_BASE='https://kaffini-prices.ahmedgamalhq.workers.dev';
+ const priceApi=createPriceApiClient({baseUrl:KAFFINI_API_BASE});
+ const aiLayer=createAiLayer({endpoint:KAFFINI_API_BASE+'/api/ai'});
+-let apiState={status:'loading',asOf:null,count:0,aiEnabled:null};
++let apiState={status:'loading',asOf:null,count:0,aiEnabled:null,hasApiCopy:false};
+ 
+ 
+ 
+@@ -11856,6 +11856,18 @@ function extractedLineReferences(line,todayIso){
+   .map(r=>({...r,referenceState:extractedFreshness(r,todayIso),packPiasters:Math.round(r.priceEgp*100)}))
+   .filter(r=>r.referenceState!=='unknown').sort((a,b)=>(a.referenceState==='fresh'?0:1)-(b.referenceState==='fresh'?0:1)||b.observedAt.localeCompare(a.observedAt)||a.seller.localeCompare(b.seller));
+ }
++// Classify each shopping line once; a stale-only observation never
++// counts as recent coverage, and an unknown/future row is not coverage.
++function extractedReferenceCoverage(lines,todayIso){
++ const counts={total:lines.length,recent:0,staleOnly:0,missing:0};
++ for(const line of lines){
++  const refs=extractedLineReferences(line,todayIso);
++  if(refs.some(r=>r.referenceState==='fresh'))counts.recent++;
++  else if(refs.length)counts.staleOnly++;
++  else counts.missing++;
++ }
++ return counts;
++}
+ // price-ui:end
+ const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
+ function append(parent,...children){for(const child of children)parent.append(child);return parent}
+@@ -12166,7 +12178,8 @@ function renderApiStatus(){
+    +(apiState.count?' · '+counted(apiState.count,{zero:'سعر',one:'سعر',two:'سعرين',few:'أسعار',many:'سعر',other:'سعر'},{one:'price',other:'prices'}):'');
+   node.dataset.state='live';if(retry)retry.hidden=true;
+  }else if(apiState.status==='fallback'){
+-  const fullNotice=phrase('مش قادرين نوصّل لخدمة الأسعار دلوقتي، فبنعرض النسخة المحفوظة.','We cannot reach the price service right now, so we are showing the saved copy.');node.textContent=editing?fullNotice:phrase('أسعار محفوظة بتاريخها، مش لحظية.','Saved seller prices, not live.');node.title=fullNotice;
++  const fullNotice=apiState.hasApiCopy?phrase('التحديث متاحش؛ دي آخر نسخة وصلتنا من الخدمة، مش تحديث جديد.','Refresh unavailable; this is the last received service copy, not a new update.')+(apiState.asOf?phrase(' · لحد ',' · as of ')+formatDay(apiState.asOf):''):phrase('مش قادرين نوصّل لخدمة الأسعار دلوقتي، فبنعرض النسخة المحفوظة.','We cannot reach the price service right now, so we are showing the saved copy.');
++  node.textContent=editing?fullNotice:apiState.hasApiCopy?phrase('آخر نسخة مستلمة، مش لحظية.','Last received copy, not live.')+(apiState.asOf?phrase(' · لحد ',' · as of ')+formatDay(apiState.asOf):''):phrase('أسعار محفوظة بتاريخها، مش لحظية.','Saved seller prices, not live.');node.title=fullNotice;
+   node.dataset.state='fallback';if(retry)retry.hidden=false;
+  }else{
+   node.textContent=phrase('بنحدّث أسعار البائعين…','Updating seller prices…');
+@@ -12181,9 +12194,9 @@ async function refreshLiveApi(){
+  const payload=prices.status==='fulfilled'?prices.value:null;
+  const applied=payload?.source==='api'?setLiveExtractedRows(payload.prices):0;
+  if(applied){
+-  apiState={status:'live',asOf:payload.asOf??null,count:applied,aiEnabled:apiState.aiEnabled};
++  apiState={status:'live',asOf:payload.asOf??null,count:applied,aiEnabled:apiState.aiEnabled,hasApiCopy:true};
+  }else{
+-  apiState={status:'fallback',asOf:null,count:0,aiEnabled:apiState.aiEnabled};
++  apiState={...apiState,status:'fallback'};
+  }
+  renderApiStatus();
+  if(last&&!editing)render(last,lastSelection);
+@@ -12200,10 +12213,13 @@ function sellerSourceLine(prefix,o,piasters,asOf){
+ function extractedPriceBlock(line,asOf){
+  const refs=extractedLineReferences(line,asOf),box=el('div',null,'extracted-price');
+  if(refs.length){
++  const recent=refs.some(o=>o.referenceState==='fresh');
++  if(!recent)box.classList.add('stale');
+   const det=el('details',null,'extracted-alternatives');
+-  det.append(el('summary',phrase('أسعار منتجات مرتبطة (مرجع فقط)','Related product prices (reference only)')));
++  det.append(el('summary',recent?phrase('أسعار منتجات مرتبطة (مرجع فقط)','Related product prices (reference only)'):phrase('مراجع أسعار قديمة فقط','Old price references only')));
+   det.append(el('small',phrase('مش بالضرورة نفس النوع أو العبوة المطلوبة، ومفيش تأكيد للمخزون أو المنطقة.','May differ from the required product form or pack; stock and area are unverified.'),'muted'));
+   for(const o of refs.slice(0,4))det.append(sellerSourceLine('',o,o.packPiasters,asOf));
++  if(refs.length>4)det.append(el('small',phrase('بنعرض أحدث 4 من ','Showing the 4 most recent of ')+int(refs.length)+phrase(' مرجع متاح.',' available references.'),'muted'));
+   box.append(det);
+  }else box.append(el('small',phrase('مفيش مرجع سعر للمكوّن ده.','No price reference for this ingredient.'),'muted'));
+  return box;
+@@ -12211,9 +12227,12 @@ function extractedPriceBlock(line,asOf){
+ function extractedBasketPanel(lines,asOf,fictionalSubtotalPiasters){
+  const panelNode=panel(phrase('أسعار استرشادية','Price references'));
+  panelNode.classList.add('extracted-ledger');
+- const covered=lines.filter(line=>extractedLineReferences(line,asOf).length).length;
++ const coverage=extractedReferenceCoverage(lines,asOf);
+  panelNode.append(el('p',phrase('تحت كل بند هتلاقي أسعار منتجات مرتبطة بتاريخها وعبوتها. مش أسعار مباشرة، والنوع والمنطقة والمخزون مش مؤكدين. مش داخلين في تكلفة الخطة.','Each item can show dated related product and pack prices. These are not live prices; product form, area and stock are unverified. They are excluded from plan cost.')));
+- panelNode.append(row(phrase('بنود لها مراجع سعر','Items with price references'),int(covered)+' / '+int(lines.length)));
++ panelNode.append(el('small',phrase('تاريخ تقييم المراجع: ','References assessed on: ')+formatDay(asOf),'muted'));
++ panelNode.append(row(phrase('بنود لها رصد حديث (آخر 30 يوم)','Items with recent observations (last 30 days)'),int(coverage.recent)+' / '+int(coverage.total)));
++ panelNode.append(row(phrase('بنود لها أسعار قديمة فقط','Items with old references only'),int(coverage.staleOnly)));
++ panelNode.append(row(phrase('بنود بلا مرجع مؤرخ متاح','Items without available dated references'),int(coverage.missing)));
+  const how=el('details',null,'how-calculated');
+  how.append(el('summary',phrase('ليه مفيش إجمالي من الأسعار دي؟','Why no seller total?')));
+  how.append(el('p',phrase('ما ينفعش نجمع عبوات مختلفة أو نحسب سعر الفول الجاف على كمية فول مطبوخ. لازم نتأكد من النوع والعبوة والمنطقة والتوافر الأول.','Different packs and forms (such as dry versus cooked beans) cannot establish a purchase total. Verify product form, pack, area and availability first.'),'muted'));
+@@ -12222,7 +12241,7 @@ function extractedBasketPanel(lines,asOf,fictionalSubtotalPiasters){
+ const tabLabels=best=>({plan:phrase('الخطة','Plan'),shopping:phrase('التسوق','Shopping'),...(best?.pantryUsed?.length?{pantry:phrase('الموجود','Pantry')}:{}),settings:phrase('الإعدادات','Settings')});
+ let printHandlers=null;
+ function render(r,selection){
+- editing=false;renderApiStatus();weekStripObserver?.disconnect();weekStripObserver=null;if(printHandlers){removeEventListener('beforeprint',printHandlers.before);removeEventListener('afterprint',printHandlers.after);printHandlers=null}document.querySelector('main').dataset.state='result';document.querySelector('aside').hidden=true;
++ editing=false;const referenceAsOf=isoDay(new Date());renderApiStatus();weekStripObserver?.disconnect();weekStripObserver=null;if(printHandlers){removeEventListener('beforeprint',printHandlers.before);removeEventListener('afterprint',printHandlers.after);printHandlers=null}document.querySelector('main').dataset.state='result';document.querySelector('aside').hidden=true;
+  const result=$('result');result.replaceChildren();
+  const best=r.best,candidateOnly=!!best&&!r.diagnostics.searchComplete,hard=r.classification==='infeasible',unknown=r.classification==='not_computable';
+  const heading={within_budget:phrase('الخطة في حدود الميزانية','Within budget'),over_budget:phrase('الميزانية مش كفاية للخطة المطلوبة','Budget too low for requested plan'),no_feasible_menu:phrase('مفيش قائمة وجبات تحقق الشروط','No menu meets constraints'),no_priced_plan:unknown?phrase('التكلفة مش قابلة للحساب بالبيانات دي','Cost not computable with current data'):phrase('مفيش طلب شراء يحقق الشروط','No checkout satisfies constraints'),search_limited:r.diagnostics.candidateWithinBudget?phrase('خطة كاملة في حدود الميزانية','Complete candidate within budget'):phrase('البحث مش مكتمل، مفيش أقل سعر مؤكد','Search incomplete; minimum unproven')}[r.status];
+@@ -12328,11 +12347,11 @@ function render(r,selection){
+    // Under "remaining only" the just-ticked row is display:none, which
+    // would drop keyboard focus to <body> mid-list. Move to the next
+    // still-visible tick (or back to the toggle when none remain).
+-   if(tick.checked&&screens.shopping.classList.contains('remaining-only')){const ticks=[...screens.shopping.querySelectorAll('.cart-row .pickup input')],at=ticks.indexOf(tick);const next=ticks.slice(at+1).find(x=>!x.checked)||ticks.slice(0,at).reverse().find(x=>!x.checked);(next||remainingBox).focus()}};append(label,tick,el('span',null,'visually-hidden'));const itemTitle=append(el('div',null,'cart-item-heading'));const itemImage=photoFor('ingredients',l.ingredient,'purchase-photo');if(itemImage){itemImage.setAttribute('aria-hidden','true');itemTitle.append(itemImage)}itemTitle.append(el('strong',name(l.ingredient)));const info=append(el('div',null,'cart-item-info'),itemTitle,el('small',phrase('محتاج ','Need ')+quantity(l.need,l.unit)+' · '+phrase('هتشتري ','Buy ')+int(l.packs)+' × '+quantity(l.packAmount,l.unit)+(l.unused?phrase(' · هيتبقى ',' · Left over ')+quantity(l.unused,l.unit):'')));info.append(extractedPriceBlock(l,r.asOf));append(rowNode,label,info,el('bdi',money(l.costPiasters)));rowNode.classList.toggle('picked',tick.checked);basket.append(rowNode)});append(basket,row(phrase('قيمة المشتريات','Basket subtotal'),money(c.subtotalPiasters)),row(phrase('توصيل','Delivery'),money(c.deliveryPiasters)));});
++   if(tick.checked&&screens.shopping.classList.contains('remaining-only')){const ticks=[...screens.shopping.querySelectorAll('.cart-row .pickup input')],at=ticks.indexOf(tick);const next=ticks.slice(at+1).find(x=>!x.checked)||ticks.slice(0,at).reverse().find(x=>!x.checked);(next||remainingBox).focus()}};append(label,tick,el('span',null,'visually-hidden'));const itemTitle=append(el('div',null,'cart-item-heading'));const itemImage=photoFor('ingredients',l.ingredient,'purchase-photo');if(itemImage){itemImage.setAttribute('aria-hidden','true');itemTitle.append(itemImage)}itemTitle.append(el('strong',name(l.ingredient)));const info=append(el('div',null,'cart-item-info'),itemTitle,el('small',phrase('محتاج ','Need ')+quantity(l.need,l.unit)+' · '+phrase('هتشتري ','Buy ')+int(l.packs)+' × '+quantity(l.packAmount,l.unit)+(l.unused?phrase(' · هيتبقى ',' · Left over ')+quantity(l.unused,l.unit):'')));info.append(extractedPriceBlock(l,referenceAsOf));append(rowNode,label,info,el('bdi',money(l.costPiasters)));rowNode.classList.toggle('picked',tick.checked);basket.append(rowNode)});append(basket,row(phrase('قيمة المشتريات','Basket subtotal'),money(c.subtotalPiasters)),row(phrase('توصيل','Delivery'),money(c.deliveryPiasters)));});
+  const subt=best.carts.reduce((a,c)=>a+c.subtotalPiasters,0);
+  append(basket,append(el('div',null,'receipt-total'),el('small',phrase('الإجمالي','Total')),el('strong',money(best.totalPiasters))));
+  remainingBox.onchange=()=>{screens.shopping.classList.toggle('remaining-only',remainingBox.checked);updatePicked()};
+- if(best.carts.length)screens.shopping.append(extractedBasketPanel(best.carts.flatMap(c=>c.lines),r.asOf,subt));
++ if(best.carts.length)screens.shopping.append(extractedBasketPanel(best.carts.flatMap(c=>c.lines),referenceAsOf,subt));
+  screens.shopping.append(basket,receiptShoppingPanel(best));
+  }
+  if(screens.pantry){const pantry=panel(phrase('الموجود اللي اتخصم','Pantry deducted'));pantry.append(action(phrase('ارجع للخطة','Back to plan'),()=>switchView('plan'),'mobile-local-back'));pantry.classList.add('pantry-ledger');for(const x of best.pantryUsed)pantry.append(row(name(x.ingredient),quantity(x.amount,x.unit)));pantry.append(action(phrase('عدّل الموجود','Edit pantry'),()=>editAt(2)));screens.pantry.append(pantry)}
+diff --git a/test/closure-audit.test.mjs b/test/closure-audit.test.mjs
+index 120c725..7f33e3d 100644
+--- a/test/closure-audit.test.mjs
++++ b/test/closure-audit.test.mjs
+@@ -57,7 +57,7 @@ test('counts: catalog, prices, taxonomy, nutrition, fixtures reconcile', () => {
+ test('docs: current claims match SW version and demo size, no stale banner', () => {
+   const sw = read('web/sw.js');
+   const version = sw.match(/const VERSION = '(v\d+)'/)[1];
+-  assert.equal(version, 'v25');
++  assert.equal(version, 'v26');
+   assert.equal((sw.match(/'(\.\/|\.\.\/src\/)[^']+'/g) ?? []).length >= 25, true);
+   const demoBytes = statSync(
+     new URL('../meal-budget-demo.html', import.meta.url)).size;
+diff --git a/test/docs-round7.test.mjs b/test/docs-round7.test.mjs
+index 4601276..d1aee36 100644
+--- a/test/docs-round7.test.mjs
++++ b/test/docs-round7.test.mjs
+@@ -60,7 +60,7 @@ test('README matches current state: test count, CSV wired, demo size', () => {
+ test('build-demo --check passes on the real tree and reports drift precisely', () => {
+   const ok = run(inTree(root, 'scripts/build-demo.mjs'), ['--check']);
+   assert.equal(ok.status, 0, ok.stderr);
+-  assert.match(ok.stdout, /in sync with web\/ \+ src\/: 3430961 bytes/);
++  assert.match(ok.stdout, /in sync with web\/ \+ src\/: 3432799 bytes/);
+ 
+   const dir = copyTree();
+   mutate(dir, 'meal-budget-demo.html', text => text + '<!-- drift -->\n');
+@@ -68,7 +68,7 @@ test('build-demo --check passes on the real tree and reports drift precisely', (
+   assert.equal(drift.status, 1);
+   assert.match(drift.stderr, /has drifted from web\/ \+ src\//);
+   assert.match(drift.stderr, /tracked:\s+\d+ bytes, \d+ lines, sha256:[0-9a-f]{16}/);
+-  assert.match(drift.stderr, /expected: 3430961 bytes/);
++  assert.match(drift.stderr, /expected: 3432799 bytes/);
+   assert.match(drift.stderr, /first difference at line \d+:/);
+   assert.match(drift.stderr, /npm run build:demo/);
+ });
+@@ -176,7 +176,7 @@ test('dom-snapshot evidence covers CSV, phrase pairs, precache, demo drift', ()
+   assert.match(out, /meal plan CSV \(en\): file=kaffini-meal-plan-fictional-/);
+   assert.match(out, /bom=true crlfOnly=true/);
+   assert.match(out, /standalone demo drift gate/);
+-  assert.match(out, /meal-budget-demo\.html: 3430961 bytes sha256:[0-9a-f]{16} inSync=true/);
++  assert.match(out, /meal-budget-demo\.html: 3432799 bytes sha256:[0-9a-f]{16} inSync=true/);
+   assert.match(out, /CHECKS PASSED:.*share\/CSV disclaimers.*demo drift/);
+ });
+ 
+diff --git a/test/exact-brand-browser.mjs b/test/exact-brand-browser.mjs
+index 727a699..241a2cc 100644
+--- a/test/exact-brand-browser.mjs
++++ b/test/exact-brand-browser.mjs
+@@ -6,6 +6,6 @@ try{
+  await p.goto(root+'/web/');await p.waitForFunction(()=>{const x=document.querySelector('.brand-mark');return x?.complete&&x?.naturalWidth===192});assert.equal(await p.locator('.brand-mark').getAttribute('src'),'./brand/mark-inverse-192.png');assert.ok(await p.locator('.brand-mark').isVisible());const check=await p.evaluate(async()=>({files:await(await fetch('./manifest.webmanifest')).json(),width:document.documentElement.scrollWidth,inner:innerWidth}));assert.equal(check.files.icons.length,3);assert.ok(check.width<=check.inner+1);await p.screenshot({path:out+'/exact-brand-ar-320.png'});
+  await p.locator('#settings-toggle').click();await p.locator('#lang').click();await p.locator('#appearance').selectOption('dark');await p.locator('#settings-back').click();await p.setViewportSize({width:390,height:844});await p.waitForTimeout(150);await p.screenshot({path:out+'/exact-brand-en-dark-390.png'});
+  await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:20000});
+- const keys=await p.evaluate(async()=>{const c=await caches.open('kaffini-shell-v25');return (await c.keys()).map(x=>x.url)});assert.ok(keys.some(x=>x.endsWith('/brand/mark-inverse-192.png')));assert.ok(keys.some(x=>x.endsWith('/brand/launcher-maskable-512.png')));
+- await ctx.setOffline(true);await p.reload();await p.waitForFunction(()=>{const x=document.querySelector('.brand-mark');return x?.complete&&x?.naturalWidth===192});assert.ok(await p.locator('.brand-mark').isVisible());await p.screenshot({path:out+'/exact-brand-offline.png'});assert.deepEqual(errors,[]);console.log('PASS actual file asset on modular web, AR/EN light/dark, manifest exact assets, service worker v25 precached logo and launcher, offline reload logo persists; no install prompt claim');
++ const keys=await p.evaluate(async()=>{const c=await caches.open('kaffini-shell-v26');return (await c.keys()).map(x=>x.url)});assert.ok(keys.some(x=>x.endsWith('/brand/mark-inverse-192.png')));assert.ok(keys.some(x=>x.endsWith('/brand/launcher-maskable-512.png')));
++ await ctx.setOffline(true);await p.reload();await p.waitForFunction(()=>{const x=document.querySelector('.brand-mark');return x?.complete&&x?.naturalWidth===192});assert.ok(await p.locator('.brand-mark').isVisible());await p.screenshot({path:out+'/exact-brand-offline.png'});assert.deepEqual(errors,[]);console.log('PASS actual file asset on modular web, AR/EN light/dark, manifest exact assets, service worker v26 precached logo and launcher, offline reload logo persists; no install prompt claim');
+ }finally{await browser.close()}
+diff --git a/test/live-api-ui.test.mjs b/test/live-api-ui.test.mjs
+index d427f26..552630f 100644
+--- a/test/live-api-ui.test.mjs
++++ b/test/live-api-ui.test.mjs
+@@ -68,8 +68,15 @@ test('UI wiring: health + prices on load, AI explain on tap, fallback labelled',
+   assert.match(app, /a\.rel='noopener noreferrer'/);
+   // The service worker never intercepts the cross-origin API.
+   assert.match(sw, /if \(url\.origin !== self\.location\.origin\) return;/);
+-  assert.match(sw, /const VERSION = 'v25';/);
++  assert.match(sw, /const VERSION = 'v26';/);
+   // Standalone demo carries the same wiring (offline = saved copy).
+   assert.ok(demo.includes('kaffini-prices.ahmedgamalhq.workers.dev'));
+   assert.ok(demo.includes('api-status'));
+ });
++
++test('failed refresh keeps last good rows and their date visibly distinct from bundled copy',()=>{
++ assert.match(app,/apiState=\{\.\.\.apiState,status:'fallback'\}/);
++ assert.match(app,/hasApiCopy:true/);
++ assert.match(app,/Last received copy, not live/);
++ assert.match(app,/Refresh unavailable; this is the last received service copy/);
++});
+diff --git a/test/local-photo-assets.test.mjs b/test/local-photo-assets.test.mjs
+index 0a1efbb..976b8a9 100644
+--- a/test/local-photo-assets.test.mjs
++++ b/test/local-photo-assets.test.mjs
+@@ -2,4 +2,4 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
+ const get=p=>readFileSync(new URL('../'+p,import.meta.url));const m=JSON.parse(get('web/photos/manifest.json')),rows=m.assets,h=b=>createHash('sha256').update(b).digest('hex');
+ test('43 actual local thumbnail files, generated and licensed provenance distinct, exact hash and budget',()=>{assert.equal(rows.length,43);assert.equal(new Set(rows.map(a=>a.file)).size,43);let sum=0;for(const a of rows){assert.match(a.file,/^\.\/photos\/[a-z0-9-]+\.webp$/);const b=get('web/'+a.file.slice(2));assert.equal(b.length,a.bytes);assert.equal(h(b),a.sha256);assert.equal(b.subarray(8,12).toString(),'WEBP');sum+=b.length;assert.ok(a.author&&a.license&&a.altAr&&a.altEn);if(a.sourceType==='project_generated_illustration'){assert.match(a.sourcePage,/^https:\/\/github\.com\/iamahmedgamal\/Kaffini/);assert.equal(a.licenseUrl,null);assert.ok(a.generatedSource.generated);assert.equal(h(get(a.generatedSource.file)),a.generatedSource.sha256);assert.deepEqual(a.webpSize,[320,240]);assert.ok(a.replacesHistoricalSource.license)}else{assert.match(a.sourcePage,/^https:\/\/commons\.wikimedia\.org\//);assert.match(a.licenseUrl,/^https:\/\//);assert.ok(a.modifications.includes('thumbnail'))};assert.equal(PHOTO_ASSETS[a.id].file,a.file)}assert.equal(sum,m.thumbnailBytes);assert.ok(sum<=500000)});
+ test('recipe and equipment mapping exact; no generic or unsupported equipment masquerade',()=>{assert.deepEqual(PHOTO_MAPS,m.maps);assert.equal(Object.keys(PHOTO_MAPS.recipes).length,14);for(const id of Object.keys(PHOTO_MAPS.recipes)){assert.ok(CATALOG.recipes.some(r=>r.id===id));assert.deepEqual(PHOTO_ASSETS[PHOTO_MAPS.recipes[id]].catalogMapping,{kind:'recipes',id})}assert.deepEqual(Object.keys(PHOTO_MAPS.equipment).sort(),['food_thermometer','fridge','oven','stove']);assert.equal(PHOTO_MAPS.equipment.air_fryer,undefined);assert.equal(PHOTO_MAPS.equipment.frying_pan,undefined);assert.equal(PHOTO_MAPS.recipes.fava_lemon_plate,undefined);assert.equal(PHOTO_MAPS.recipes.fava_tahini,undefined);for(const id of Object.keys(PHOTO_MAPS.ingredients))assert.ok(CATALOG.ingredients.some(i=>i.id===id))});
+-test('standalone embeds exact local WebP bytes and service-worker caches each actual file',()=>{const html=get('meal-budget-demo.html').toString(),sw=get('web/sw.js').toString();for(const a of rows){const b=get('web/'+a.file.slice(2));assert.ok(html.includes('data:image/webp;base64,'+b.toString('base64')));assert.ok(sw.includes("'"+a.file+"'"))}assert.match(sw,/const VERSION = 'v25';/)});
++test('standalone embeds exact local WebP bytes and service-worker caches each actual file',()=>{const html=get('meal-budget-demo.html').toString(),sw=get('web/sw.js').toString();for(const a of rows){const b=get('web/'+a.file.slice(2));assert.ok(html.includes('data:image/webp;base64,'+b.toString('base64')));assert.ok(sw.includes("'"+a.file+"'"))}assert.match(sw,/const VERSION = 'v26';/)});
+diff --git a/test/photo-review-browser.mjs b/test/photo-review-browser.mjs
+index ca0a656..fb9f45d 100644
+--- a/test/photo-review-browser.mjs
++++ b/test/photo-review-browser.mjs
+@@ -20,5 +20,5 @@ try{
+  await p.setViewportSize({width:1440,height:960});await fit();await shot('photos-catalog-desktop');
+  const credit=p.locator('#photo-credits');await credit.locator('summary').click();assert.equal(await credit.locator('#photo-credit-list p').count(),43);assert.equal(await credit.locator('#photo-credit-list a').count(),80);assert.ok((await credit.locator('#photo-credit-list a').first().getAttribute('href')).startsWith('https://commons.wikimedia.org/'));await credit.locator('summary').click();
+  await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await p.locator('.photo-equipment').first().evaluate(e=>getComputedStyle(e).transitionDuration),'0s');
+- await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:20000});const keys=await p.evaluate(async()=>{const c=await caches.open('kaffini-shell-v25');return(await c.keys()).map(x=>x.url)});assert.equal(keys.filter(x=>x.includes('/photos/')&&x.endsWith('.webp')).length,43);await ctx.setOffline(true);await p.reload();await nav('recipes').click();await imgLoaded(p.locator('.visual-recipe img').first());assert.deepEqual(errors,[]);const standalone=await browser.newPage({viewport:{width:320,height:820}});await standalone.route('**/*',r=>r.request().url().startsWith('file:')||r.request().url().startsWith('data:')?r.continue():r.abort());await standalone.goto(pathToFileURL(path.resolve('meal-budget-demo.html')).href);await standalone.locator('[data-screen-btn=recipes]').click();const filePhoto=standalone.locator('.visual-recipe img').first();await filePhoto.scrollIntoViewIfNeeded();await standalone.waitForFunction(el=>el.complete&&el.naturalWidth>0,await filePhoto.elementHandle());assert.ok((await filePhoto.getAttribute('src')).startsWith('data:image/webp;base64,'));await standalone.close();console.log('PASS 4 actual equipment photos and true checkbox state, 14 real representative recipe previews/no silent scope or cost change, 162 explicitly unpictured recipes, 43 cached WebP offline, AR/EN 320/390/1440 dark and accessible credit text; no external requests permitted');
++ await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:20000});const keys=await p.evaluate(async()=>{const c=await caches.open('kaffini-shell-v26');return(await c.keys()).map(x=>x.url)});assert.equal(keys.filter(x=>x.includes('/photos/')&&x.endsWith('.webp')).length,43);await ctx.setOffline(true);await p.reload();await nav('recipes').click();await imgLoaded(p.locator('.visual-recipe img').first());assert.deepEqual(errors,[]);const standalone=await browser.newPage({viewport:{width:320,height:820}});await standalone.route('**/*',r=>r.request().url().startsWith('file:')||r.request().url().startsWith('data:')?r.continue():r.abort());await standalone.goto(pathToFileURL(path.resolve('meal-budget-demo.html')).href);await standalone.locator('[data-screen-btn=recipes]').click();const filePhoto=standalone.locator('.visual-recipe img').first();await filePhoto.scrollIntoViewIfNeeded();await standalone.waitForFunction(el=>el.complete&&el.naturalWidth>0,await filePhoto.elementHandle());assert.ok((await filePhoto.getAttribute('src')).startsWith('data:image/webp;base64,'));await standalone.close();console.log('PASS 4 actual equipment photos and true checkbox state, 14 real representative recipe previews/no silent scope or cost change, 162 explicitly unpictured recipes, 43 cached WebP offline, AR/EN 320/390/1440 dark and accessible credit text; no external requests permitted');
+ }finally{await browser.close()}
+diff --git a/test/price-reference-coverage-browser.mjs b/test/price-reference-coverage-browser.mjs
+new file mode 100644
+index 0000000..e012959
+--- /dev/null
++++ b/test/price-reference-coverage-browser.mjs
+@@ -0,0 +1,55 @@
++import {createRequire} from 'node:module';
++import assert from 'node:assert/strict';
++const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
++const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
++const root=process.env.QA_URL||'http://127.0.0.1:4297';
++const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',timezoneId:'Africa/Cairo'});
++const page=await context.newPage(),errors=[];
++page.on('pageerror',e=>errors.push(String(e)));
++// No external access; only the already shipped dated fallback observations.
++await context.route('**/*',r=>r.request().url().startsWith(root+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());
++try{
++ await page.clock.install({time:new Date('2026-12-28T12:00:00+02:00')});
++ await page.goto(root+'/web/');
++ await page.locator('#api-status[data-state=fallback]').waitFor();
++ await page.locator('[data-screen-btn=plan]').click();
++ await page.locator('#budget').fill('300');
++ await page.locator('#next1').click();await page.locator('#next2').click();
++ await page.locator('#next2').click();await page.locator('#next2').click();
++ await page.locator('#planner button[type=submit]').click();await page.waitForSelector('#result .cost');
++ const cost=await page.locator('#result .cost').innerText();
++ await page.locator('[data-screen-btn=shopping]').click();
++ const panel=page.locator('.extracted-ledger');
++ await panel.waitFor();
++ assert.match(await panel.innerText(),/تاريخ تقييم المراجع/);
++ const linesBefore=await page.locator('.cart-row').count();
++ assert.ok(linesBefore>0);
++ const blocks=()=>page.locator('.cart-row .extracted-price');
++ const coverage=async()=>{
++  const values=await panel.locator('.metric-row bdi').allTextContents();
++  return values.map(s=>s.match(/[0-9]+/g).map(Number));
++ };
++ const [recent,old,missing]=await coverage();
++ assert.equal(recent[1],linesBefore);assert.equal(recent[0]+old[0]+missing[0],linesBefore);
++ assert.ok(recent[0]>0);
++ assert.equal(await blocks().count(),linesBefore);
++ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
++ // A later viewing date uses current clock, not the original plan day.
++ await page.clock.setSystemTime(new Date('2027-06-01T12:00:00+03:00'));
++ await page.locator('#settings-toggle').click();
++ await page.locator('#lang').click();
++ await page.locator('#settings-back').click();
++ await page.locator('[data-screen-btn=shopping]').click();
++ assert.match(await panel.innerText(),/Items with recent observations/);
++ const [later,stale,missingLater]=await coverage();
++ assert.deepEqual(later,[0,linesBefore]);
++ assert.equal(stale[0],recent[0]+old[0]);
++ assert.equal(missingLater[0],missing[0]);
++ assert.equal(await page.locator('.extracted-price.stale').count(),stale[0]);
++ assert.equal(await page.locator('.extracted-price.stale summary').first().innerText(),'Old price references only');
++ assert.equal((await page.locator('#result .cost').innerText()).match(/[0-9.,]+/)[0],cost.match(/[0-9.,]+/)[0]);
++ await page.setViewportSize({width:320,height:820});
++ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
++ assert.deepEqual(errors,[]);
++ console.log('PASS Arabic 390px, English 320px, recent/stale/missing partition, clock advance, same original trial cost, no browser errors or external requests.');
++}finally{await browser.close()}
+diff --git a/test/price-ui.test.mjs b/test/price-ui.test.mjs
+index 631990e..e5fc5a1 100644
+--- a/test/price-ui.test.mjs
++++ b/test/price-ui.test.mjs
+@@ -20,9 +20,9 @@ const end = app.indexOf('// price-ui:end');
+ assert.ok(start >= 0 && end > start, 'price-ui block markers exist');
+ const api = new Function(app.slice(start, end) +
+   ';return {EXTRACTED_PRICE_ROWS,extractedRows,extractedFreshness,' +
+-  'extractedLineReferences}')();
++  'extractedLineReferences,extractedReferenceCoverage}')();
+ const {EXTRACTED_PRICE_ROWS, extractedRows, extractedFreshness,
+-  extractedLineReferences} = api;
++  extractedLineReferences,extractedReferenceCoverage} = api;
+ 
+ const BASKET_KEYS = ['fava beans', 'fava_beans', 'bread', 'tomato', 'oil',
+   'cooking_oil', 'eggs', 'rice', 'lentils', 'onion', 'potato', 'cheese'];
+@@ -87,9 +87,9 @@ test('hero budget status, total and gap share the solver basis only',()=>{
+   assert.doesNotMatch(hero,/sellerHero|extractedPriceBasket|coverPiasters/);
+ });
+ test('shopping view wiring and AR/EN labels are in the shipped UI', () => {
+-  assert.match(app, /info\.append\(extractedPriceBlock\(l,r\.asOf\)\)/);
++  assert.match(app, /info\.append\(extractedPriceBlock\(l,referenceAsOf\)\)/);
+   assert.match(app,
+-    /extractedBasketPanel\(best\.carts\.flatMap\(c=>c\.lines\),r\.asOf,subt\)/);
++    /extractedBasketPanel\(best\.carts\.flatMap\(c=>c\.lines\),referenceAsOf,subt\)/);
+   for (const label of [
+     'أسعار منتجات مرتبطة (مرجع فقط)','Related product prices (reference only)',
+     'سعر قديم','Old price','للعبوة المرصودة','per observed pack',
+@@ -122,3 +122,19 @@ test('reference family aliases never imply pack equivalence or checkout quantity
+  assert.deepEqual(q,r,'reference list independent of recipe quantity');
+  assert.ok(q.length);
+ });
++
++test('each line contributes to exactly one recent, stale-only or missing bucket',()=>{
++ const lines=['rice','fava','spice_mix'].map(ingredient=>({ingredient}));
++ assert.deepEqual(extractedReferenceCoverage(lines,'2026-12-27'),{total:3,recent:2,staleOnly:0,missing:1});
++ assert.deepEqual(extractedReferenceCoverage(lines,'2027-06-01'),{total:3,recent:0,staleOnly:2,missing:1});
++ assert.deepEqual(extractedReferenceCoverage(lines,'2025-12-27'),{total:3,recent:0,staleOnly:0,missing:3});
++ assert.deepEqual(extractedReferenceCoverage([],'2026-12-27'),{total:0,recent:0,staleOnly:0,missing:0});
++});
++test('shopping reference labels use view date, not frozen plan calculation day',()=>{
++ assert.match(app,/const referenceAsOf=isoDay\(new Date\(\)\)/);
++ assert.match(app,/Items with recent observations \(last 30 days\)/);
++ assert.match(app,/Items with old references only/);
++ assert.match(app,/Items without available dated references/);
++ assert.match(app,/References assessed on:/);
++ assert.match(app,/Old price references only/);
++});
+diff --git a/test/product-lane-i.test.mjs b/test/product-lane-i.test.mjs
+index d70ee9c..e445e66 100644
+--- a/test/product-lane-i.test.mjs
++++ b/test/product-lane-i.test.mjs
+@@ -169,7 +169,7 @@ test('offline wording in-app and in the SW fallback', () => {
+   assert.match(app, /مفيش اتصال دلوقتي\. كفّيني شغال من النسخة المحفوظة على الجهاز/);
+   assert.match(sw, /Choices you saved on /);
+   assert.match(sw, /اختياراتك المحفوظة على الجهاز، لو كنت فعّلت الحفظ/);
+-  assert.match(sw, /const VERSION = 'v25';/);
++  assert.match(sw, /const VERSION = 'v26';/);
+ });
+ 
+ test('icon proposal exists from identity, manifest still unwired', () => {
+diff --git a/test/pwa-build-round8.test.mjs b/test/pwa-build-round8.test.mjs
+index ec04aac..065bf56 100644
+--- a/test/pwa-build-round8.test.mjs
++++ b/test/pwa-build-round8.test.mjs
+@@ -27,8 +27,8 @@ const INDEX = ORIGIN + '/web/index.html';
+ const APP = ORIGIN + '/web/app.mjs';
+ 
+ 
+-test('pins: VERSION v25 (app-shell navigation), approved icon files, identity unchanged', () => {
+-  assert.match(sw, /const VERSION = 'v25';/);
++test('pins: VERSION v26 (app-shell navigation), approved icon files, identity unchanged', () => {
++  assert.match(sw, /const VERSION = 'v26';/);
+ 
+   assert.deepEqual(manifest.icons, [{"src": "./brand/launcher-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./brand/launcher-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "./brand/launcher-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]);
+   assert.equal(manifest.name, 'كفّيني · تجربة داخلية — أسعار خيالية');
+@@ -310,7 +310,7 @@ test('build-demo gates the SW precache against the bundle', t => {
+     [text => text.replace("  './app.mjs',\n",
+                            "  './app.mjs',\n  './sw.js',\n"),
+      /not a shell file: \.\/sw\.js/],
+-    [text => text.replace("const VERSION = 'v25';",
++    [text => text.replace("const VERSION = 'v26';",
+                            "const VERSION = 'banana';"),
+      /VERSION is not a 'v<number>'/],
+   ];
+@@ -359,7 +359,7 @@ test('dom-snapshot refuses a broken-symlink output inside the repo', t => {
+ test('dom-snapshot PWA scan reports the round-8 gates on the real tree', () => {
+   const result = run(inTree(root, 'scripts/dom-snapshot.mjs'), []);
+   assert.equal(result.status, 0, result.stderr);
+-  assert.match(result.stdout, /sw VERSION=v25 precache \(79\):/);
++  assert.match(result.stdout, /sw VERSION=v26 precache \(79\):/);
+   assert.match(result.stdout, /manifest parses: true/);
+   assert.match(result.stdout, /theme=#324B32 background=#F9F2E3/);
+   assert.match(result.stdout, /precache entries not shell-shaped: 0/);
+diff --git a/test/pwa.test.mjs b/test/pwa.test.mjs
+index 1934b78..4d4697d 100644
+--- a/test/pwa.test.mjs
++++ b/test/pwa.test.mjs
+@@ -87,7 +87,7 @@ test('service worker is syntactically valid and version-caches the shell', () =>
+   // v4 (round 6 lane A): CSV download buttons changed precached web/app.mjs.
+   // v6 (round 8 lane H): install-time precache validation + worker guards;
+   // precache list/manifest unchanged, caching rules changed, so bumped.
+-  assert.match(sw, /const VERSION = 'v25';/);
++  assert.match(sw, /const VERSION = 'v26';/);
+   assert.match(sw, /'kaffini-shell-' \+ VERSION/);
+   assert.match(sw, /Promise\.all\(PRECACHE\.map\(/,
+     'install fetches and validates every shell file before storing any');
+@@ -246,7 +246,7 @@ function loadWorker({fetchImpl, seed = {}, failDelete = null} = {}) {
+ }
+ 
+ const shellSeed = () => ({
+-  'kaffini-shell-v25': {[INDEX]: fakeResponse(INDEX),
++  'kaffini-shell-v26': {[INDEX]: fakeResponse(INDEX),
+                        [ORIGIN + '/web/app.mjs']:
+                          fakeResponse(ORIGIN + '/web/app.mjs')},
+ });
+@@ -283,7 +283,7 @@ test('simulated activate prunes only old kaffini caches, then claims', async ()
+            'kaffini-shell-v3': {}, 'kaffini-shell-v4': {}, 'kaffini-shell-v5': {},
+            'kaffini-shell-v6': {}, 'kaffini-shell-v7': {}, 'kaffini-shell-v8': {},
+ 
+-           'kaffini-shell-v9': {}, 'kaffini-shell-v10': {}, 'kaffini-shell-v11': {}, 'kaffini-shell-v12': {}, 'kaffini-shell-v13': {}, 'kaffini-shell-v14': {}, 'kaffini-shell-v15': {}, 'kaffini-shell-v16': {}, 'kaffini-shell-v17': {}, 'kaffini-shell-v18': {}, 'kaffini-shell-v19': {}, 'kaffini-shell-v20': {}, 'kaffini-shell-v21': {}, 'kaffini-shell-v22': {}, 'kaffini-shell-v23': {}, 'kaffini-shell-v24': {}, 'kaffini-shell-v25': {}, 'other-app-cache': {}},
++           'kaffini-shell-v9': {}, 'kaffini-shell-v10': {}, 'kaffini-shell-v11': {}, 'kaffini-shell-v12': {}, 'kaffini-shell-v13': {}, 'kaffini-shell-v14': {}, 'kaffini-shell-v15': {}, 'kaffini-shell-v16': {}, 'kaffini-shell-v17': {}, 'kaffini-shell-v18': {}, 'kaffini-shell-v19': {}, 'kaffini-shell-v20': {}, 'kaffini-shell-v21': {}, 'kaffini-shell-v22': {}, 'kaffini-shell-v23': {}, 'kaffini-shell-v24': {}, 'kaffini-shell-v26': {}, 'other-app-cache': {}},
+ 
+     failDelete: 'kaffini-shell-v1',
+   });
+@@ -293,7 +293,7 @@ test('simulated activate prunes only old kaffini caches, then claims', async ()
+      'kaffini-shell-v3', 'kaffini-shell-v4', 'kaffini-shell-v5',
+      'kaffini-shell-v6', 'kaffini-shell-v7', 'kaffini-shell-v8',
+      'kaffini-shell-v9']);
+-  assert.ok(w.stores.has('kaffini-shell-v25'), 'current cache kept');
++  assert.ok(w.stores.has('kaffini-shell-v26'), 'current cache kept');
+ 
+   assert.ok(w.stores.has('other-app-cache'), "another app's cache kept");
+   assert.equal(w.calls.claim, 1);
+diff --git a/test/studio-ui-browser.mjs b/test/studio-ui-browser.mjs
+index 2ff9513..c9d1e8e 100644
+--- a/test/studio-ui-browser.mjs
++++ b/test/studio-ui-browser.mjs
+@@ -18,7 +18,7 @@ try{
+  await settings();await p.locator('#lang').click();await p.locator('#appearance').selectOption('dark');await back();assert.equal(await p.locator('body').getAttribute('data-screen'),'plan');assert.equal((await p.locator('#result .cost').innerText()).match(/[\d.]+/)[0],cost);assert.equal(await p.locator('#dataset').inputValue(),scope);
+  await nav('recipes').click();await loaded(p.locator('.visual-recipe').first().locator('img'));await p.evaluate(()=>scrollTo(0,0));await shot('studio-recipes-en-dark-390');await p.locator('.visual-recipe summary').first().click();assert.ok(await p.locator('.visual-recipe-ingredients').first().isVisible());assert.equal(await p.locator('#dataset').inputValue(),scope);await nav('plan').click();assert.equal((await p.locator('#result .cost').innerText()).match(/[\d.]+/)[0],cost);
+  await nav('recipes').click();await p.locator('#dataset').selectOption('expanded');await nav('plan').click();await p.locator('[data-step="1"]').click();await p.locator('[data-preference-tab=restrictions]').click();await p.getByText('Disliked ingredients',{exact:false}).first().click();const text=await p.locator('label[for=dislike_rice] span[data-en]').innerText();assert.match(text,/Dry white rice/i);
+- await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await eq.first().evaluate(e=>getComputedStyle(e).transitionDuration),'0s');await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:20000});assert.equal(await p.evaluate(async()=>{const c=await caches.open('kaffini-shell-v25');return(await c.keys()).filter(x=>x.url.includes('/photos/')&&x.url.endsWith('.webp')).length}),43);
++ await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await eq.first().evaluate(e=>getComputedStyle(e).transitionDuration),'0s');await p.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:20000});assert.equal(await p.evaluate(async()=>{const c=await caches.open('kaffini-shell-v26');return(await c.keys()).filter(x=>x.url.includes('/photos/')&&x.url.endsWith('.webp')).length}),43);
+  await ctx.setOffline(true);await p.reload();await nav('plan').click();await p.locator('#next1').click();await p.locator('#next2').click();await p.locator('#next2').click();await loaded(p.locator('#equipment-options img').first());assert.deepEqual(errors,[]);
+  const stand=await browser.newPage({viewport:{width:320,height:820}});await stand.route('**/*',r=>r.request().url().startsWith('file:')||r.request().url().startsWith('data:')?r.continue():r.abort());await stand.goto(pathToFileURL(path.resolve('meal-budget-demo.html')).href);await stand.locator('[data-screen-btn=plan]').click();await stand.locator('#next1').click();await stand.locator('#next2').click();await stand.locator('#next2').click();const img=stand.locator('#equipment-options img').first();await img.scrollIntoViewIfNeeded();await stand.waitForFunction(el=>el.complete&&el.naturalWidth===320,await img.elementHandle());assert.ok((await img.getAttribute('src')).startsWith('data:image/webp;base64,'));await stand.close();console.log('PASS centralized Settings preserves plan/draft, guided meals/kitchen/preferences validates, whole-card and keyboard check state, 4 studio 4:3 assets, AR/EN 320/390 at 130% and dark/light, actual offline and standalone, no external requests');
+ }finally{await browser.close()}
+diff --git a/web/app.mjs b/web/app.mjs
+index 628e969..551dbc2 100644
+--- a/web/app.mjs
++++ b/web/app.mjs
+@@ -26,7 +26,7 @@ import {createAiLayer} from '../src/ai-layer.mjs';
+ const KAFFINI_API_BASE='https://kaffini-prices.ahmedgamalhq.workers.dev';
+ const priceApi=createPriceApiClient({baseUrl:KAFFINI_API_BASE});
+ const aiLayer=createAiLayer({endpoint:KAFFINI_API_BASE+'/api/ai'});
+-let apiState={status:'loading',asOf:null,count:0,aiEnabled:null};
++let apiState={status:'loading',asOf:null,count:0,aiEnabled:null,hasApiCopy:false};
+ import {NUTRITION_ENTRIES} from '../src/nutrition-data.mjs';
+ import {createNutritionBook,searchNutrition,ingredientCalories} from '../src/nutrition.mjs';
+ import {PHOTO_LIMITS,PHOTO_CONSENT_VERSION,PHOTO_PRIVACY_COPY,initialPhotoFlow,transitionPhotoFlow,buildAnalyzeRequestPlan,buildDeletionRequestPlan,parseVisionResponse,estimatePhotoCalories,applyManualCorrection,totalPhotoEstimate} from '../src/photo-calories.mjs';
+@@ -146,6 +146,18 @@ function extractedLineReferences(line,todayIso){
+   .map(r=>({...r,referenceState:extractedFreshness(r,todayIso),packPiasters:Math.round(r.priceEgp*100)}))
+   .filter(r=>r.referenceState!=='unknown').sort((a,b)=>(a.referenceState==='fresh'?0:1)-(b.referenceState==='fresh'?0:1)||b.observedAt.localeCompare(a.observedAt)||a.seller.localeCompare(b.seller));
+ }
++// Classify each shopping line once; a stale-only observation never
++// counts as recent coverage, and an unknown/future row is not coverage.
++function extractedReferenceCoverage(lines,todayIso){
++ const counts={total:lines.length,recent:0,staleOnly:0,missing:0};
++ for(const line of lines){
++  const refs=extractedLineReferences(line,todayIso);
++  if(refs.some(r=>r.referenceState==='fresh'))counts.recent++;
++  else if(refs.length)counts.staleOnly++;
++  else counts.missing++;
++ }
++ return counts;
++}
+ // price-ui:end
+ const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
+ function append(parent,...children){for(const child of children)parent.append(child);return parent}
+@@ -456,7 +468,8 @@ function renderApiStatus(){
+    +(apiState.count?' · '+counted(apiState.count,{zero:'سعر',one:'سعر',two:'سعرين',few:'أسعار',many:'سعر',other:'سعر'},{one:'price',other:'prices'}):'');
+   node.dataset.state='live';if(retry)retry.hidden=true;
+  }else if(apiState.status==='fallback'){
+-  const fullNotice=phrase('مش قادرين نوصّل لخدمة الأسعار دلوقتي، فبنعرض النسخة المحفوظة.','We cannot reach the price service right now, so we are showing the saved copy.');node.textContent=editing?fullNotice:phrase('أسعار محفوظة بتاريخها، مش لحظية.','Saved seller prices, not live.');node.title=fullNotice;
++  const fullNotice=apiState.hasApiCopy?phrase('التحديث متاحش؛ دي آخر نسخة وصلتنا من الخدمة، مش تحديث جديد.','Refresh unavailable; this is the last received service copy, not a new update.')+(apiState.asOf?phrase(' · لحد ',' · as of ')+formatDay(apiState.asOf):''):phrase('مش قادرين نوصّل لخدمة الأسعار دلوقتي، فبنعرض النسخة المحفوظة.','We cannot reach the price service right now, so we are showing the saved copy.');
++  node.textContent=editing?fullNotice:apiState.hasApiCopy?phrase('آخر نسخة مستلمة، مش لحظية.','Last received copy, not live.')+(apiState.asOf?phrase(' · لحد ',' · as of ')+formatDay(apiState.asOf):''):phrase('أسعار محفوظة بتاريخها، مش لحظية.','Saved seller prices, not live.');node.title=fullNotice;
+   node.dataset.state='fallback';if(retry)retry.hidden=false;
+  }else{
+   node.textContent=phrase('بنحدّث أسعار البائعين…','Updating seller prices…');
+@@ -471,9 +484,9 @@ async function refreshLiveApi(){
+  const payload=prices.status==='fulfilled'?prices.value:null;
+  const applied=payload?.source==='api'?setLiveExtractedRows(payload.prices):0;
+  if(applied){
+-  apiState={status:'live',asOf:payload.asOf??null,count:applied,aiEnabled:apiState.aiEnabled};
++  apiState={status:'live',asOf:payload.asOf??null,count:applied,aiEnabled:apiState.aiEnabled,hasApiCopy:true};
+  }else{
+-  apiState={status:'fallback',asOf:null,count:0,aiEnabled:apiState.aiEnabled};
++  apiState={...apiState,status:'fallback'};
+  }
+  renderApiStatus();
+  if(last&&!editing)render(last,lastSelection);
+@@ -490,10 +503,13 @@ function sellerSourceLine(prefix,o,piasters,asOf){
+ function extractedPriceBlock(line,asOf){
+  const refs=extractedLineReferences(line,asOf),box=el('div',null,'extracted-price');
+  if(refs.length){
++  const recent=refs.some(o=>o.referenceState==='fresh');
++  if(!recent)box.classList.add('stale');
+   const det=el('details',null,'extracted-alternatives');
+-  det.append(el('summary',phrase('أسعار منتجات مرتبطة (مرجع فقط)','Related product prices (reference only)')));
++  det.append(el('summary',recent?phrase('أسعار منتجات مرتبطة (مرجع فقط)','Related product prices (reference only)'):phrase('مراجع أسعار قديمة فقط','Old price references only')));
+   det.append(el('small',phrase('مش بالضرورة نفس النوع أو العبوة المطلوبة، ومفيش تأكيد للمخزون أو المنطقة.','May differ from the required product form or pack; stock and area are unverified.'),'muted'));
+   for(const o of refs.slice(0,4))det.append(sellerSourceLine('',o,o.packPiasters,asOf));
++  if(refs.length>4)det.append(el('small',phrase('بنعرض أحدث 4 من ','Showing the 4 most recent of ')+int(refs.length)+phrase(' مرجع متاح.',' available references.'),'muted'));
+   box.append(det);
+  }else box.append(el('small',phrase('مفيش مرجع سعر للمكوّن ده.','No price reference for this ingredient.'),'muted'));
+  return box;
+@@ -501,9 +517,12 @@ function extractedPriceBlock(line,asOf){
+ function extractedBasketPanel(lines,asOf,fictionalSubtotalPiasters){
+  const panelNode=panel(phrase('أسعار استرشادية','Price references'));
+  panelNode.classList.add('extracted-ledger');
+- const covered=lines.filter(line=>extractedLineReferences(line,asOf).length).length;
++ const coverage=extractedReferenceCoverage(lines,asOf);
+  panelNode.append(el('p',phrase('تحت كل بند هتلاقي أسعار منتجات مرتبطة بتاريخها وعبوتها. مش أسعار مباشرة، والنوع والمنطقة والمخزون مش مؤكدين. مش داخلين في تكلفة الخطة.','Each item can show dated related product and pack prices. These are not live prices; product form, area and stock are unverified. They are excluded from plan cost.')));
+- panelNode.append(row(phrase('بنود لها مراجع سعر','Items with price references'),int(covered)+' / '+int(lines.length)));
++ panelNode.append(el('small',phrase('تاريخ تقييم المراجع: ','References assessed on: ')+formatDay(asOf),'muted'));
++ panelNode.append(row(phrase('بنود لها رصد حديث (آخر 30 يوم)','Items with recent observations (last 30 days)'),int(coverage.recent)+' / '+int(coverage.total)));
++ panelNode.append(row(phrase('بنود لها أسعار قديمة فقط','Items with old references only'),int(coverage.staleOnly)));
++ panelNode.append(row(phrase('بنود بلا مرجع مؤرخ متاح','Items without available dated references'),int(coverage.missing)));
+  const how=el('details',null,'how-calculated');
+  how.append(el('summary',phrase('ليه مفيش إجمالي من الأسعار دي؟','Why no seller total?')));
+  how.append(el('p',phrase('ما ينفعش نجمع عبوات مختلفة أو نحسب سعر الفول الجاف على كمية فول مطبوخ. لازم نتأكد من النوع والعبوة والمنطقة والتوافر الأول.','Different packs and forms (such as dry versus cooked beans) cannot establish a purchase total. Verify product form, pack, area and availability first.'),'muted'));
+@@ -512,7 +531,7 @@ function extractedBasketPanel(lines,asOf,fictionalSubtotalPiasters){
+ const tabLabels=best=>({plan:phrase('الخطة','Plan'),shopping:phrase('التسوق','Shopping'),...(best?.pantryUsed?.length?{pantry:phrase('الموجود','Pantry')}:{}),settings:phrase('الإعدادات','Settings')});
+ let printHandlers=null;
+ function render(r,selection){
+- editing=false;renderApiStatus();weekStripObserver?.disconnect();weekStripObserver=null;if(printHandlers){removeEventListener('beforeprint',printHandlers.before);removeEventListener('afterprint',printHandlers.after);printHandlers=null}document.querySelector('main').dataset.state='result';document.querySelector('aside').hidden=true;
++ editing=false;const referenceAsOf=isoDay(new Date());renderApiStatus();weekStripObserver?.disconnect();weekStripObserver=null;if(printHandlers){removeEventListener('beforeprint',printHandlers.before);removeEventListener('afterprint',printHandlers.after);printHandlers=null}document.querySelector('main').dataset.state='result';document.querySelector('aside').hidden=true;
+  const result=$('result');result.replaceChildren();
+  const best=r.best,candidateOnly=!!best&&!r.diagnostics.searchComplete,hard=r.classification==='infeasible',unknown=r.classification==='not_computable';
+  const heading={within_budget:phrase('الخطة في حدود الميزانية','Within budget'),over_budget:phrase('الميزانية مش كفاية للخطة المطلوبة','Budget too low for requested plan'),no_feasible_menu:phrase('مفيش قائمة وجبات تحقق الشروط','No menu meets constraints'),no_priced_plan:unknown?phrase('التكلفة مش قابلة للحساب بالبيانات دي','Cost not computable with current data'):phrase('مفيش طلب شراء يحقق الشروط','No checkout satisfies constraints'),search_limited:r.diagnostics.candidateWithinBudget?phrase('خطة كاملة في حدود الميزانية','Complete candidate within budget'):phrase('البحث مش مكتمل، مفيش أقل سعر مؤكد','Search incomplete; minimum unproven')}[r.status];
+@@ -618,11 +637,11 @@ function render(r,selection){
+    // Under "remaining only" the just-ticked row is display:none, which
+    // would drop keyboard focus to <body> mid-list. Move to the next
+    // still-visible tick (or back to the toggle when none remain).
+-   if(tick.checked&&screens.shopping.classList.contains('remaining-only')){const ticks=[...screens.shopping.querySelectorAll('.cart-row .pickup input')],at=ticks.indexOf(tick);const next=ticks.slice(at+1).find(x=>!x.checked)||ticks.slice(0,at).reverse().find(x=>!x.checked);(next||remainingBox).focus()}};append(label,tick,el('span',null,'visually-hidden'));const itemTitle=append(el('div',null,'cart-item-heading'));const itemImage=photoFor('ingredients',l.ingredient,'purchase-photo');if(itemImage){itemImage.setAttribute('aria-hidden','true');itemTitle.append(itemImage)}itemTitle.append(el('strong',name(l.ingredient)));const info=append(el('div',null,'cart-item-info'),itemTitle,el('small',phrase('محتاج ','Need ')+quantity(l.need,l.unit)+' · '+phrase('هتشتري ','Buy ')+int(l.packs)+' × '+quantity(l.packAmount,l.unit)+(l.unused?phrase(' · هيتبقى ',' · Left over ')+quantity(l.unused,l.unit):'')));info.append(extractedPriceBlock(l,r.asOf));append(rowNode,label,info,el('bdi',money(l.costPiasters)));rowNode.classList.toggle('picked',tick.checked);basket.append(rowNode)});append(basket,row(phrase('قيمة المشتريات','Basket subtotal'),money(c.subtotalPiasters)),row(phrase('توصيل','Delivery'),money(c.deliveryPiasters)));});
++   if(tick.checked&&screens.shopping.classList.contains('remaining-only')){const ticks=[...screens.shopping.querySelectorAll('.cart-row .pickup input')],at=ticks.indexOf(tick);const next=ticks.slice(at+1).find(x=>!x.checked)||ticks.slice(0,at).reverse().find(x=>!x.checked);(next||remainingBox).focus()}};append(label,tick,el('span',null,'visually-hidden'));const itemTitle=append(el('div',null,'cart-item-heading'));const itemImage=photoFor('ingredients',l.ingredient,'purchase-photo');if(itemImage){itemImage.setAttribute('aria-hidden','true');itemTitle.append(itemImage)}itemTitle.append(el('strong',name(l.ingredient)));const info=append(el('div',null,'cart-item-info'),itemTitle,el('small',phrase('محتاج ','Need ')+quantity(l.need,l.unit)+' · '+phrase('هتشتري ','Buy ')+int(l.packs)+' × '+quantity(l.packAmount,l.unit)+(l.unused?phrase(' · هيتبقى ',' · Left over ')+quantity(l.unused,l.unit):'')));info.append(extractedPriceBlock(l,referenceAsOf));append(rowNode,label,info,el('bdi',money(l.costPiasters)));rowNode.classList.toggle('picked',tick.checked);basket.append(rowNode)});append(basket,row(phrase('قيمة المشتريات','Basket subtotal'),money(c.subtotalPiasters)),row(phrase('توصيل','Delivery'),money(c.deliveryPiasters)));});
+  const subt=best.carts.reduce((a,c)=>a+c.subtotalPiasters,0);
+  append(basket,append(el('div',null,'receipt-total'),el('small',phrase('الإجمالي','Total')),el('strong',money(best.totalPiasters))));
+  remainingBox.onchange=()=>{screens.shopping.classList.toggle('remaining-only',remainingBox.checked);updatePicked()};
+- if(best.carts.length)screens.shopping.append(extractedBasketPanel(best.carts.flatMap(c=>c.lines),r.asOf,subt));
++ if(best.carts.length)screens.shopping.append(extractedBasketPanel(best.carts.flatMap(c=>c.lines),referenceAsOf,subt));
+  screens.shopping.append(basket,receiptShoppingPanel(best));
+  }
+  if(screens.pantry){const pantry=panel(phrase('الموجود اللي اتخصم','Pantry deducted'));pantry.append(action(phrase('ارجع للخطة','Back to plan'),()=>switchView('plan'),'mobile-local-back'));pantry.classList.add('pantry-ledger');for(const x of best.pantryUsed)pantry.append(row(name(x.ingredient),quantity(x.amount,x.unit)));pantry.append(action(phrase('عدّل الموجود','Edit pantry'),()=>editAt(2)));screens.pantry.append(pantry)}
+diff --git a/web/sw.js b/web/sw.js
+index 5ddf590..d38d281 100644
+--- a/web/sw.js
++++ b/web/sw.js
+@@ -61,7 +61,7 @@
+ // v13: approved exact logo asset files and manifest.
+ // v14: 19 exact local photo thumbnails and module.
+ // v16: studio equipment illustrations and compact guided settings shell.
+-const VERSION = 'v25';
++const VERSION = 'v26';
+ const CACHE = 'kaffini-shell-' + VERSION;
+ const CACHE_PREFIX = 'kaffini-shell-';
+ 
+-- 
+2.56.1
+

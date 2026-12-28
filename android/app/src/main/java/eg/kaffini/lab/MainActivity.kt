@@ -1,6 +1,7 @@
 package eg.kaffini.lab
 
 import android.os.Bundle
+import android.content.Intent
 import android.graphics.BitmapFactory
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -305,6 +306,23 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
     val carts=best.array("carts")
     val keys=carts.flatMap{cart->cart.array("lines").map{ShoppingChecklist.key(cart.getString("store"),it.getString("ingredient"))}}.toSet()
     val checklist=ShoppingChecklist(keys,selected,remainingOnly)
+    val context=LocalContext.current
+    var shareFailed by remember{mutableStateOf(false)}
+    fun shareList(onlyRemaining:Boolean){
+        val groups=carts.map{cart->
+            val store=cart.getString("store")
+            ShoppingShareGroup(t(ar,"متجر افتراضي ","Fictional store ")+store.takeLast(1).uppercase(),cart.array("lines").map{l->
+                val id=l.getString("ingredient")
+                ShoppingShareLine(data.fixtureIngredients.getValue(id).label(ar),unit(ar,l.getString("unit")),l.getInt("need"),l.getInt("packs"),l.getInt("packAmount"),l.getInt("unused"),checklist.isChecked(ShoppingChecklist.key(store,id)))
+            })
+        }
+        val text=ShoppingShareText.build(ar,result.getString("asOf"),groups,onlyRemaining)
+        if(text==null)return
+        shareFailed=runCatching{
+            val send=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_TEXT,text)}
+            context.startActivity(Intent.createChooser(send,t(ar,"مشاركة قائمة الشرا","Share shopping list")))
+        }.isFailure
+    }
     if(keys.isNotEmpty()){
         Surface(color=MaterialTheme.colorScheme.surface,shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth()){
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -317,6 +335,10 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
                 if(checklist.checkedCount>0)TextButton(onClick={onSelected(emptySet())},modifier=Modifier.heightIn(min=48.dp)){Text(t(ar,"امسح التعليم","Clear ticks"))}
                 if(checklist.allChecked)Text(t(ar,"علّمت على كل البنود.","All items ticked."),color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Medium)
                 Text(t(ar,"التعليم للتنظيم فقط ومش بيغيّر تكلفة المثال.","Checkmarks are for organization only and do not change the demo total."),fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick={shareList(false)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(t(ar,"مشاركة القائمة كاملة","Share full list"))}
+                if(checklist.checkedCount>0&&!checklist.allChecked)OutlinedButton(onClick={shareList(true)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(t(ar,"مشاركة البنود اللي لسه ناقصة","Share remaining items"))}
+                if(shareFailed)Text(t(ar,"مقدرناش نفتح المشاركة. جرّب تاني.","Could not open sharing. Try again."),color=MaterialTheme.colorScheme.error,fontSize=13.sp)
+                Text(t(ar,"المشاركة بالكميات فقط، من غير أسعار أو بيانات حساب.","Shares quantities only, not prices or account data."),fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }else Text(t(ar,"مفيش مشتريات مطلوبة في الخطة دي.","No purchases are required for this plan."),color=MaterialTheme.colorScheme.primary)

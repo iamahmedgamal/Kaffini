@@ -265,6 +265,7 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
     val slots=result.array("requestedSlots")
     val plan=best?.array("plan")?:emptyList()
     Title(t(ar,"الأسبوع ده","This week"))
+    PriceSourceCard(ar,result)
     Surface(color=if(status=="within_budget")Olive else MaterialTheme.colorScheme.surfaceVariant,contentColor=if(status=="within_budget")Cream else MaterialTheme.colorScheme.onSurface,shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth()){
         Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(when(status){"within_budget"->t(ar,"داخل الميزانية","Within budget");"over_budget"->t(ar,"الميزانية مش كفاية","Over budget");"no_feasible_menu"->t(ar,"مفيش وجبات مناسبة للقيود","No eligible meals");"search_limited"->if(classification=="feasible")t(ar,"لقينا خطة كاملة جوه الميزانية","Found a complete plan within budget")else t(ar,"لم نثبت خطة ضمن الميزانية","No proven plan within budget");else->t(ar,"لسه التكلفة مش معروفة","Cost unavailable")},fontWeight=FontWeight.Bold,color=if(status=="over_budget")MaterialTheme.colorScheme.error else LocalContentColor.current)
@@ -295,14 +296,38 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
     }
     Text(t(ar,"أسعار تجريبية بتاريخ ${result.getString("asOf")}؛ مش أسعار متجر حقيقية.","Fictional prices dated ${result.getString("asOf")}; not real retailer prices."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }
+@Composable private fun PriceSourceCard(ar:Boolean,result:JSONObject){
+    val best=result.optJSONObject("best")
+    val evidence=NativePriceEvidence.evaluate(best?.longOrNull("totalPiasters"),best?.array("carts")?.size,result.optString("asOf"))
+    val label=when(evidence.mode){
+        NativePriceMode.FICTIONAL->t(ar,"أسعار تجريبية فقط","Fictional prices only")
+        NativePriceMode.PANTRY_ONLY->t(ar,"مفيش مشتريات مطلوبة","No purchases required")
+        NativePriceMode.MISSING->t(ar,"مفيش تكلفة كاملة مؤكدة","No confirmed complete cost")
+    }
+    val detail=when(evidence.mode){
+        NativePriceMode.FICTIONAL->t(ar,"الأرقام اللي تحت مبنية على بيانات تدريبية، مش سعر محل أو تقدير السوق الحالي.","Amounts below use fictional fixtures, not a store quote or current market estimate.")
+        NativePriceMode.PANTRY_ONLY->t(ar,"الصفر هنا معناه إن المخزون اللي دخلته كفاية في الحساب، مش إن الأسعار صفر.","Zero means the entered pantry covers this calculation, not that goods are free.")
+        NativePriceMode.MISSING->t(ar,"لو البيانات ناقصة أو مفيش سلة مناسبة، مش هنحوّل السعر المجهول لصفر.","If data are missing or no basket qualifies, unknown prices are not converted to zero.")
+    }
+    Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            Text(t(ar,"مصدر الأسعار","Price source"),fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label,fontSize=18.sp,fontWeight=FontWeight.SemiBold)
+            Text(detail,fontSize=14.sp,lineHeight=20.sp)
+            evidence.fixtureDate?.let{d->Text(t(ar,"تاريخ بيانات المثال: $d (مش تحديث سوق)","Fixture date: $d (not a market update)"),fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+            Text(t(ar,"آخر تحقق من أسعار متجر حقيقية: غير متاح","Last verified real retailer prices: unavailable"),fontSize=13.sp,fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
 @Composable private fun Shopping(ar:Boolean,result:JSONObject,data:DemoData,selected:Set<String>,remainingOnly:Boolean,onSelected:(Set<String>)->Unit,onRemaining:(Boolean)->Unit){
     Title(t(ar,"هتشتري إيه؟","Shopping receipt"))
+    PriceSourceCard(ar,result)
     val best=result.optJSONObject("best")
     if(best==null){Text(t(ar,"مفيش سلة مؤكدة كاملة. راجع الاختيارات والأسعار والتوافر.","No proven complete basket; review choices, prices and availability."),color=MaterialTheme.colorScheme.error);return}
     if(result.getString("status")=="search_limited")Banner(t(ar,"سلة الخطة اللي لقيناها؛ مش أقل سلة مؤكدة.","Basket for the candidate found; not a proven minimum."))
     val cmp=best.getJSONObject("comparison")
-    Line(t(ar,"متجر واحد","One store"),money(ar,cmp.longOrNull("singlePiasters")))
-    Line(t(ar,"متجرين","Two stores"),money(ar,cmp.longOrNull("twoStorePiasters")))
+    Line(t(ar,"متجر واحد (مثال)","One store (demo)"),money(ar,cmp.longOrNull("singlePiasters")))
+    Line(t(ar,"متجرين (مثال)","Two stores (demo)"),money(ar,cmp.longOrNull("twoStorePiasters")))
     val carts=best.array("carts")
     val keys=carts.flatMap{cart->cart.array("lines").map{ShoppingChecklist.key(cart.getString("store"),it.getString("ingredient"))}}.toSet()
     val checklist=ShoppingChecklist(keys,selected,remainingOnly)
@@ -350,7 +375,7 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
                 val label=data.fixtureIngredients.getValue(l.getString("ingredient")).label(ar);val u=unit(ar,l.getString("unit"));val need=l.getInt("need");val pack=l.getInt("packAmount");val q=l.getInt("packs");val extra=l.getInt("unused")
                 Row(Modifier.fillMaxWidth().heightIn(min=56.dp).toggleable(value=checklist.isChecked(key),role=Role.Checkbox,onValueChange={onSelected(checklist.withChecked(key,it))}),verticalAlignment=Alignment.CenterVertically){
                     Checkbox(checked=checklist.isChecked(key),onCheckedChange=null,modifier=Modifier.padding(end=12.dp))
-                    Column(Modifier.weight(1f)){Line(label,money(ar,l.getLong("costPiasters")),t(ar,"محتاج $need $u · هتشتري $q × $pack $u · هيفضل $extra $u","Need $need $u · Buy $q × $pack $u · Left $extra $u"))}
+                    Column(Modifier.weight(1f)){Line(label,money(ar,l.getLong("costPiasters"))+" · "+t(ar,"مثال","demo"),t(ar,"محتاج $need $u · هتشتري $q × $pack $u · هيفضل $extra $u","Need $need $u · Buy $q × $pack $u · Left $extra $u"))}
                 }
             }
         }

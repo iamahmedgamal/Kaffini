@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -75,6 +76,8 @@ class MainActivity:ComponentActivity(){
     val base=data.scenarios.getValue("base").getJSONObject("input")
     var inputText by rememberSaveable{mutableStateOf(data.savedInput()?:base.toString())}
     var resultText by rememberSaveable{mutableStateOf<String?>(null)}
+    var shoppingTicks by rememberSaveable{mutableStateOf(arrayListOf<String>())}
+    var remainingOnly by rememberSaveable{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     var formError by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
@@ -89,7 +92,7 @@ class MainActivity:ComponentActivity(){
             val calculated=withContext(Dispatchers.Default){runCatching{OfflinePlanner.calculate(json)}.getOrNull()}
             busy=false
             if(calculated==null){formError=true;return@launch}
-            inputText=json;resultText=calculated;data.saveInput(json);route="plan"
+            inputText=json;resultText=calculated;shoppingTicks=arrayListOf();remainingOnly=false;data.saveInput(json);route="plan"
         }
     }
     BackHandler(enabled=route!="welcome"){route=if(route=="recipe")recipeFrom else if(route=="start")"welcome" else if(route=="plan"||result==null)"start" else "plan"}
@@ -120,7 +123,7 @@ class MainActivity:ComponentActivity(){
                             "welcome"->{Title(t(ar,"أكل البيت على قد الميزانية","Make your food budget work"));Text(t(ar,"حدد المبلغ وعدد الناس والوجبات، واعرف هتحتاج تشتري إيه قبل ما تنزل.","Set your budget, people and meals. Know what you need before shopping."),fontSize=17.sp,lineHeight=25.sp);Banner(t(ar,"تقدر تستخدم الحسابات على الجهاز من غير حساب. المزامنة وتسجيل الدخول الحقيقي مش متاحين في النسخة الداخلية.","You can calculate locally without an account. Real sign-in and sync are not available in this internal build."));Primary(t(ar,"ابدأ على الجهاز","Start on this device")){route="start"}}
                             "start"->formState.SaveableStateProvider("editable-planner"){PlannerSetup(ar,data,JSONObject(data.savedInput()?:base.toString()),data.savedInput()!=null,busy,formError,{compute(it)})}
                             "plan"->if(result!=null)Plan(ar,result,data,{route="shopping"},{route="start"},{recipeId=it;recipeFrom="plan";route="recipe"})else Primary(t(ar,"احسب خطتك","Calculate your plan")){route="start"}
-                            "shopping"->if(result!=null)Shopping(ar,result,data)else Primary(t(ar,"احسب خطتك","Calculate your plan")){route="start"}
+                            "shopping"->if(result!=null)Shopping(ar,result,data,shoppingTicks.toSet(),remainingOnly,{shoppingTicks=ArrayList(it)},{remainingOnly=it})else Primary(t(ar,"احسب خطتك","Calculate your plan")){route="start"}
                             "pantry"->if(result!=null){Pantry(ar,input,result,data);Primary(t(ar,"عدّل المخزون وأعد الحساب","Edit pantry and recalculate")){route="start"}}else Primary(t(ar,"احسب خطتك","Calculate your plan")){route="start"}
                             "recipe"->Recipe(ar,recipeId,recipeFrom,data)
                             "settings"->{Title(t(ar,"الإعدادات","Settings"));Line(t(ar,"اللغة","Language"),if(ar)"العربية" else "English"){ar=!ar};Line(t(ar,"المظهر","Appearance"),if(dark)t(ar,"داكن","Dark")else t(ar,"فاتح","Light")){dark=!dark};Line(t(ar,"حسابك","Your account"),t(ar,"على الجهاز فقط","Local only"));Text(t(ar,"الحسابات المحلية شغالة. تسجيل الدخول والمزامنة لسه مش متاحين.","Local planning works. Sign-in and sync are not available yet."),color=MaterialTheme.colorScheme.onSurfaceVariant);Primary(t(ar,"ارجع لإعداد الخطة","Back to planner")){route="start"}}
@@ -291,7 +294,7 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
     }
     Text(t(ar,"أسعار تجريبية بتاريخ ${result.getString("asOf")}؛ مش أسعار متجر حقيقية.","Fictional prices dated ${result.getString("asOf")}; not real retailer prices."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }
-@Composable private fun Shopping(ar:Boolean,result:JSONObject,data:DemoData){
+@Composable private fun Shopping(ar:Boolean,result:JSONObject,data:DemoData,selected:Set<String>,remainingOnly:Boolean,onSelected:(Set<String>)->Unit,onRemaining:(Boolean)->Unit){
     Title(t(ar,"هتشتري إيه؟","Shopping receipt"))
     val best=result.optJSONObject("best")
     if(best==null){Text(t(ar,"مفيش سلة مؤكدة كاملة. راجع الاختيارات والأسعار والتوافر.","No proven complete basket; review choices, prices and availability."),color=MaterialTheme.colorScheme.error);return}
@@ -299,10 +302,36 @@ private fun lookupEquipment(ar:Boolean,id:String)=when(id){"stove"->t(ar,"بوت
     val cmp=best.getJSONObject("comparison")
     Line(t(ar,"متجر واحد","One store"),money(ar,cmp.longOrNull("singlePiasters")))
     Line(t(ar,"متجرين","Two stores"),money(ar,cmp.longOrNull("twoStorePiasters")))
-    best.array("carts").forEach{cart->
+    val carts=best.array("carts")
+    val keys=carts.flatMap{cart->cart.array("lines").map{ShoppingChecklist.key(cart.getString("store"),it.getString("ingredient"))}}.toSet()
+    val checklist=ShoppingChecklist(keys,selected,remainingOnly)
+    if(keys.isNotEmpty()){
+        Surface(color=MaterialTheme.colorScheme.surface,shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth()){
+            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(t(ar,"قائمة الشرا","Shopping checklist"),fontWeight=FontWeight.SemiBold,fontSize=18.sp)
+                Text(t(ar,"علّمت ${checklist.checkedCount} من ${checklist.total} بنود","Ticked ${checklist.checkedCount} of ${checklist.total} items"),fontSize=16.sp)
+                LinearProgressIndicator(progress={checklist.progress},modifier=Modifier.fillMaxWidth().height(6.dp))
+                Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=remainingOnly,role=Role.Checkbox,onValueChange=onRemaining),verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(checked=remainingOnly,onCheckedChange=null,modifier=Modifier.padding(end=12.dp));Text(t(ar,"اللي لسه ما اتعلّمش بس","Only unticked items"),Modifier.weight(1f))
+                }
+                if(checklist.checkedCount>0)TextButton(onClick={onSelected(emptySet())},modifier=Modifier.heightIn(min=48.dp)){Text(t(ar,"امسح التعليم","Clear ticks"))}
+                if(checklist.allChecked)Text(t(ar,"علّمت على كل البنود.","All items ticked."),color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Medium)
+                Text(t(ar,"التعليم للتنظيم فقط ومش بيغيّر تكلفة المثال.","Checkmarks are for organization only and do not change the demo total."),fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }else Text(t(ar,"مفيش مشتريات مطلوبة في الخطة دي.","No purchases are required for this plan."),color=MaterialTheme.colorScheme.primary)
+    carts.forEach{cart->
         Heading(t(ar,"متجر افتراضي ","Fictional store ")+cart.getString("store").takeLast(1).uppercase())
-        cart.array("lines").forEach{l->val label=data.fixtureIngredients.getValue(l.getString("ingredient")).label(ar);val u=unit(ar,l.getString("unit"));val need=l.getInt("need");val pack=l.getInt("packAmount");val q=l.getInt("packs");val extra=l.getInt("unused")
-            Line(label,money(ar,l.getLong("costPiasters")),t(ar,"محتاج $need $u · هتشتري $q × $pack $u · هيفضل $extra $u","Need $need $u · Buy $q × $pack $u · Left $extra $u"))}
+        cart.array("lines").forEach{l->
+            val key=ShoppingChecklist.key(cart.getString("store"),l.getString("ingredient"))
+            if(checklist.visible(key)){
+                val label=data.fixtureIngredients.getValue(l.getString("ingredient")).label(ar);val u=unit(ar,l.getString("unit"));val need=l.getInt("need");val pack=l.getInt("packAmount");val q=l.getInt("packs");val extra=l.getInt("unused")
+                Row(Modifier.fillMaxWidth().heightIn(min=56.dp).toggleable(value=checklist.isChecked(key),role=Role.Checkbox,onValueChange={onSelected(checklist.withChecked(key,it))}),verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(checked=checklist.isChecked(key),onCheckedChange=null,modifier=Modifier.padding(end=12.dp))
+                    Column(Modifier.weight(1f)){Line(label,money(ar,l.getLong("costPiasters")),t(ar,"محتاج $need $u · هتشتري $q × $pack $u · هيفضل $extra $u","Need $need $u · Buy $q × $pack $u · Left $extra $u"))}
+                }
+            }
+        }
         Line(t(ar,"المشتريات","Items"),money(ar,cart.getLong("subtotalPiasters")));Line(t(ar,"التوصيل","Delivery"),money(ar,cart.getLong("deliveryPiasters")))
         Text(t(ar,"الحد الأدنى ${money(ar,cart.getLong("minimumPiasters"))}، مش بند تكلفة","Minimum ${money(ar,cart.getLong("minimumPiasters"))} is not a charge"),fontSize=13.sp)
     }

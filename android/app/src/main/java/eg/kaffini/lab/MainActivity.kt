@@ -74,6 +74,8 @@ class MainActivity:ComponentActivity(){
     var recipeId by rememberSaveable{mutableStateOf("")}
     var recipeFrom by rememberSaveable{mutableStateOf("plan")}
     var query by rememberSaveable{mutableStateOf("")}
+    var recipeMeal by rememberSaveable{mutableStateOf("")}
+    var recipeMaxMinutes by rememberSaveable{mutableStateOf(0)}
     val base=data.scenarios.getValue("base").getJSONObject("input")
     var inputText by rememberSaveable{mutableStateOf(data.savedInput()?:base.toString())}
     var resultText by rememberSaveable{mutableStateOf<String?>(null)}
@@ -108,14 +110,30 @@ class MainActivity:ComponentActivity(){
                 }
                 Banner(t(ar,"حساب فعلي على أسعار تجريبية فقط · مش أسعار السوق","Real calculation with fictional prices only · not market prices"))
                 if(route=="recipes"){
-                    val filtered=remember(query,data){data.recipes.filter{r->query.isBlank()||r.label(true).contains(query.trim(),ignoreCase=true)||r.label(false).contains(query.trim(),ignoreCase=true)}}
-                    Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp)){
-                        Title(t(ar,"دفتر الوصفات","Recipe notebook"))
-                        Text(t(ar,"${data.recipes.size} وصفة تجريبية مش مراجعة في المطبخ. مفيش أسعار أو تغذية مؤكدة.","${data.recipes.size} draft recipes, not kitchen-tested. No verified prices or nutrition."),fontSize=13.sp,lineHeight=19.sp)
-                        OutlinedTextField(query,{query=it},modifier=Modifier.fillMaxWidth().padding(vertical=12.dp),label={Text(t(ar,"ابحث باسم الأكلة","Find a recipe"))},singleLine=true)
-                        Text(t(ar,"${filtered.size} من ${data.recipes.size}","${filtered.size} of ${data.recipes.size}"),fontSize=12.sp)
-                        LazyColumn(Modifier.weight(1f)){
-                            items(filtered,key={it.getString("id")}){r->Line(r.label(ar),t(ar,"${r.getInt("servings")} حصة","${r.getInt("servings")} servings"),if(r.optString("recipeRole")=="light")t(ar,"خفيفة، مش وجبة كاملة","Light; not a complete meal")else null){recipeId=r.getString("id");recipeFrom="recipes";route="recipe"}}
+                    val filtered=remember(query,recipeMeal,recipeMaxMinutes,data){data.recipes.filter{r->
+                        NativeRecipeBrowse.matches(r.label(true),r.label(false),r.strings("meals"),(r.opt("cookMinutesEstimate") as? Number)?.toInt(),query,recipeMeal,recipeMaxMinutes)
+                    }}
+                    LazyColumn(Modifier.weight(1f).fillMaxWidth(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        item(key="browse-controls"){
+                            Column(verticalArrangement=Arrangement.spacedBy(10.dp)){
+                                Title(t(ar,"دفتر الوصفات","Recipe notebook"))
+                                Text(t(ar,"${data.recipes.size} وصفة تجريبية مش مراجعة في المطبخ. مفيش أسعار أو تغذية مؤكدة.","${data.recipes.size} draft recipes, not kitchen-tested. No verified prices or nutrition."),fontSize=13.sp,lineHeight=19.sp)
+                                OutlinedTextField(query,{query=it},modifier=Modifier.fillMaxWidth(),label={Text(t(ar,"ابحث باسم الأكلة","Find a recipe"))},singleLine=true)
+                                RecipeBrowseFilter(ar,recipeMeal,recipeMaxMinutes,{recipeMeal=it},{recipeMaxMinutes=it})
+                                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+                                    Text(t(ar,"${filtered.size} من ${data.recipes.size} وصفة","${filtered.size} of ${data.recipes.size} recipes"),Modifier.weight(1f),fontSize=14.sp,fontWeight=FontWeight.Medium)
+                                    if(query.isNotBlank()||recipeMeal.isNotEmpty()||recipeMaxMinutes>0)TextButton(onClick={query="";recipeMeal="";recipeMaxMinutes=0},modifier=Modifier.heightIn(min=48.dp)){Text(t(ar,"امسح الفلاتر","Clear filters"))}
+                                }
+                                Text(t(ar,"الفلترة للتصفح بس، ومش بتغيّر قيود الحساسية أو خطة الميزانية.","Browse filters do not change allergy or budget-plan constraints."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                                if(filtered.isEmpty())Banner(t(ar,"مفيش وصفات مطابقة. جرّب اسم تاني أو امسح الفلاتر.","No matching recipes. Try another name or clear filters."))
+                            }
+                        }
+                        items(filtered,key={it.getString("id")}){r->
+                            val minutes=(r.opt("cookMinutesEstimate") as? Number)?.toInt()
+                            val duration=if(minutes!=null&&minutes>0)t(ar,"حوالي $minutes دقيقة طبخ","About $minutes min cooking")else t(ar,"وقت الطبخ غير معروف","Cooking time unavailable")
+                            val role=if(r.optString("recipeRole")=="light")t(ar,"خفيفة، مش وجبة كاملة","Light; not a complete meal")else null
+                            val types=r.strings("meals").filter{it in NativeRecipeBrowse.mealTypes}.map{meal(ar,it)}.joinToString(" · ")
+                            Line(r.label(ar),t(ar,"${r.getInt("servings")} حصة","${r.getInt("servings")} servings"),listOfNotNull(types.takeIf{it.isNotBlank()},duration,role).joinToString(" · ")){recipeId=r.getString("id");recipeFrom="recipes";route="recipe"}
                         }
                     }
                 } else key(route,recipeId){
@@ -135,6 +153,27 @@ class MainActivity:ComponentActivity(){
             }
         }
     }
+}
+@Composable private fun RecipeBrowseFilter(ar:Boolean,selectedMeal:String,minutes:Int,onMeal:(String)->Unit,onMinutes:(Int)->Unit){
+    var mealMenu by remember{mutableStateOf(false)}
+    var timeMenu by remember{mutableStateOf(false)}
+    fun mealLabel(id:String)=if(id.isBlank())t(ar,"كل الوجبات","All meals")else meal(ar,id)
+    fun timeLabel(time:Int)=if(time==0)t(ar,"أي وقت","Any time")else t(ar,"حتى $time دقيقة","Up to $time min")
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+        Box(Modifier.weight(1f)){
+            OutlinedButton(onClick={mealMenu=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(mealLabel(selectedMeal))}
+            DropdownMenu(expanded=mealMenu,onDismissRequest={mealMenu=false}){
+                (listOf("")+NativeRecipeBrowse.mealTypes).forEach{id->DropdownMenuItem(text={Text(mealLabel(id))},onClick={mealMenu=false;onMeal(id)})}
+            }
+        }
+        Box(Modifier.weight(1f)){
+            OutlinedButton(onClick={timeMenu=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(timeLabel(minutes))}
+            DropdownMenu(expanded=timeMenu,onDismissRequest={timeMenu=false}){
+                NativeRecipeBrowse.timeLimits.forEach{limit->DropdownMenuItem(text={Text(timeLabel(limit))},onClick={timeMenu=false;onMinutes(limit)})}
+            }
+        }
+    }
+    if(minutes>0)Text(t(ar,"مدة الطبخ تقديرية، مش إجمالي وقت التحضير.","Estimated cooking time, not total preparation time."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }
 @Composable private fun Banner(text:String){Text(text,modifier=Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal=16.dp,vertical=9.dp),fontSize=14.sp,lineHeight=20.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,fontWeight=FontWeight.Medium)}
 @Composable private fun Title(text:String){Text(text,fontSize=25.sp,lineHeight=33.sp,fontWeight=FontWeight.Bold)}

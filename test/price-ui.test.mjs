@@ -20,9 +20,9 @@ const end = app.indexOf('// price-ui:end');
 assert.ok(start >= 0 && end > start, 'price-ui block markers exist');
 const api = new Function(app.slice(start, end) +
   ';return {EXTRACTED_PRICE_ROWS,extractedRows,extractedFreshness,' +
-  'extractedLineReferences}')();
+  'extractedLineReferences,extractedReferenceCoverage}')();
 const {EXTRACTED_PRICE_ROWS, extractedRows, extractedFreshness,
-  extractedLineReferences} = api;
+  extractedLineReferences,extractedReferenceCoverage} = api;
 
 const BASKET_KEYS = ['fava beans', 'fava_beans', 'bread', 'tomato', 'oil',
   'cooking_oil', 'eggs', 'rice', 'lentils', 'onion', 'potato', 'cheese'];
@@ -87,9 +87,9 @@ test('hero budget status, total and gap share the solver basis only',()=>{
   assert.doesNotMatch(hero,/sellerHero|extractedPriceBasket|coverPiasters/);
 });
 test('shopping view wiring and AR/EN labels are in the shipped UI', () => {
-  assert.match(app, /info\.append\(extractedPriceBlock\(l,r\.asOf\)\)/);
+  assert.match(app, /info\.append\(extractedPriceBlock\(l,referenceAsOf\)\)/);
   assert.match(app,
-    /extractedBasketPanel\(best\.carts\.flatMap\(c=>c\.lines\),r\.asOf,subt\)/);
+    /extractedBasketPanel\(best\.carts\.flatMap\(c=>c\.lines\),referenceAsOf,subt\)/);
   for (const label of [
     'أسعار منتجات مرتبطة (مرجع فقط)','Related product prices (reference only)',
     'سعر قديم','Old price','للعبوة المرصودة','per observed pack',
@@ -121,4 +121,20 @@ test('reference family aliases never imply pack equivalence or checkout quantity
  const r=extractedLineReferences({ingredient:'fava',need:999999,unit:'ml'},'2026-12-27');
  assert.deepEqual(q,r,'reference list independent of recipe quantity');
  assert.ok(q.length);
+});
+
+test('each line contributes to exactly one recent, stale-only or missing bucket',()=>{
+ const lines=['rice','fava','spice_mix'].map(ingredient=>({ingredient}));
+ assert.deepEqual(extractedReferenceCoverage(lines,'2026-12-27'),{total:3,recent:2,staleOnly:0,missing:1});
+ assert.deepEqual(extractedReferenceCoverage(lines,'2027-06-01'),{total:3,recent:0,staleOnly:2,missing:1});
+ assert.deepEqual(extractedReferenceCoverage(lines,'2025-12-27'),{total:3,recent:0,staleOnly:0,missing:3});
+ assert.deepEqual(extractedReferenceCoverage([],'2026-12-27'),{total:0,recent:0,staleOnly:0,missing:0});
+});
+test('shopping reference labels use view date, not frozen plan calculation day',()=>{
+ assert.match(app,/const referenceAsOf=isoDay\(new Date\(\)\)/);
+ assert.match(app,/Items with recent observations \(last 30 days\)/);
+ assert.match(app,/Items with old references only/);
+ assert.match(app,/Items without available dated references/);
+ assert.match(app,/References assessed on:/);
+ assert.match(app,/Old price references only/);
 });

@@ -11736,7 +11736,7 @@ return {PHOTO_ASSETS,PHOTO_MAPS};
 const KAFFINI_API_BASE='https://kaffini-prices.ahmedgamalhq.workers.dev';
 const priceApi=createPriceApiClient({baseUrl:KAFFINI_API_BASE});
 const aiLayer=createAiLayer({endpoint:KAFFINI_API_BASE+'/api/ai'});
-let apiState={status:'loading',asOf:null,count:0,aiEnabled:null};
+let apiState={status:'loading',asOf:null,count:0,aiEnabled:null,hasApiCopy:false};
 
 
 
@@ -11855,6 +11855,18 @@ function extractedLineReferences(line,todayIso){
  return extractedRows.filter(r=>keys.includes(r.ingredient)&&r.productName&&Number.isFinite(r.priceEgp)&&r.priceEgp>0)
   .map(r=>({...r,referenceState:extractedFreshness(r,todayIso),packPiasters:Math.round(r.priceEgp*100)}))
   .filter(r=>r.referenceState!=='unknown').sort((a,b)=>(a.referenceState==='fresh'?0:1)-(b.referenceState==='fresh'?0:1)||b.observedAt.localeCompare(a.observedAt)||a.seller.localeCompare(b.seller));
+}
+// Classify each shopping line once; a stale-only observation never
+// counts as recent coverage, and an unknown/future row is not coverage.
+function extractedReferenceCoverage(lines,todayIso){
+ const counts={total:lines.length,recent:0,staleOnly:0,missing:0};
+ for(const line of lines){
+  const refs=extractedLineReferences(line,todayIso);
+  if(refs.some(r=>r.referenceState==='fresh'))counts.recent++;
+  else if(refs.length)counts.staleOnly++;
+  else counts.missing++;
+ }
+ return counts;
 }
 // price-ui:end
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
@@ -12166,7 +12178,8 @@ function renderApiStatus(){
    +(apiState.count?' · '+counted(apiState.count,{zero:'سعر',one:'سعر',two:'سعرين',few:'أسعار',many:'سعر',other:'سعر'},{one:'price',other:'prices'}):'');
   node.dataset.state='live';if(retry)retry.hidden=true;
  }else if(apiState.status==='fallback'){
-  const fullNotice=phrase('مش قادرين نوصّل لخدمة الأسعار دلوقتي، فبنعرض النسخة المحفوظة.','We cannot reach the price service right now, so we are showing the saved copy.');node.textContent=editing?fullNotice:phrase('أسعار محفوظة بتاريخها، مش لحظية.','Saved seller prices, not live.');node.title=fullNotice;
+  const fullNotice=apiState.hasApiCopy?phrase('التحديث متاحش؛ دي آخر نسخة وصلتنا من الخدمة، مش تحديث جديد.','Refresh unavailable; this is the last received service copy, not a new update.')+(apiState.asOf?phrase(' · لحد ',' · as of ')+formatDay(apiState.asOf):''):phrase('مش قادرين نوصّل لخدمة الأسعار دلوقتي، فبنعرض النسخة المحفوظة.','We cannot reach the price service right now, so we are showing the saved copy.');
+  node.textContent=editing?fullNotice:apiState.hasApiCopy?phrase('آخر نسخة مستلمة، مش لحظية.','Last received copy, not live.')+(apiState.asOf?phrase(' · لحد ',' · as of ')+formatDay(apiState.asOf):''):phrase('أسعار محفوظة بتاريخها، مش لحظية.','Saved seller prices, not live.');node.title=fullNotice;
   node.dataset.state='fallback';if(retry)retry.hidden=false;
  }else{
   node.textContent=phrase('بنحدّث أسعار البائعين…','Updating seller prices…');
@@ -12181,9 +12194,9 @@ async function refreshLiveApi(){
  const payload=prices.status==='fulfilled'?prices.value:null;
  const applied=payload?.source==='api'?setLiveExtractedRows(payload.prices):0;
  if(applied){
-  apiState={status:'live',asOf:payload.asOf??null,count:applied,aiEnabled:apiState.aiEnabled};
+  apiState={status:'live',asOf:payload.asOf??null,count:applied,aiEnabled:apiState.aiEnabled,hasApiCopy:true};
  }else{
-  apiState={status:'fallback',asOf:null,count:0,aiEnabled:apiState.aiEnabled};
+  apiState={...apiState,status:'fallback'};
  }
  renderApiStatus();
  if(last&&!editing)render(last,lastSelection);
@@ -12200,10 +12213,13 @@ function sellerSourceLine(prefix,o,piasters,asOf){
 function extractedPriceBlock(line,asOf){
  const refs=extractedLineReferences(line,asOf),box=el('div',null,'extracted-price');
  if(refs.length){
+  const recent=refs.some(o=>o.referenceState==='fresh');
+  if(!recent)box.classList.add('stale');
   const det=el('details',null,'extracted-alternatives');
-  det.append(el('summary',phrase('أسعار منتجات مرتبطة (مرجع فقط)','Related product prices (reference only)')));
+  det.append(el('summary',recent?phrase('أسعار منتجات مرتبطة (مرجع فقط)','Related product prices (reference only)'):phrase('مراجع أسعار قديمة فقط','Old price references only')));
   det.append(el('small',phrase('مش بالضرورة نفس النوع أو العبوة المطلوبة، ومفيش تأكيد للمخزون أو المنطقة.','May differ from the required product form or pack; stock and area are unverified.'),'muted'));
   for(const o of refs.slice(0,4))det.append(sellerSourceLine('',o,o.packPiasters,asOf));
+  if(refs.length>4)det.append(el('small',phrase('بنعرض أحدث 4 من ','Showing the 4 most recent of ')+int(refs.length)+phrase(' مرجع متاح.',' available references.'),'muted'));
   box.append(det);
  }else box.append(el('small',phrase('مفيش مرجع سعر للمكوّن ده.','No price reference for this ingredient.'),'muted'));
  return box;
@@ -12211,9 +12227,12 @@ function extractedPriceBlock(line,asOf){
 function extractedBasketPanel(lines,asOf,fictionalSubtotalPiasters){
  const panelNode=panel(phrase('أسعار استرشادية','Price references'));
  panelNode.classList.add('extracted-ledger');
- const covered=lines.filter(line=>extractedLineReferences(line,asOf).length).length;
+ const coverage=extractedReferenceCoverage(lines,asOf);
  panelNode.append(el('p',phrase('تحت كل بند هتلاقي أسعار منتجات مرتبطة بتاريخها وعبوتها. مش أسعار مباشرة، والنوع والمنطقة والمخزون مش مؤكدين. مش داخلين في تكلفة الخطة.','Each item can show dated related product and pack prices. These are not live prices; product form, area and stock are unverified. They are excluded from plan cost.')));
- panelNode.append(row(phrase('بنود لها مراجع سعر','Items with price references'),int(covered)+' / '+int(lines.length)));
+ panelNode.append(el('small',phrase('تاريخ تقييم المراجع: ','References assessed on: ')+formatDay(asOf),'muted'));
+ panelNode.append(row(phrase('بنود لها رصد حديث (آخر 30 يوم)','Items with recent observations (last 30 days)'),int(coverage.recent)+' / '+int(coverage.total)));
+ panelNode.append(row(phrase('بنود لها أسعار قديمة فقط','Items with old references only'),int(coverage.staleOnly)));
+ panelNode.append(row(phrase('بنود بلا مرجع مؤرخ متاح','Items without available dated references'),int(coverage.missing)));
  const how=el('details',null,'how-calculated');
  how.append(el('summary',phrase('ليه مفيش إجمالي من الأسعار دي؟','Why no seller total?')));
  how.append(el('p',phrase('ما ينفعش نجمع عبوات مختلفة أو نحسب سعر الفول الجاف على كمية فول مطبوخ. لازم نتأكد من النوع والعبوة والمنطقة والتوافر الأول.','Different packs and forms (such as dry versus cooked beans) cannot establish a purchase total. Verify product form, pack, area and availability first.'),'muted'));
@@ -12222,7 +12241,7 @@ function extractedBasketPanel(lines,asOf,fictionalSubtotalPiasters){
 const tabLabels=best=>({plan:phrase('الخطة','Plan'),shopping:phrase('التسوق','Shopping'),...(best?.pantryUsed?.length?{pantry:phrase('الموجود','Pantry')}:{}),settings:phrase('الإعدادات','Settings')});
 let printHandlers=null;
 function render(r,selection){
- editing=false;renderApiStatus();weekStripObserver?.disconnect();weekStripObserver=null;if(printHandlers){removeEventListener('beforeprint',printHandlers.before);removeEventListener('afterprint',printHandlers.after);printHandlers=null}document.querySelector('main').dataset.state='result';document.querySelector('aside').hidden=true;
+ editing=false;const referenceAsOf=isoDay(new Date());renderApiStatus();weekStripObserver?.disconnect();weekStripObserver=null;if(printHandlers){removeEventListener('beforeprint',printHandlers.before);removeEventListener('afterprint',printHandlers.after);printHandlers=null}document.querySelector('main').dataset.state='result';document.querySelector('aside').hidden=true;
  const result=$('result');result.replaceChildren();
  const best=r.best,candidateOnly=!!best&&!r.diagnostics.searchComplete,hard=r.classification==='infeasible',unknown=r.classification==='not_computable';
  const heading={within_budget:phrase('الخطة في حدود الميزانية','Within budget'),over_budget:phrase('الميزانية مش كفاية للخطة المطلوبة','Budget too low for requested plan'),no_feasible_menu:phrase('مفيش قائمة وجبات تحقق الشروط','No menu meets constraints'),no_priced_plan:unknown?phrase('التكلفة مش قابلة للحساب بالبيانات دي','Cost not computable with current data'):phrase('مفيش طلب شراء يحقق الشروط','No checkout satisfies constraints'),search_limited:r.diagnostics.candidateWithinBudget?phrase('خطة كاملة في حدود الميزانية','Complete candidate within budget'):phrase('البحث مش مكتمل، مفيش أقل سعر مؤكد','Search incomplete; minimum unproven')}[r.status];
@@ -12328,11 +12347,11 @@ function render(r,selection){
    // Under "remaining only" the just-ticked row is display:none, which
    // would drop keyboard focus to <body> mid-list. Move to the next
    // still-visible tick (or back to the toggle when none remain).
-   if(tick.checked&&screens.shopping.classList.contains('remaining-only')){const ticks=[...screens.shopping.querySelectorAll('.cart-row .pickup input')],at=ticks.indexOf(tick);const next=ticks.slice(at+1).find(x=>!x.checked)||ticks.slice(0,at).reverse().find(x=>!x.checked);(next||remainingBox).focus()}};append(label,tick,el('span',null,'visually-hidden'));const itemTitle=append(el('div',null,'cart-item-heading'));const itemImage=photoFor('ingredients',l.ingredient,'purchase-photo');if(itemImage){itemImage.setAttribute('aria-hidden','true');itemTitle.append(itemImage)}itemTitle.append(el('strong',name(l.ingredient)));const info=append(el('div',null,'cart-item-info'),itemTitle,el('small',phrase('محتاج ','Need ')+quantity(l.need,l.unit)+' · '+phrase('هتشتري ','Buy ')+int(l.packs)+' × '+quantity(l.packAmount,l.unit)+(l.unused?phrase(' · هيتبقى ',' · Left over ')+quantity(l.unused,l.unit):'')));info.append(extractedPriceBlock(l,r.asOf));append(rowNode,label,info,el('bdi',money(l.costPiasters)));rowNode.classList.toggle('picked',tick.checked);basket.append(rowNode)});append(basket,row(phrase('قيمة المشتريات','Basket subtotal'),money(c.subtotalPiasters)),row(phrase('توصيل','Delivery'),money(c.deliveryPiasters)));});
+   if(tick.checked&&screens.shopping.classList.contains('remaining-only')){const ticks=[...screens.shopping.querySelectorAll('.cart-row .pickup input')],at=ticks.indexOf(tick);const next=ticks.slice(at+1).find(x=>!x.checked)||ticks.slice(0,at).reverse().find(x=>!x.checked);(next||remainingBox).focus()}};append(label,tick,el('span',null,'visually-hidden'));const itemTitle=append(el('div',null,'cart-item-heading'));const itemImage=photoFor('ingredients',l.ingredient,'purchase-photo');if(itemImage){itemImage.setAttribute('aria-hidden','true');itemTitle.append(itemImage)}itemTitle.append(el('strong',name(l.ingredient)));const info=append(el('div',null,'cart-item-info'),itemTitle,el('small',phrase('محتاج ','Need ')+quantity(l.need,l.unit)+' · '+phrase('هتشتري ','Buy ')+int(l.packs)+' × '+quantity(l.packAmount,l.unit)+(l.unused?phrase(' · هيتبقى ',' · Left over ')+quantity(l.unused,l.unit):'')));info.append(extractedPriceBlock(l,referenceAsOf));append(rowNode,label,info,el('bdi',money(l.costPiasters)));rowNode.classList.toggle('picked',tick.checked);basket.append(rowNode)});append(basket,row(phrase('قيمة المشتريات','Basket subtotal'),money(c.subtotalPiasters)),row(phrase('توصيل','Delivery'),money(c.deliveryPiasters)));});
  const subt=best.carts.reduce((a,c)=>a+c.subtotalPiasters,0);
  append(basket,append(el('div',null,'receipt-total'),el('small',phrase('الإجمالي','Total')),el('strong',money(best.totalPiasters))));
  remainingBox.onchange=()=>{screens.shopping.classList.toggle('remaining-only',remainingBox.checked);updatePicked()};
- if(best.carts.length)screens.shopping.append(extractedBasketPanel(best.carts.flatMap(c=>c.lines),r.asOf,subt));
+ if(best.carts.length)screens.shopping.append(extractedBasketPanel(best.carts.flatMap(c=>c.lines),referenceAsOf,subt));
  screens.shopping.append(basket,receiptShoppingPanel(best));
  }
  if(screens.pantry){const pantry=panel(phrase('الموجود اللي اتخصم','Pantry deducted'));pantry.append(action(phrase('ارجع للخطة','Back to plan'),()=>switchView('plan'),'mobile-local-back'));pantry.classList.add('pantry-ledger');for(const x of best.pantryUsed)pantry.append(row(name(x.ingredient),quantity(x.amount,x.unit)));pantry.append(action(phrase('عدّل الموجود','Edit pantry'),()=>editAt(2)));screens.pantry.append(pantry)}

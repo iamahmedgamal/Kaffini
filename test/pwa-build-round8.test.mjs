@@ -27,8 +27,8 @@ const INDEX = ORIGIN + '/web/index.html';
 const APP = ORIGIN + '/web/app.mjs';
 
 
-test('pins: VERSION v25 (app-shell navigation), approved icon files, identity unchanged', () => {
-  assert.match(sw, /const VERSION = 'v25';/);
+test('pins: VERSION v26 (app-shell navigation), approved icon files, identity unchanged', () => {
+  assert.match(sw, /const VERSION = 'v26';/);
 
   assert.deepEqual(manifest.icons, [{"src": "./brand/launcher-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./brand/launcher-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "./brand/launcher-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]);
   assert.equal(manifest.name, 'كفّيني · تجربة داخلية — أسعار خيالية');
@@ -310,7 +310,7 @@ test('build-demo gates the SW precache against the bundle', t => {
     [text => text.replace("  './app.mjs',\n",
                            "  './app.mjs',\n  './sw.js',\n"),
      /not a shell file: \.\/sw\.js/],
-    [text => text.replace("const VERSION = 'v25';",
+    [text => text.replace("const VERSION = 'v26';",
                            "const VERSION = 'banana';"),
      /VERSION is not a 'v<number>'/],
   ];
@@ -359,7 +359,7 @@ test('dom-snapshot refuses a broken-symlink output inside the repo', t => {
 test('dom-snapshot PWA scan reports the round-8 gates on the real tree', () => {
   const result = run(inTree(root, 'scripts/dom-snapshot.mjs'), []);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /sw VERSION=v25 precache \(79\):/);
+  assert.match(result.stdout, /sw VERSION=v26 precache \(79\):/);
   assert.match(result.stdout, /manifest parses: true/);
   assert.match(result.stdout, /theme=#324B32 background=#F9F2E3/);
   assert.match(result.stdout, /precache entries not shell-shaped: 0/);

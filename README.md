@@ -1,3 +1,5 @@
+Price reference coverage review (2026-12-28): SW v26, standalone 3,432,799 bytes; distinguish recent observed references, old-only and unavailable by view date, retain last received API snapshot date. No solver, data or deployment change.
+
 Mobile coverage review (2026-12-27): SW v25, standalone 3,430,961 bytes; compact actionable disclosure preserves every uncovered requested slot. No price, selection, solver or deployment changes.
 
 Motion/food review (2026-12-27): SW v24, standalone 3,429,056 bytes; 43 local assets, 14/176 original draft recipes with representative photos. No prices, solver, or deployment changed.

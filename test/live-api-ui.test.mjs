@@ -68,8 +68,15 @@ test('UI wiring: health + prices on load, AI explain on tap, fallback labelled',
   assert.match(app, /a\.rel='noopener noreferrer'/);
   // The service worker never intercepts the cross-origin API.
   assert.match(sw, /if \(url\.origin !== self\.location\.origin\) return;/);
-  assert.match(sw, /const VERSION = 'v25';/);
+  assert.match(sw, /const VERSION = 'v26';/);
   // Standalone demo carries the same wiring (offline = saved copy).
   assert.ok(demo.includes('kaffini-prices.ahmedgamalhq.workers.dev'));
   assert.ok(demo.includes('api-status'));
+});
+
+test('failed refresh keeps last good rows and their date visibly distinct from bundled copy',()=>{
+ assert.match(app,/apiState=\{\.\.\.apiState,status:'fallback'\}/);
+ assert.match(app,/hasApiCopy:true/);
+ assert.match(app,/Last received copy, not live/);
+ assert.match(app,/Refresh unavailable; this is the last received service copy/);
 });

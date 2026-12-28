@@ -61,7 +61,7 @@
 // v13: approved exact logo asset files and manifest.
 // v14: 19 exact local photo thumbnails and module.
 // v16: studio equipment illustrations and compact guided settings shell.
-const VERSION = 'v25';
+const VERSION = 'v26';
 const CACHE = 'kaffini-shell-' + VERSION;
 const CACHE_PREFIX = 'kaffini-shell-';
 

@@ -1,3 +1,5 @@
+FPMA Egypt research review (2026-12-28): a separate CAPMAS/FAO monthly-average metadata probe and fail-closed parser. Current October series are stale, third-party rights pending, no price data imported, no app/solver integration or deployment. See [FPMA research reference](docs/FPMA-RESEARCH-REFERENCE-2026-12-28.md).
+
 Price reference coverage review (2026-12-28): SW v26, standalone 3,432,799 bytes; distinguish recent observed references, old-only and unavailable by view date, retain last received API snapshot date. No solver, data or deployment change.
 
 Mobile coverage review (2026-12-27): SW v25, standalone 3,430,961 bytes; compact actionable disclosure preserves every uncovered requested slot. No price, selection, solver or deployment changes.
@@ -556,6 +558,7 @@ One Settings destination for language/theme, guided meals → kitchen → filter
 
 - `src/receipt-price-import.mjs` — strict local price-only CSV import and whole-pack historical basket reference, no checkout assumptions.
 - `src/market-reference.mjs` — 17 dated WFP Egypt retail averages, deliberately segregated from retailer quotes.
+- `src/fpma-reference.mjs` / `scripts/fpma_research_check.mjs` — opt-in private FAO FPMA/CAPMAS monthly research references only; no price-book or planner path, pending rights review.
 - `web/price-intake.html`, `web/price-intake.css`, `web/price-intake.mjs` — isolated Arabic/English local-only preview; no transmission, persistence or main planner integration.
 - `docs/PRIVATE-PRICE-INTAKE.md` — confirmed source coverage, licenses, input schema and limitations.
 
